@@ -137,6 +137,14 @@ Pandolf 식의 L 은 체중 외에 몸 밖으로 지거나 메는 하중(공구,
 
 ---
 
+## 8-1. S5 로버 현장 근접 (실데이터)
+
+| 항목 | 값 | 출처 |
+|---|---|---|
+| Perseverance 트래버스 웨이포인트 | 708개, sol 13\~2022, 위경도·고도·RMC | NASA MMGIS, `mars.nasa.gov/mmgis-maps/M20/Layers/json/M20_waypoints.json` |
+| S5 환산 기준 | ≤50m 4 / ≤150m 3 / ≤400m 2 / ≤1km 1 / 그 외 0 | 이 저장소 설계. 칸 한 변 160m 기준 |
+| 지표 순위·가중치 | 순위 5, ROC 0.04 | `weights.json` (iMOST·Hartz & George 2022·CoLD scale 기반 순위) |
+
 ## 9. 심박 모델, PhysioNet 실측 보정
 
 - 데이터: PhysioNet 트레드밀 최대운동검사. 검사 992건, 약 57만 샘플 (심박, VO2, 속도). 원본이 저장소에 없어 건수와 샘플 수는 기록값.
