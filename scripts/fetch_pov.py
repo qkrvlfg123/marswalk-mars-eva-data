@@ -1,4 +1,5 @@
 """Perseverance 델타 전선 풍경 사진 수집 → pov_candidates.json (실행한 디렉터리에 씀)
+- 출처 표기용 credit/title/imageid 와 로버 국지 좌표 번호 site/drive 를 함께 저장
 - Mastcam-Z / Navcam(풍경) 위주, SuperCam 망원샷 제외
 - 델타 전선 시절 sol 범위로 필터 (조정 가능)
 실행:  python scripts/fetch_pov.py   (requests, 네트워크 필요)
@@ -31,7 +32,11 @@ for im in imgs:
         continue
     seen.add(key)
     out.append({"sol": sol, "camera": cam,
-                "date": im.get("date_taken_utc"), "img": pic})
+                "date": im.get("date_taken_utc"), "img": pic,
+                # 출처 표기와 후속 위치 매칭용 메타. site/drive 는 로버 국지 좌표 프레임 번호이고
+                # 위경도는 API 가 주지 않는다. 트래버스 좌표표와 맞춰야 지도에 올릴 수 있다.
+                "credit": im.get("credit"), "imageid": im.get("imageid"),
+                "title": im.get("title"), "site": im.get("site"), "drive": im.get("drive")})
 
 json.dump(out, open("pov_candidates.json", "w"), ensure_ascii=False, indent=2)
 print(f"{len(out)}개 (풍경, sol {SOL_MIN}~{SOL_MAX}) → pov_candidates.json")

@@ -169,7 +169,7 @@
   }
   SPOTS.forEach(s=>{const sc=spotScore(s); s.liveScore=sc.val; const col=sc.val>=80?'#2a7':sc.val>=65?'#ca3':'#a55';
     L.circleMarker([s.lat,s.lon],{radius:9,color:'#fff',fillColor:col,fillOpacity:.9,weight:2}).addTo(map)
-      .bindPopup(`<div class="pop"><b>${s.name}</b><br>생명점수 <b>${sc.val}</b>/100 <span style="font-size:10px;color:#8ac">${sc.src}</span><br><img src="${s.img}" alt="실사"><span style="font-size:11px;color:#555">${s.note}</span><br><button onclick="setTarget('${s.name}')">목적지로</button></div>`);});
+      .bindPopup(`<div class="pop"><b>${s.name}</b><br>생명점수 <b>${sc.val}</b>/100 <span style="font-size:10px;color:#8ac">${sc.src}</span><br><img src="${s.img}" alt="${s.name} 참고 사진 (Perseverance 공개 원본)" onerror="this.style.display='none';this.nextElementSibling.textContent='사진 로드 실패';"><span style="font-size:10px;color:#777;display:block">${s.img_meta?`sol ${s.img_meta.sol} · ${s.img_meta.camera} · ${s.img_meta.credit} · 지형 참고용(촬영 지점 아님)`:''}</span><span style="font-size:11px;color:#555">${s.note}</span><br><button onclick="setTarget('${s.name}')">목적지로</button></div>`);});
   window.setTarget=n=>{target=SPOTS.find(s=>s.name===n);set('dname',n);map.closePopup();
     walked=0;returning=false;done=false;ticks=0;            // 새 목적지 → 새 구간(폭풍 타이밍도 리셋)
     computePath(target, v('load'));

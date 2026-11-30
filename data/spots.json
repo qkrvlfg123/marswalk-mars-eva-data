@@ -5,15 +5,35 @@
     "lon": 77.424,
     "score": 92,
     "note": "함수광물 노두 · 생명점수 최고",
-    "img": "https://mars.nasa.gov/mars2020-raw-images/pub/ods/surface/sol/00400/ids/edr/browse/zcam/ZR0_0400_0702461657_553EBY_N0191126ZCAM07114_0340LUJ01_1200.jpg"
+    "img": "https://mars.nasa.gov/mars2020-raw-images/pub/ods/surface/sol/00400/ids/edr/browse/zcam/ZR0_0400_0702461657_553EBY_N0191126ZCAM07114_0340LUJ01_1200.jpg",
+    "img_meta": {
+      "sol": 400,
+      "camera": "MCZ_RIGHT",
+      "date": "2022-04-05T20:21:57.195",
+      "credit": "NASA/JPL-Caltech/ASU",
+      "imageid": "ZR0_0400_0702461657_553EBY_N0191126ZCAM07114_0340LUJ",
+      "site": 19,
+      "drive": "1126",
+      "_note": "Perseverance 공개 원본 이미지. 델타 전선 campaign(sol 400~700) 중 선택. 로버가 그 지점에서 찍은 사진이라는 뜻은 아니며, 지형 분위기 참고용. site/drive 는 로버 국지 좌표 프레임 번호이고 위경도 매칭은 트래버스 좌표표가 필요하다."
+    }
   },
   {
     "name": "Cheyava 방향",
     "lat": 18.492,
-    "lon": 77.440,
+    "lon": 77.44,
     "score": 85,
     "note": "로봇 발견 유력 바이오시그니처 후보",
-    "img": "https://mars.nasa.gov/mars2020-raw-images/pub/ods/surface/sol/00401/ids/edr/browse/zcam/ZL0_0401_0702535082_292EBY_N0191126ZCAM05100_1100LMJ01_1200.jpg"
+    "img": "https://mars.nasa.gov/mars2020-raw-images/pub/ods/surface/sol/00401/ids/edr/browse/zcam/ZL0_0401_0702535082_292EBY_N0191126ZCAM05100_1100LMJ01_1200.jpg",
+    "img_meta": {
+      "sol": 401,
+      "camera": "MCZ_LEFT",
+      "date": "2022-04-06T16:45:35.764",
+      "credit": "NASA/JPL-Caltech/ASU",
+      "imageid": "ZL0_0401_0702535082_292EBY_N0191126ZCAM05100_1100LMJ",
+      "site": 19,
+      "drive": "1126",
+      "_note": "Perseverance 공개 원본 이미지. 델타 전선 campaign(sol 400~700) 중 선택. 로버가 그 지점에서 찍은 사진이라는 뜻은 아니며, 지형 분위기 참고용. site/drive 는 로버 국지 좌표 프레임 번호이고 위경도 매칭은 트래버스 좌표표가 필요하다."
+    }
   },
   {
     "name": "Hawksbill Gap",
@@ -21,7 +41,17 @@
     "lon": 77.434,
     "score": 78,
     "note": "퇴적층 단면",
-    "img": "https://mars.nasa.gov/mars2020-raw-images/pub/ods/surface/sol/00401/ids/edr/browse/ncam/NLE_0401_0702543750_942ECM_N0192066SAPP00601_00_0LLJ01_1200.jpg"
+    "img": "https://mars.nasa.gov/mars2020-raw-images/pub/ods/surface/sol/00401/ids/edr/browse/ncam/NLE_0401_0702543750_942ECM_N0192066SAPP00601_00_0LLJ01_1200.jpg",
+    "img_meta": {
+      "sol": 401,
+      "camera": "NAVCAM_LEFT",
+      "date": "2022-04-06T19:08:41.774",
+      "credit": "NASA/JPL-Caltech",
+      "imageid": "NLE_0401_0702543750_942ECM_N0192066SAPP00601_00_0LLJ",
+      "site": 19,
+      "drive": "2066",
+      "_note": "Perseverance 공개 원본 이미지. 델타 전선 campaign(sol 400~700) 중 선택. 로버가 그 지점에서 찍은 사진이라는 뜻은 아니며, 지형 분위기 참고용. site/drive 는 로버 국지 좌표 프레임 번호이고 위경도 매칭은 트래버스 좌표표가 필요하다."
+    }
   },
   {
     "name": "Séítah",
@@ -29,6 +59,16 @@
     "lon": 77.406,
     "score": 54,
     "note": "모래·화성암 (접근성 대비)",
-    "img": "https://mars.nasa.gov/mars2020-raw-images/pub/ods/surface/sol/00400/ids/edr/browse/ncam/NLE_0400_0702456078_362ECM_N0191126SAPP00601_00_0LLJ01_1200.jpg"
+    "img": "https://mars.nasa.gov/mars2020-raw-images/pub/ods/surface/sol/00400/ids/edr/browse/ncam/NLE_0400_0702456078_362ECM_N0191126SAPP00601_00_0LLJ01_1200.jpg",
+    "img_meta": {
+      "sol": 400,
+      "camera": "NAVCAM_LEFT",
+      "date": "2022-04-05T18:47:28.503",
+      "credit": "NASA/JPL-Caltech",
+      "imageid": "NLE_0400_0702456078_362ECM_N0191126SAPP00601_00_0LLJ",
+      "site": 19,
+      "drive": "1126",
+      "_note": "Perseverance 공개 원본 이미지. 델타 전선 campaign(sol 400~700) 중 선택. 로버가 그 지점에서 찍은 사진이라는 뜻은 아니며, 지형 분위기 참고용. site/drive 는 로버 국지 좌표 프레임 번호이고 위경도 매칭은 트래버스 좌표표가 필요하다."
+    }
   }
 ]
