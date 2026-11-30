@@ -2,7 +2,7 @@
 
 화성 Jezero 크레이터 도보 선외활동(EVA, Extra-Vehicular Activity)의 목적지 선정과 복귀 안전 판단에 쓰는 격자 데이터, 생체 모델 상수, 지도 데모를 공개 데이터로 만든 저장소.
 
-- 팀 team-navis 가 NASA Space Apps Challenge 2026 (Seoul) 에 낸 작업 중 데이터 파트. 이 저장소 작성자가 데이터 수집, 정제, 격자 산출을 맡았다. 메인 3D 데모는 팀 저장소에 있고 이 저장소에는 없다.
+- 팀 team-navis 가 NASA Space Apps Challenge 2026 (Seoul) 에 낸 작업 중 데이터 파트. 팀 출품작 Areographic 이 **Tech Innovator Recognition** 을 받았다(팀 저장소: [team-navis/Areographic](https://github.com/team-navis/Areographic)). 이 저장소 작성자가 데이터 수집, 정제, 격자 산출을 맡았다. 메인 3D 데모는 팀 저장소에 있고 이 저장소에는 없다.
 - 표기 규칙: (코드) 는 이 저장소의 파일(`grid.geojson`, `data/*.json`, `scripts/*.py`, `marswalk_grid_demo.html`)에서 직접 확인하거나 다시 계산한 값. (기록) 은 기존 문서에만 남아 있고 원본 데이터나 계산 파일이 저장소에 없어 다시 계산하지 못한 값.
 - 초기값: 공개 데이터나 문헌만으로 정한 기준값을 뜻한다. 현장 검증을 거치지 않았다.
 - 최신 갱신: 2026-11-15. 생명점수가 S1, S2 실데이터로 채워져 전 칸에 점수가 있다.
