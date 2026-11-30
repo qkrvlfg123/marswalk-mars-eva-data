@@ -328,7 +328,23 @@ python -m http.server 8000
 
 `marswalk_grid_demo.html` 을 파일로 직접 열어도 지도는 동작하고, 이 경우 `data/donki_sample.json` 대신 인라인 기본값을 쓴다. Leaflet 과 배경 타일을 받기 위해 네트워크 연결이 필요하다.
 
-### 격자 다시 만들기
+### 파이프라인 한 번에 실행
+
+`scripts/run_pipeline.py` 가 네 단계의 입력·산출물 의존 관계를 선언하고 순서대로 실행한다. 원본 데이터가 없는 단계는 받는 방법을 출력하고 건너뛰며, 산출물이 입력보다 최신이면 다시 만들지 않는다.
+
+```bash
+python scripts/run_pipeline.py --check     # 단계별 상태만 출력
+python scripts/run_pipeline.py --dry-run   # 실행 계획만 출력
+python scripts/run_pipeline.py             # 실행 가능한 단계 전부 실행
+python scripts/run_pipeline.py --only weights
+python scripts/run_pipeline.py --verify    # 재실행 결과를 해시로 비교
+```
+
+단계 순서는 `weights` → `hr` → `s2` → `grid` 이고, `grid` 는 `data/weights.json` 과 `data/s2_jezero.tif` 를 입력으로 받는다. 선언한 산출물이 생성되지 않으면 실패로 처리하고 종료 코드 1 을 돌려준다.
+
+`--verify` 는 실행 전후 산출물 해시를 비교해 같은 입력에서 같은 결과가 나오는지 확인한다. 원본 데이터가 없는 환경에서 실행하면 `weights` 단계만 다시 돌고 `data/weights.json` 해시가 일치함을 확인할 수 있다.
+
+### 격자 다시 만들기 (단계별 수동 실행)
 
 의존성 설치 후 저장소 루트에서 실행한다. 원본은 위 데이터 절의 경로에 둔다.
 
