@@ -312,6 +312,7 @@ O2_rate / VO2abs      →  운동강도 %VO₂               [VO2peak 37.5 ml/kg
 | [`8_grid_guide.md`](docs/8_grid_guide.md) | `build_grid.py` 격자 전처리 가이드 |
 | [`9_verification_status.md`](docs/9_verification_status.md) | 생명점수 격자 검증 현황 |
 | [`10_todo.md`](docs/10_todo.md) | 남은 작업 목록 |
+| [`13_data_plan.md`](docs/13_data_plan.md) | 바로 수록 가능한 데이터 보강 기획 |
 | [`11_hud_spec.md`](docs/11_hud_spec.md) | HUD 데이터 매핑 명세 |
 | [`12_api_data_spec.md`](docs/12_api_data_spec.md) | 데이터, API 계약서. React + Leaflet 프론트 이식용 |
 
