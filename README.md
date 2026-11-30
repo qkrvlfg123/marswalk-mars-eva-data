@@ -285,7 +285,8 @@ O2_rate / VO2abs      →  운동강도 %VO₂               [VO2peak 37.5 ml/kg
 | `spots.json`, `spots.js` | 탐사 지점 4곳(좌표, POV 실사 URL, 메모). `.js` 는 전역판 |
 | `pov_candidates.json` | Perseverance raw 이미지 후보 목록(sol, 카메라, 촬영 시각, URL) |
 | `equipment.json` | 장비 무게(아폴로 문서값). 하중 L 입력용 |
-| `donki_sample.json` | 우주기상 샘플 이벤트(NASA DONKI). SPE 경보 시나리오용 |
+| `donki_sample.json` | 우주기상 샘플 이벤트(NASA DONKI). 라이브 조회 실패 시 폴백 |
+| `donki_recent.json` | `scripts/fetch_donki.py` 가 받은 최근 DONKI 알림. 데모가 우선 읽는다. SEP·FLR 이 있으면 SPE 활성, CME 만 있으면 주의 표시 |
 
 ### scripts/
 

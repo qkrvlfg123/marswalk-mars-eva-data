@@ -1,0 +1,81 @@
+{
+  "_desc": "DONKI 우주기상 알림 조회 결과. 데모 SPE 구간 입력값.",
+  "_source": "NASA DONKI /notifications · type=all · 2026-10-31 ~ 2026-11-30",
+  "_caveat": "지구 기준 관측·경보다. 화성에서의 도달 시각과 세기는 태양-행성 각도와 거리에 따라 달라지므로 그대로 적용할 수 없다. 데모는 경보 존재 여부만 반영한다.",
+  "_fetched_at": "2026-11-30T14:56:46Z",
+  "_query": {
+    "startDate": "2026-10-31",
+    "endDate": "2026-11-30",
+    "type": "all"
+  },
+  "_counts": {
+    "all": 37,
+    "space_weather": 19,
+    "by_type": {
+      "FLR": 0,
+      "SEP": 0,
+      "CME": 19
+    }
+  },
+  "event": {
+    "messageType": "CME",
+    "messageIssueTime": "2026-11-28T17:12Z",
+    "messageID": "20261128-AL-001"
+  },
+  "events_recent": [
+    {
+      "messageType": "CME",
+      "messageIssueTime": "2026-11-17T12:50Z"
+    },
+    {
+      "messageType": "CME",
+      "messageIssueTime": "2026-11-17T19:36Z"
+    },
+    {
+      "messageType": "CME",
+      "messageIssueTime": "2026-11-17T22:40Z"
+    },
+    {
+      "messageType": "CME",
+      "messageIssueTime": "2026-11-26T17:51Z"
+    },
+    {
+      "messageType": "CME",
+      "messageIssueTime": "2026-11-26T18:35Z"
+    },
+    {
+      "messageType": "CME",
+      "messageIssueTime": "2026-11-26T18:58Z"
+    },
+    {
+      "messageType": "CME",
+      "messageIssueTime": "2026-11-26T20:44Z"
+    },
+    {
+      "messageType": "CME",
+      "messageIssueTime": "2026-11-27T17:47Z"
+    },
+    {
+      "messageType": "CME",
+      "messageIssueTime": "2026-11-27T23:23Z"
+    },
+    {
+      "messageType": "CME",
+      "messageIssueTime": "2026-11-28T17:12Z"
+    }
+  ],
+  "spe": {
+    "active": false,
+    "onset_tick": 0,
+    "duration_ticks": 0,
+    "spike_mSv": 1.2,
+    "shield_max_pct": 20,
+    "alert": "CME 관측 — 입자 피폭 경보 아님",
+    "_note": "조회 기간에 CME 알림만 있고 SEP/FLR 은 없다. CME 는 코로나 질량 방출 관측이라 그 자체로 선량 급증을 뜻하지 않는다. 데모는 배경 선량만 적용하고 주의 표시만 남긴다.",
+    "source_message": {
+      "messageType": "CME",
+      "messageIssueTime": "2026-11-28T17:12Z",
+      "messageID": "20261128-AL-001"
+    }
+  }
+}
