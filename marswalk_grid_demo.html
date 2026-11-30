@@ -180,7 +180,7 @@
   const M=80,VO2ABS=3.0,ETA=2.0,GMARS=0.38,O2W=1/348,SUSTAIN=0.35;
   // 심박: PhysioNet 트레드밀 992건 실측 보정 HR = 70.5 + 113.2·%VO2 (R2=0.77) · HRmax = 220-34 캡
   const HR_A=70.5,HR_B=113.2,HRMAX=186;
-  const TANK=500,RAD_DAY=0.64,MAXWB=2000,RESERVE=0.15,O2SCALE=0.80;  // O2SCALE: 복귀 완료 시 산소 ~15% 남도록 소모율 스케일(복귀선 로직엔 무영향)
+  const TANK=500,RAD_DAY=0.64,RESERVE=0.15,O2SCALE=0.80;  // RESERVE: 복귀 완료 시 남겨 둘 산소 비율. O2SCALE: 소모율 스케일
   const pandolf=(L,v,G)=>1.5*M+2*(M+L)*Math.pow(L/M,2)+ETA*(M+L)*(1.5*v*v+0.35*v*G*GMARS);
   let o2=TANK,stam=100,dose=0,walked=0,returning=false,timer=null,done=false,ticks=0;
   // DONKI 우주기상(SPE) — donki_sample.json에서 라이브 로드, 실패 시 인라인 폴백(파일 직접열기 대비)
@@ -195,8 +195,13 @@
     ticks++;
     const load=v('load'),speed=1.0;
     const total=(reachable && PATHlen>0) ? PATHlen : marsDist(BASE,[target.lat,target.lon]);
-    const rangeLeft=MAXWB*(o2/TANK);
-    const radius=Math.max(0,Math.round((rangeLeft-MAXWB*RESERVE)/2));   // 왕복 ÷2 + 예비분
+    // 복귀 반경: 귀환 소요 산소와 예비분을 먼저 확보하고, 남는 여유로 더 나갈 수 있는 거리
+    // 이전 구현은 상수 MAXWB=2000m 에 산소 비율만 곱해서 하중·경사에 반응하지 않았다
+    const PACE=speed*2;                                      // 데모 축척(m/min)
+    const o2Rate=pandolf(load,speed,0)*O2W*O2SCALE;           // 귀환 구간은 G=0 으로 보수 평가
+    const needBack=(walked/PACE)*o2Rate;                      // 현 지점에서 기지까지 돌아갈 산소
+    const spare=o2-TANK*RESERVE-needBack;                     // 예비분 확보 후 여유 산소
+    const radius=Math.max(0,Math.round(walked+((spare>0&&o2Rate>0)?(spare/o2Rate)*PACE/2:0)));
     walked+=(returning?-1:1)*speed*3*2;
     if(walked>=Math.min(total,radius)) returning=true;
     if(walked<=0){walked=0;returning=false;if(o2<TANK*0.99){stop();done=true;}}

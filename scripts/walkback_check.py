@@ -1,0 +1,111 @@
+#!/usr/bin/env python3
+"""복귀 반경 계산 방식 비교 — 상수 기반(기존) 대 대사율 유도(변경).
+
+배경
+----
+기존 데모는 만충 보행거리를 상수 `MAXWB = 2000 m` 로 두고 복귀 반경을 계산했다.
+이 방식은 하중이나 경사가 바뀌어도 반경이 변하지 않는다.
+변경안은 남은 산소량과 대사율에서 보행 가능 거리를 유도한다.
+
+  기존: rangeLeft = MAXWB · (o2 / TANK),  반경 = (rangeLeft − MAXWB·0.15) / 2
+  변경: 귀환소요 = (현재거리 / 분당보행거리) · 산소소모율
+        여유 = o2 − TANK·0.15 − 귀환소요
+        반경 = 현재거리 + (여유 / 산소소모율) · 분당보행거리 / 2
+
+이 스크립트는 데모의 시뮬레이션 루프를 그대로 재현해, 두 방식의
+회차 지점(돌아서는 거리)과 복귀 완료 시 산소 잔량을 비교한다.
+
+데모 축척
+----
+1 틱 = 3분, 보행은 틱마다 `speed · 3 · 2` m 진행. 속도 1.0 m/s 에서 틱당 6 m 이고,
+분당 보행거리는 `speed · 2` m/min 에 해당한다. 공간 축척을 압축한 데모 설정이므로
+변경안도 같은 축척을 사용한다.
+
+실행
+----
+  python scripts/walkback_check.py [--speed 1.0] [--grade 0]
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+from pathlib import Path
+
+REPO = Path(__file__).resolve().parents[1]
+ETA, G_MARS = 2.0, 0.38
+TANK, RESERVE, O2SCALE, MAXWB = 500.0, 0.15, 0.80, 2000.0
+O2W = 1.0 / 348.0
+TICK_MIN = 3.0
+
+
+def pandolf(mass: float, load: float, speed: float, grade: float) -> float:
+    return (1.5 * mass + 2.0 * (mass + load) * (load / mass) ** 2
+            + ETA * (mass + load) * (1.5 * speed ** 2 + 0.35 * speed * grade * G_MARS))
+
+
+def simulate(mass: float, load: float, speed: float, grade: float, mode: str,
+             max_ticks: int = 20000) -> dict:
+    """데모 루프 재현. 목표는 멀리 있다고 보고 반경에서 회차하도록 둔다."""
+    o2, walked, returning, turn_at = TANK, 0.0, False, None
+    for _ in range(max_ticks):
+        rate = pandolf(mass, load, speed, 0.0 if returning else grade) * O2W * O2SCALE
+        if mode == "const":
+            range_left = MAXWB * (o2 / TANK)
+            radius = max(0.0, (range_left - MAXWB * RESERVE) / 2.0)
+        else:
+            # 귀환 소요 산소와 예비분을 먼저 확보하고 남은 여유로 전진 가능 거리를 정한다
+            pace = speed * 2.0                      # 데모 축척: m/min
+            need_back = (walked / pace) * rate      # 현 지점에서 기지까지 돌아갈 산소
+            spare = o2 - TANK * RESERVE - need_back
+            radius = walked + ((spare / rate) * pace / 2.0 if spare > 0 and rate > 0 else 0.0)
+
+        walked += (-1.0 if returning else 1.0) * speed * TICK_MIN * 2.0
+        if not returning and walked >= radius:
+            returning, turn_at = True, walked
+        if walked <= 0:
+            walked = 0.0
+            break
+        o2 = max(0.0, o2 - rate * TICK_MIN)
+        if o2 <= 0:
+            break
+    return {
+        "회차거리(m)": round(turn_at or 0.0, 0),
+        "복귀시 산소(L)": round(o2, 0),
+        "복귀시 산소(%)": round(o2 / TANK * 100, 1),
+        "완주": walked <= 0 and o2 > 0,
+    }
+
+
+def main() -> int:
+    ap = argparse.ArgumentParser(description="복귀 반경 계산 방식 비교")
+    ap.add_argument("--speed", type=float, default=1.0)
+    ap.add_argument("--grade", type=float, default=0.0)
+    args = ap.parse_args()
+
+    crew = json.loads((REPO / "data" / "crew_spec.json").read_text(encoding="utf-8"))
+    equip = json.loads((REPO / "data" / "equipment.json").read_text(encoding="utf-8"))
+    mass = float(crew["weight_kg"]["value"])
+    base_l = float(equip["_default_L_kg"])
+    suit = equip.get("suit_kg", {})
+
+    loads = [("기본 공구·시료", base_l)]
+    if suit:
+        loads += [(f"공구 + 수트 하한({suit['low_kg']}kg)", base_l + float(suit["low_kg"])),
+                  (f"공구 + 수트 상한({suit['high_kg']}kg)", base_l + float(suit["high_kg"]))]
+
+    print(f"\n체중 {mass:.0f} kg · 속도 {args.speed} m/s · 경사 {args.grade}%")
+    print(f"{'시나리오':28s} {'방식':8s} {'회차거리(m)':>12s} {'복귀시 산소(%)':>14s}  완주")
+    print("-" * 78)
+    for name, load in loads:
+        for mode, label in (("const", "상수"), ("derived", "대사율유도")):
+            r = simulate(mass, load, args.speed, args.grade, mode)
+            print(f"{name:28s} {label:8s} {r['회차거리(m)']:>12.0f} "
+                  f"{r['복귀시 산소(%)']:>14.1f}  {'예' if r['완주'] else '아니오'}")
+    print("\n기본 하중에서 두 방식의 회차 거리가 비슷하면 변경이 기준 시나리오를 보존한다는 뜻이다.")
+    print("하중이 커질 때 상수 방식의 회차 거리가 그대로면 하중에 반응하지 않는다는 뜻이다.")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
