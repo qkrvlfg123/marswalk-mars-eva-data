@@ -34,6 +34,7 @@
   <div class="stat">❤️ 심박 <span id="hr">71</span> bpm · 🎯 <span id="dname">–</span></div>
   <div class="stat">⛰ 발밑 경사 <span id="gslope">–</span>° <span id="gsrc" style="color:#8ac"></span></div>
   <div class="stat">📡 교신 <span id="gcomm">–</span></div>
+  <div class="stat">🧰 복귀 제약 <span id="limiter">–</span> · 잔량 <span id="limiterpct">100</span>%</div>
   <label>경사(수동, grid 없을 때만): <span id="slopeV">8</span>°</label><input type="range" id="slope" min="0" max="25" value="8">
   <label>적재 무게: <span id="loadV">20</span> kg</label><input type="range" id="load" min="0" max="50" value="20">
   <button id="go">▶ EVA 시작</button><button id="reset">⟳ 리셋</button>
@@ -183,6 +184,23 @@
   const TANK=500,RAD_DAY=0.64,RESERVE=0.15,O2SCALE=0.80;  // RESERVE: 복귀 완료 시 남겨 둘 산소 비율. O2SCALE: 소모율 스케일
   const pandolf=(L,v,G)=>1.5*M+2*(M+L)*Math.pow(L/M,2)+ETA*(M+L)*(1.5*v*v+0.35*v*G*GMARS);
   let o2=TANK,stam=100,dose=0,walked=0,returning=false,timer=null,done=false,ticks=0;
+  // 다중 소모품 잔량(비율). 산소는 위 o2(L) 로 따로 관리하고, 나머지는 지속시간 곡선 기반
+  // 용량 단위가 서로 달라 분당 소모량을 직접 쓸 수 없다(consumables.json _note) → 지속시간으로 환산
+  let cons={fw:1,co:1,ba:1};
+  const CONS_NAME={o2:'산소',fw:'냉각수',co:'CO2 흡착',ba:'배터리'};
+  const DUR_CURVE=[[930,480],[1200,360],[1600,300]];   // BTU/hr → 분 (consumables.json duration_vs_workload)
+  const BA_MIN=480;                                    // 배터리는 대사율과 무관(scales_with_metabolic=false)
+  const W_TO_BTU=3.412;
+  function durationMin(btu){                           // 곡선 선형보간, 양 끝은 끝값 유지
+    const c=DUR_CURVE;
+    if(btu<=c[0][0]) return c[0][1];
+    if(btu>=c[c.length-1][0]) return c[c.length-1][1];
+    for(let i=0;i<c.length-1;i++){
+      const [b0,d0]=c[i],[b1,d1]=c[i+1];
+      if(btu<=b1) return d0+(d1-d0)*(btu-b0)/(b1-b0);
+    }
+    return c[c.length-1][1];
+  }
   // DONKI 우주기상(SPE) — fetch_donki.py 가 만든 donki_recent.json 우선, 없으면 donki_sample.json, 그래도 없으면 인라인 폴백
   let DONKI={spe:{active:true,onset_tick:10,duration_ticks:30,spike_mSv:1.2,shield_max_pct:20,alert:"방사능 폭풍 — 복귀/차폐"}};
   (async()=>{
@@ -209,10 +227,21 @@
     // 복귀 반경: 귀환 소요 산소와 예비분을 먼저 확보하고, 남는 여유로 더 나갈 수 있는 거리
     // 이전 구현은 상수 MAXWB=2000m 에 산소 비율만 곱해서 하중·경사에 반응하지 않았다
     const PACE=speed*2;                                      // 데모 축척(m/min)
-    const o2Rate=pandolf(load,speed,0)*O2W*O2SCALE;           // 귀환 구간은 G=0 으로 보수 평가
-    const needBack=(walked/PACE)*o2Rate;                      // 현 지점에서 기지까지 돌아갈 산소
-    const spare=o2-TANK*RESERVE-needBack;                     // 예비분 확보 후 여유 산소
-    const radius=Math.max(0,Math.round(walked+((spare>0&&o2Rate>0)?(spare/o2Rate)*PACE/2:0)));
+    const mwBack=pandolf(load,speed,0);                       // 귀환 구간은 G=0 으로 보수 평가
+    const o2Rate=mwBack*O2W*O2SCALE;                          // 산소 소모율(L/min)
+    const durBack=durationMin(mwBack*W_TO_BTU);               // 귀환 강도에서의 소모품 지속시간(분)
+    const backMin=walked/PACE;                                // 기지까지 돌아가는 데 걸리는 시간(분)
+    // 소모품별로 '예비분 확보 후 남는 시간'을 구하고, 그중 가장 짧은 것이 복귀 한계를 정한다
+    const budget=[
+      {k:'o2', min:o2Rate>0?(o2-TANK*RESERVE)/o2Rate:0, pct:o2/TANK},
+      {k:'fw', min:(cons.fw-RESERVE)*durBack,            pct:cons.fw},
+      {k:'co', min:(cons.co-RESERVE)*durBack,            pct:cons.co},
+      {k:'ba', min:(cons.ba-RESERVE)*BA_MIN,             pct:cons.ba}
+    ];
+    let bind=budget[0];
+    for(const b of budget) if(b.min<bind.min) bind=b;
+    const spareMin=bind.min-backMin;                          // 귀환분까지 뺀 여유 시간(분)
+    const radius=Math.max(0,Math.round(walked+(spareMin>0?spareMin*PACE/2:0)));
     walked+=(returning?-1:1)*speed*3*2;
     if(walked>=Math.min(total,radius)) returning=true;
     if(walked<=0){walked=0;returning=false;if(o2<TANK*0.99){stop();done=true;}}
@@ -226,8 +255,14 @@
     else {slope=v('slope');src='(수동)';}
     const G=Math.tan(slope*Math.PI/180)*100;
 
-    const burn=pandolf(load,speed,returning?0:G)*O2W;
+    const mwNow=pandolf(load,speed,returning?0:G);
+    const burn=mwNow*O2W;
     o2-=burn*3*O2SCALE; if(o2<0)o2=0;
+    // 나머지 소모품: 현재 강도의 지속시간으로 환산해 차감(배터리는 대사율 무관)
+    const durNow=durationMin(mwNow*W_TO_BTU);
+    cons.fw=Math.max(0,cons.fw-3/durNow);
+    cons.co=Math.max(0,cons.co-3/durNow);
+    cons.ba=Math.max(0,cons.ba-3/BA_MIN);
     const pct=burn/VO2ABS;
     const hr=Math.min(Math.round(HR_A+HR_B*pct),HRMAX);
     // 지형 차폐 shF: 음영(지형에 가린 저지) 칸이면 하늘 노출↓ → 선량↓ (radiation.json 최대 차폐율)
@@ -257,6 +292,7 @@
 
     set('status',st); document.getElementById('status').style.background=bg;
     set('o2p',Math.round(o2/TANK*100)); set('stam',Math.round(stam)); set('dose',dose.toFixed(2)); set('hr',hr);
+    set('limiter',CONS_NAME[bind.k]||'–'); set('limiterpct',Math.round(bind.pct*100));
     set('gslope',slope.toFixed(1)); set('gsrc',src); set('gcomm',comm);
     set('slopeV',v('slope')); set('loadV',load);
     bar('o2bar',o2/TANK*100,o2<TANK*.25?'#e55':'#4af');
@@ -268,7 +304,7 @@
     if(done){walked=0;returning=false;done=false;ticks=0;}   // 완료 후 재시작 → 새 구간
     computePath(target, v('load'));                         // 현재 적재무게로 경로 재계산
     if(timer)return; timer=setInterval(step,120);};
-  document.getElementById('reset').onclick=()=>{stop();o2=TANK;stam=100;dose=0;walked=0;returning=false;done=false;ticks=0;
+  document.getElementById('reset').onclick=()=>{stop();o2=TANK;stam=100;dose=0;walked=0;returning=false;done=false;ticks=0;cons={fw:1,co:1,ba:1};
     astro.setLatLng(BASE);ring.setRadius(850);set('status','목적지를 골라요');document.getElementById('status').style.background='#152';};
   document.getElementById('slope').oninput=e=>set('slopeV',e.target.value);
   document.getElementById('load').oninput=e=>set('loadV',e.target.value);

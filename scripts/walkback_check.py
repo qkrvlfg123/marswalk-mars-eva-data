@@ -37,6 +37,21 @@ ETA, G_MARS = 2.0, 0.38
 TANK, RESERVE, O2SCALE, MAXWB = 500.0, 0.15, 0.80, 2000.0
 O2W = 1.0 / 348.0
 TICK_MIN = 3.0
+W_TO_BTU = 3.412
+BA_MIN = 480.0                                  # 배터리 지속시간(분). 대사율과 무관
+DUR_CURVE = [(930.0, 480.0), (1200.0, 360.0), (1600.0, 300.0)]   # BTU/hr -> 분
+
+
+def duration_min(btu: float) -> float:
+    """소모품 지속시간 곡선 보간(consumables.json duration_vs_workload)."""
+    if btu <= DUR_CURVE[0][0]:
+        return DUR_CURVE[0][1]
+    if btu >= DUR_CURVE[-1][0]:
+        return DUR_CURVE[-1][1]
+    for (b0, d0), (b1, d1) in zip(DUR_CURVE, DUR_CURVE[1:]):
+        if btu <= b1:
+            return d0 + (d1 - d0) * (btu - b0) / (b1 - b0)
+    return DUR_CURVE[-1][1]
 
 
 def pandolf(mass: float, load: float, speed: float, grade: float) -> float:
@@ -48,9 +63,28 @@ def simulate(mass: float, load: float, speed: float, grade: float, mode: str,
              max_ticks: int = 20000) -> dict:
     """데모 루프 재현. 목표는 멀리 있다고 보고 반경에서 회차하도록 둔다."""
     o2, walked, returning, turn_at = TANK, 0.0, False, None
+    cons = {"fw": 1.0, "co": 1.0, "ba": 1.0}
+    bind_at_turn = None
     for _ in range(max_ticks):
         rate = pandolf(mass, load, speed, 0.0 if returning else grade) * O2W * O2SCALE
-        if mode == "const":
+        if mode == "multi":
+            pace = speed * 2.0
+            mw_back = pandolf(mass, load, speed, 0.0)
+            o2_rate = mw_back * O2W * O2SCALE
+            dur_back = duration_min(mw_back * W_TO_BTU)
+            back_min = walked / pace
+            budget = {
+                "o2": (o2 - TANK * RESERVE) / o2_rate if o2_rate > 0 else 0.0,
+                "fw": (cons["fw"] - RESERVE) * dur_back,
+                "co": (cons["co"] - RESERVE) * dur_back,
+                "ba": (cons["ba"] - RESERVE) * BA_MIN,
+            }
+            bind = min(budget, key=budget.get)
+            spare_min = budget[bind] - back_min
+            radius = walked + (spare_min * pace / 2.0 if spare_min > 0 else 0.0)
+            if not returning:
+                bind_at_turn = bind
+        elif mode == "const":
             range_left = MAXWB * (o2 / TANK)
             radius = max(0.0, (range_left - MAXWB * RESERVE) / 2.0)
         else:
@@ -67,6 +101,12 @@ def simulate(mass: float, load: float, speed: float, grade: float, mode: str,
             walked = 0.0
             break
         o2 = max(0.0, o2 - rate * TICK_MIN)
+        if mode == "multi":
+            mw_now = pandolf(mass, load, speed, 0.0 if returning else grade)
+            dur_now = duration_min(mw_now * W_TO_BTU)
+            cons["fw"] = max(0.0, cons["fw"] - TICK_MIN / dur_now)
+            cons["co"] = max(0.0, cons["co"] - TICK_MIN / dur_now)
+            cons["ba"] = max(0.0, cons["ba"] - TICK_MIN / BA_MIN)
         if o2 <= 0:
             break
     return {
@@ -74,6 +114,8 @@ def simulate(mass: float, load: float, speed: float, grade: float, mode: str,
         "복귀시 산소(L)": round(o2, 0),
         "복귀시 산소(%)": round(o2 / TANK * 100, 1),
         "완주": walked <= 0 and o2 > 0,
+        "제약 소모품": {"o2": "산소", "fw": "냉각수", "co": "CO2", "ba": "배터리"}.get(bind_at_turn, "-"),
+        "남은 소모품(%)": {k: round(v * 100, 1) for k, v in cons.items()} if mode == "multi" else None,
     }
 
 
@@ -95,13 +137,14 @@ def main() -> int:
                   (f"공구 + 수트 상한({suit['high_kg']}kg)", base_l + float(suit["high_kg"]))]
 
     print(f"\n체중 {mass:.0f} kg · 속도 {args.speed} m/s · 경사 {args.grade}%")
-    print(f"{'시나리오':28s} {'방식':8s} {'회차거리(m)':>12s} {'복귀시 산소(%)':>14s}  완주")
+    print(f"{'시나리오':28s} {'방식':10s} {'회차거리(m)':>12s} {'복귀시 산소(%)':>14s}  완주")
     print("-" * 78)
     for name, load in loads:
-        for mode, label in (("const", "상수"), ("derived", "대사율유도")):
+        for mode, label in (("const", "상수"), ("derived", "대사율유도"), ("multi", "다중소모품")):
             r = simulate(mass, load, args.speed, args.grade, mode)
-            print(f"{name:28s} {label:8s} {r['회차거리(m)']:>12.0f} "
-                  f"{r['복귀시 산소(%)']:>14.1f}  {'예' if r['완주'] else '아니오'}")
+            extra = f"  제약={r['제약 소모품']}" if mode == "multi" else ""
+            print(f"{name:28s} {label:10s} {r['회차거리(m)']:>12.0f} "
+                  f"{r['복귀시 산소(%)']:>14.1f}  {'예' if r['완주'] else '아니오'}{extra}")
     print("\n기본 하중에서 두 방식의 회차 거리가 비슷하면 변경이 기준 시나리오를 보존한다는 뜻이다.")
     print("하중이 커질 때 상수 방식의 회차 거리가 그대로면 하중에 반응하지 않는다는 뜻이다.")
     return 0
