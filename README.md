@@ -314,6 +314,8 @@ O2_rate / VO2abs      →  운동강도 %VO₂               [VO2peak 37.5 ml/kg
 | [`9_verification_status.md`](docs/9_verification_status.md) | 생명점수 격자 검증 현황 |
 | [`10_todo.md`](docs/10_todo.md) | 남은 작업 목록 |
 | [`13_data_plan.md`](docs/13_data_plan.md) | 바로 수록 가능한 데이터 보강 기획 |
+| [`altitude_effect_check.md`](docs/altitude_effect_check.md) | 피폭 고도 보정 검토와 적용 보류 근거 |
+| [`suit_mass_impact.md`](docs/suit_mass_impact.md) | 수트 질량을 하중에 넣었을 때의 영향 분석 |
 | [`11_hud_spec.md`](docs/11_hud_spec.md) | HUD 데이터 매핑 명세 |
 | [`12_api_data_spec.md`](docs/12_api_data_spec.md) | 데이터, API 계약서. React + Leaflet 프론트 이식용 |
 
