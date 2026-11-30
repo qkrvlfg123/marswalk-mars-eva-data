@@ -3,12 +3,25 @@
   "_pandolf_L": "Pandolf M_W = 1.5·M + 2.0·(M+L)·(L/M)² + η·(M+L)·(1.5·v²+0.35·v·G) 에서 L = 체중(M, crew_spec.json) 외에 '몸 밖'으로 지고/메고 다니는 하중. 즉 공구·시료 수납통·백팩(PLSS) 등. 수트 자체 착용 무게는 M·L 어디에도 넣지 않음(기성 Pandolf 관례).",
   "grade": "논문 등급. NASA/Apollo 실측 문서값 (Allton 1989 JSC-23454 · NASA ALSJ)",
   "items": [
-    {"name": "휴대 공구 캐리어 HTC (드릴 스트링·캡 포함)", "kg": 13.4, "src": "Allton 1989, JSC-23454 (Apollo 12 hand tool carrier, 13.4 kg)"},
-    {"name": "시료 수납통 ALSRC '록박스' (빈 무게)", "kg": 6.7, "src": "Allton 1989, JSC-23454 (Apollo 12·16 rock box, 6.7 kg empty)"}
+    {
+      "name": "휴대 공구 캐리어 HTC (드릴 스트링·캡 포함)",
+      "kg": 13.4,
+      "src": "Allton 1989, JSC-23454 (Apollo 12 hand tool carrier, 13.4 kg)"
+    },
+    {
+      "name": "시료 수납통 ALSRC '록박스' (빈 무게)",
+      "kg": 6.7,
+      "src": "Allton 1989, JSC-23454 (Apollo 12·16 rock box, 6.7 kg empty)"
+    }
   ],
   "apollo_tool_totals_kg": {
     "_src": "Allton 1989, JSC-23454, 임무별 지질 샘플링 공구 총질량(공구+용기, 수트·PLSS 제외)",
-    "A11": 22.9, "A12": 29.2, "A14": 34.1, "A15": 50.3, "A16": 53.0, "A17": 45.7
+    "A11": 22.9,
+    "A12": 29.2,
+    "A14": 34.1,
+    "A15": 50.3,
+    "A16": 53.0,
+    "A17": 45.7
   },
   "plss_kg": {
     "value": 47,
@@ -17,5 +30,16 @@
   },
   "_default_L_kg": 20,
   "_default_L_note": "데모 기본 L = 20 kg ≈ Apollo 11 지질공구 총질량(22.9 kg) 수준의 '공구+시료' 적재. 슬라이더 0~50 kg는 Apollo 11(22.9)~16(53.0) 공구 총질량 범위를 포괄. PLSS(~38~47kg)까지 L에 넣는 고하중 시나리오는 별도.",
-  "_note": "무게→산소소모는 Pandolf L 항으로 반영 (모델스펙 §1). 임무별 조정 가능."
+  "_note": "무게→산소소모는 Pandolf L 항으로 반영 (모델스펙 §1). 임무별 조정 가능.",
+  "suit_kg": {
+    "low_kg": 48,
+    "high_kg": 91,
+    "grade": "2차 출처, 값 불일치",
+    "note": "압력복 단독과 PLSS 포함, 산소·냉각수 충전 여부에 따라 공표값이 갈린다. 하한 48 kg 은 압력복 22 kg + PLSS 26 kg 합계, 상한 91 kg(약 200 lb)은 PLSS 포함 완전 장착 상태로 보고된 값. 1차 문서(JSC-23454, A7L 질량표) 확인 전까지 범위로 둔다.",
+    "src_low": "Encyclopedia Astronautica, A7L (suit 22 kg, PLSS 26 kg, gross 48 kg)",
+    "src_high": "Heroic Relics / Universe Magazine, A7L with PLSS 약 90.7~91 kg",
+    "in_default_L": false,
+    "in_default_L_note": "기본 L 에는 포함하지 않는다. Pandolf 식에서 수트 질량을 M 과 L 중 어디에 넣는지에 대한 1차 근거를 찾지 못했고, 화성 중력에서의 적용을 검증한 자료도 없다. 수트를 포함하는 계산은 scripts/suit_mass_impact.py 의 시나리오로만 제시한다.",
+    "better_model": "NASA/TP-2010-216115 (Norcross et al.) 는 3/8 g 수트 보행 대사율을 Pandolf 가 아닌 전용 회귀식(MR = b0 + b1·(V·W_total) + b2·M_body + b3·(W_total·L_leg) + b4·P_suit)으로 제시한다. 수트 질량을 제대로 다루려면 이 식으로 교체하는 쪽이 맞다."
+  }
 }
