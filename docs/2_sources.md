@@ -1,7 +1,7 @@
 # MARSWALK 모델 근거와 출처 (2026-11-15)
 
-> 생체, 대사, 방사선, 지형 모델에 쓴 값의 출처를 모은 문서임.
-> 값은 세 등급으로 나눔: 실측, 논문(공식이나 값), 추정(근거가 있고 교체 가능한 값).
+> 생체, 대사, 방사선, 지형 모델에 쓴 값의 출처를 모은 문서.
+> 값은 세 등급으로 나눈다: 실측, 논문(공식이나 값), 추정(근거가 있고 교체 가능한 값).
 
 ---
 
@@ -19,35 +19,35 @@
 
 `M_W = 1.5·M + 2.0·(M+L)·(L/M)² + η·(M+L)·(1.5·v² + 0.35·v·G)`
 
-- NASA JSC 가 EVA traverse 대사율 계산에 쓰는 식임(Mars Campaign Office 지원, JSC Rock Yard 현장 측정). ntrs.nasa.gov/citations/20240001423
+- NASA JSC 가 EVA traverse 대사율 계산에 쓰는 식(Mars Campaign Office 지원, JSC Rock Yard 현장 측정). ntrs.nasa.gov/citations/20240001423
 - 원 방정식: Pandolf, Givoni, Goldman (1977) J Appl Physiol 43(4):577-81
 - 와트 → kcal: ×0.01433 kcal/(W·min). 산소 1L ≈ 5 kcal (20.9 kJ)
-- 구현(`scripts/calibrate_hr.py`, 데모)은 경사 항에 화성 중력비 `g_mars=0.38` 을 곱함.
+- 구현(`scripts/calibrate_hr.py`, 데모)은 경사 항에 화성 중력비 `g_mars=0.38` 을 곱한다.
 
 ## 2. 생리 기준값 (논문)
 
 | 값 | 쓴 값 | 출처 |
 |---|---|---|
 | VO₂peak | 37.5(남) / 42.1(여) ml/kg/min | ISS 승무원 평균, ntrs.nasa.gov/citations/20220014309 |
-| 지속가능 작업률 | VO₂peak 의 30~40% (35% 사용) | 같은 문헌 |
+| 지속가능 작업률 | VO₂peak 의 30\~40% (35% 사용) | 같은 문헌 |
 | 선발 평균 나이 | 34 → HRmax = 220 − 나이 | NASA 후보 평균, ntrs.nasa.gov/citations/20240001630 |
 | 체중 | 80 kg | 추정. 대원 입력값(초기 문서 표기는 패드28), 데모 기본값 |
-| 적재 하중 L (공구 + 시료통) | 20 kg 기본 (0~50 범위) | 논문. Apollo 지질공구 총질량 22.9~53.0 kg, Allton 1989 JSC-23454 |
+| 적재 하중 L (공구 + 시료통) | 20 kg 기본 (0\~50 범위) | 논문. Apollo 지질공구 총질량 22.9\~53.0 kg, Allton 1989 JSC-23454 |
 
 적재 하중 L (`data/equipment.json`, 추정에서 논문 등급으로 올림)
 
-Pandolf 식의 L 은 체중 외에 몸 밖으로 지거나 메는 하중(공구, 시료 수납통, 백팩/PLSS)임. 수트 착용 무게는 넣지 않음.
+Pandolf 식의 L 은 체중 외에 몸 밖으로 지거나 메는 하중(공구, 시료 수납통, 백팩/PLSS). 수트 착용 무게는 넣지 않는다.
 
 - 공구 캐리어 HTC 13.4 kg, 시료통 ALSRC(록박스, 빈 무게) 6.7 kg. Allton 1989, JSC-23454
-- 임무별 지질공구 총질량(공구 + 용기): A11 22.9, A12 29.2, A14 34.1, A15 50.3, A16 53.0, A17 45.7 kg. 같은 카탈로그. 데모 기본 L 20 kg 은 Apollo 11 수준이고, 슬라이더 0~50 은 A11~A16 범위를 포함함.
-- 참고 PLSS 질량: 제어부 포함 약 47 kg (104 lb), 본체 단독 약 38 kg (84 lb). NASA Apollo Lunar Surface Journal. PLSS 까지 L 에 넣는 고하중 시나리오용임.
+- 임무별 지질공구 총질량(공구 + 용기): A11 22.9, A12 29.2, A14 34.1, A15 50.3, A16 53.0, A17 45.7 kg. 같은 카탈로그. 데모 기본 L 20 kg 은 Apollo 11 수준이고, 슬라이더 0\~50 은 A11\~A16 범위를 포함한다.
+- 참고 PLSS 질량: 제어부 포함 약 47 kg (104 lb), 본체 단독 약 38 kg (84 lb). NASA Apollo Lunar Surface Journal. PLSS 까지 L 에 넣는 고하중 시나리오용.
 
 ## 3. 지형계수 η (추정에서 논문 등급으로 올림, 레골리스 실측 근거)
 
-쓴 값: η ≈ 2.0 (범위 1.8~2.1)
+쓴 값: η ≈ 2.0 (범위 1.8\~2.1)
 
-- 화성 레골리스 실측은 느슨한 미세 모래에 해당함. Viking 밀도 1.0~1.3 g/cc, 점착 0~3.7 kPa (NTRS 20200003046). InSight 입자 0.06~0.2 mm, 점착 0~1 kPa (Delage 2017).
-- 지형계수 표(Soule & Goldman 1972): 포장 1.0 부터 느슨한 모래 2.1 까지. 화성은 η 약 2.0 으로 둠.
+- 화성 레골리스 실측은 느슨한 미세 모래에 해당한다. Viking 밀도 1.0\~1.3 g/cc, 점착 0\~3.7 kPa (NTRS 20200003046). InSight 입자 0.06\~0.2 mm, 점착 0\~1 kPa (Delage 2017).
+- 지형계수 표(Soule & Goldman 1972): 포장 1.0 부터 느슨한 모래 2.1 까지. 화성은 η 약 2.0 으로 둔다.
 - 리뷰: Richmond, Potter, Santee (2015)
 
 ## 4. 방사선 (대부분 실측)
@@ -58,12 +58,12 @@ Pandolf 식의 L 은 체중 외에 몸 밖으로 지거나 메는 하중(공구,
 | 지형 차폐 | 최대 약 19% 감소 | RAD 직접 관측, Guo 2026 JGR Planets |
 | 고도, 대기 | 높을수록 증가 | RAD 4년 실측, Guo 2017 |
 
-고도가 높을수록 피폭이 늘고 지형 차폐가 있으면 피폭이 줄어드는 방향은 둘 다 RAD 실측임(차폐 최대 약 19~24%). 데모는 차폐율 20% 를 씀.
+고도가 높을수록 피폭이 늘고 지형 차폐가 있으면 피폭이 줄어드는 방향은 둘 다 RAD 실측(차폐 최대 약 19\~24%). 데모는 차폐율 20% 를 쓴다.
 
 ## 5. 피로와 체력, W'BAL (critical power) (논문)
 
-- 지속시간은 critical power 쌍곡선과 곡률상수 W' 로 설명됨. Coats 2003
-- W'BAL: CP 초과 시 소모, 이하에서 회복, 고갈되면 탈진. 체력 모델이 이 구조를 따름.
+- 지속시간은 critical power 쌍곡선과 곡률상수 W' 로 설명된다. Coats 2003
+- W'BAL: CP 초과 시 소모, 이하에서 회복, 고갈되면 탈진. 체력 모델이 이 구조를 따른다.
 
 ## 6. 교체 요약 (초기 데모값 → 근거값)
 
@@ -72,13 +72,13 @@ Pandolf 식의 L 은 체중 외에 몸 밖으로 지거나 메는 하중(공구,
 | η | 1.5 | 2.0 | 레골리스를 모래로 근사 |
 | 피폭 차폐 | 60% | 약 20% | RAD 실측 (Guo 2026) |
 | 피로 | 선형 | W'BAL | Coats 2003 |
-| 적재 하중 L | 대표값 20 kg | Apollo 실측 22.9~53.0 kg | Allton 1989 JSC-23454 |
-| 암석 피복 rock | 없음 | THEMIS 열관성 실데이터 → 0~1 | Edwards & Buz 2021 (Zenodo 4931348) |
+| 적재 하중 L | 대표값 20 kg | Apollo 실측 22.9\~53.0 kg | Allton 1989 JSC-23454 |
+| 암석 피복 rock | 없음 | THEMIS 열관성 실데이터 → 0\~1 | Edwards & Buz 2021 (Zenodo 4931348) |
 | 심박식 | 70 + 116·%VO₂ | 70.5 + 113.2·%VO₂ | PhysioNet 실측 회귀 (§9) |
 
 ## 7. 요약
 
-대사율은 NASA 가 쓰는 Pandolf 방정식, 생리값은 ISS 승무원 실측, 방사선 지형 차폐는 Curiosity RAD 직접 관측(최대 19%), 지형계수는 Viking 과 InSight 의 레골리스 물성, 피로는 W' 모델에 근거함. 직접 측정할 수 없는 값(η, 체중)만 논문 근거 추정이고 전부 교체할 수 있음.
+대사율은 NASA 가 쓰는 Pandolf 방정식, 생리값은 ISS 승무원 실측, 방사선 지형 차폐는 Curiosity RAD 직접 관측(최대 19%), 지형계수는 Viking 과 InSight 의 레골리스 물성, 피로는 W' 모델에 근거한다. 직접 측정할 수 없는 값(η, 체중)만 논문 근거 추정이고 전부 교체할 수 있다.
 
 ---
 
@@ -113,7 +113,7 @@ Pandolf 식의 L 은 체중 외에 몸 밖으로 지거나 메는 하중(공구,
 
 적재 하중 L (공구, 시료통, PLSS)
 
-- Allton JH (1989) "Catalog of Apollo Lunar Surface Geological Sampling Tools and Containers." NASA JSC-23454 (LESC-26676), Lyndon B. Johnson Space Center. https://www.lpi.usra.edu/captem/lsac/alltonLunarToolCatalog.pdf (HTC 13.4 kg, ALSRC 6.7 kg, 임무별 공구 총질량 22.9~53.0 kg)
+- Allton JH (1989) "Catalog of Apollo Lunar Surface Geological Sampling Tools and Containers." NASA JSC-23454 (LESC-26676), Lyndon B. Johnson Space Center. https://www.lpi.usra.edu/captem/lsac/alltonLunarToolCatalog.pdf (HTC 13.4 kg, ALSRC 6.7 kg, 임무별 공구 총질량 22.9\~53.0 kg)
 - NASA Apollo Lunar Surface Journal, Portable Life Support System (PLSS 제어부 포함 약 47 kg, 본체 약 38 kg). https://www.nasa.gov/wp-content/uploads/static/history/alsj/
 
 생명점수 데이터셋 (S1 CRISM, S2 지질)
@@ -124,7 +124,7 @@ Pandolf 식의 L 은 체중 외에 몸 밖으로 지거나 메는 하중(공구,
 암석 피복, 열관성 (rock 레이어, 안전과 A* 우회용)
 
 - Edwards CS & Buz J (2021) "THEMIS-derived Thermal Inertia of Jezero Crater, Mars." Zenodo 4931348. https://doi.org/10.5281/zenodo.4931348 라이선스 CC-BY-4.0 (단위 J·m⁻²·K⁻¹·s⁻¹ᐟ², null=0)
-- 기준값: 약 150 느슨한 모래, 350 굳은(indurated) 퇴적암, 1200 초과 결정질 화성암. rock(0~1) 은 2구간 선형 매핑임(150→350 이 0→0.5, 350→1200 이 0.5→1.0).
+- 기준값: 약 150 느슨한 모래, 350 굳은(indurated) 퇴적암, 1200 초과 결정질 화성암. rock(0\~1) 은 2구간 선형 매핑(150→350 이 0→0.5, 350→1200 이 0.5→1.0).
 - 해석 근거: Mellon et al. 2000 (TES 열관성), Fergason et al. 2006 (THEMIS TI), Edwards & Buz 2021 (Jezero TI 맵)
 
 체력 (W′BAL, critical power)
@@ -139,10 +139,10 @@ Pandolf 식의 L 은 체중 외에 몸 밖으로 지거나 메는 하중(공구,
 
 ## 9. 심박 모델, PhysioNet 실측 보정
 
-- 데이터: PhysioNet 트레드밀 최대운동검사. 검사 992건, 약 57만 샘플 (심박, VO2, 속도). 원본이 저장소에 없어 건수와 샘플 수는 기록값임.
+- 데이터: PhysioNet 트레드밀 최대운동검사. 검사 992건, 약 57만 샘플 (심박, VO2, 속도). 원본이 저장소에 없어 건수와 샘플 수는 기록값.
 - 보정 결과: `HR = 70.5 + 113.2·%VO2` (R²=0.77)
-- 비교: 보정 전 데모값(70 + 116·%VO2)과 계수 차이가 절편 0.5, 기울기 2.8 임. 데모는 보정식으로 교체함.
-- HRmax(220 − 나이 = 186)를 상한으로 두고, %VO2 가 1 을 넘으면 지속 불가 플래그를 붙임.
+- 비교: 보정 전 데모값(70 + 116·%VO2)과 계수 차이가 절편 0.5, 기울기 2.8. 데모는 보정식으로 교체했다.
+- HRmax(220 − 나이 = 186)를 상한으로 두고, %VO2 가 1 을 넘으면 지속 불가 플래그를 붙인다.
 - 데이터셋: Mongin D, García Romero J, Alvero Cruz JR (2021) "Treadmill maximal exercise tests from the Exercise Physiology and Human Performance Lab of the University of Malaga" (v1.0.1), PhysioNet, DOI 10.13026/7ezk-j442. physionet.org/content/treadmill-exercise-cardioresp/
   - 라이선스: PhysioNet Contributor Review Health Data License 1.5.0 (재배포 시 라이선스 표기 필수)
   - 원 논문: Mongin et al. (2021) *Research in Sports Medicine*, DOI 10.1080/15438627.2021.1954513
@@ -153,7 +153,7 @@ Pandolf 식의 L 은 체중 외에 몸 밖으로 지거나 메는 하중(공구,
 
 ## 10. 데이터셋 라이선스와 저작자 표기 (재배포 시 준수)
 
-외부 데이터 출처별 라이선스와 저작자 표기임. Zenodo 두 건은 레코드의 `License` 필드를 확인했고(둘 다 CC-BY-4.0), PhysioNet 은 데이터셋 페이지의 라이선스를 따름.
+외부 데이터 출처별 라이선스와 저작자 표기. Zenodo 두 건은 레코드의 `License` 필드를 확인했고(둘 다 CC-BY-4.0), PhysioNet 은 데이터셋 페이지의 라이선스를 따른다.
 
 | 데이터셋 | 라이선스 | 저작자 표기 |
 |---|---|---|
@@ -170,7 +170,7 @@ Pandolf 식의 L 은 체중 외에 몸 밖으로 지거나 메는 하중(공구,
 
 준수 요약
 
-- CC-BY-4.0 (CRISM, THEMIS): 재사용 시 저작자, 출처, 라이선스 링크(https://creativecommons.org/licenses/by/4.0/)를 표기하고 변경 여부를 밝힘.
-- NASA/USGS 퍼블릭 도메인: 저작권 제한이 없음. 관례에 따라 "courtesy NASA/JPL-Caltech", "USGS" 로 출처를 표기함.
-- PhysioNet (Contributor Review Health Data License 1.5.0): 데이터셋을 재배포할 때 라이선스 전문과 DOI 를 함께 둠. 표준 인용은 Pollard et al. (2026, *Nature Health*)와 데이터셋 저자(Mongin et al. 2021)임. 이 저장소에는 PhysioNet 원본이 들어 있지 않음.
-- 이 저장소의 격자 산출물(`grid.geojson`, `grid.js`, `data/s2_jezero.tif`)은 위 소스를 가공한 2차 산출물임. 배포할 때 원 소스의 라이선스(특히 CC-BY 저작자 표기)를 따름.
+- CC-BY-4.0 (CRISM, THEMIS): 재사용 시 저작자, 출처, 라이선스 링크(https://creativecommons.org/licenses/by/4.0/)를 표기하고 변경 여부를 밝힌다.
+- NASA/USGS 퍼블릭 도메인: 저작권 제한이 없다. 관례에 따라 "courtesy NASA/JPL-Caltech", "USGS" 로 출처를 표기한다.
+- PhysioNet (Contributor Review Health Data License 1.5.0): 데이터셋을 재배포할 때 라이선스 전문과 DOI 를 함께 둔다. 표준 인용은 Pollard et al. (2026, *Nature Health*)와 데이터셋 저자(Mongin et al. 2021). 이 저장소에는 PhysioNet 원본이 들어 있지 않다.
+- 이 저장소의 격자 산출물(`grid.geojson`, `grid.js`, `data/s2_jezero.tif`)은 위 소스를 가공한 2차 산출물. 배포할 때 원 소스의 라이선스(특히 CC-BY 저작자 표기)를 따른다.
