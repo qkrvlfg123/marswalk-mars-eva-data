@@ -236,6 +236,7 @@ O2_rate / VO2abs      →  운동강도 %VO₂               [VO2peak 37.5 ml/kg
 - 심박식 재현: PhysioNet 원본이 저장소에 없어 계수 70.5, 113.2 와 R²=0.77, 검사 992건은 (기록) 값. 원본을 받아 `scripts/calibrate_hr.py` 를 실행하면 다시 확인할 수 있다.
 - S5(로버 근접) 투입 완료: Perseverance 웨이포인트 708개(sol 13\~2022)와의 최근접 거리로 환산했다. 근접 근거가 없는 칸(>1km)은 0 으로 두어 분모에 포함하므로, 궤도 데이터만으로는 만점이 나오지 않는다. 100점 칸이 99개에서 2개로 줄고 90점대가 23개에서 94개로 늘었다. 산출은 `scripts/add_s5.py`.
 - S1 커버리지 81.1%: CRISM 미식별 칸 579개는 보간하지 않고 비워 둔다.
+- 데모 거리 축척: 1 틱은 3분이고 거리는 1/30 로 압축한다. 실제 축척으로 계산하면 소모품 기준 복귀선이 8\~13 km 로 5 km 격자를 벗어나 게이트가 작동하지 않는다. `?scale=real` 로 확인할 수 있고, 비교 수치는 `docs/14_troubleshooting.md` 2번 항목에 있다.
 - 다중 소모품 복귀 한계는 구현했다(산소·냉각수·CO2·배터리 중 최소값). 피폭 고도 보정은 검토 후 적용하지 않았다(`docs/altitude_effect_check.md`).
 - 데모의 SPE 처리: 활성 구간 동안 스텝마다 `spike_mSv` 를 더하는 단순화된 방식. 실제 선량률 곡선이 아니다.
 - 데모의 산소 소모에는 `O2SCALE=0.80` 스케일이 걸려 있어 `synthetic_eva.json` 의 소모율과 수치가 다르다. 복귀선 계산에는 영향이 없다.
@@ -316,6 +317,7 @@ O2_rate / VO2abs      →  운동강도 %VO₂               [VO2peak 37.5 ml/kg
 | [`9_verification_status.md`](docs/9_verification_status.md) | 생명점수 격자 검증 현황 |
 | [`10_todo.md`](docs/10_todo.md) | 남은 작업 목록 |
 | [`13_data_plan.md`](docs/13_data_plan.md) | 바로 수록 가능한 데이터 보강 기획 |
+| [`14_troubleshooting.md`](docs/14_troubleshooting.md) | 만들면서 겪은 문제와 조치(증상·원인·확인·조치·남은 것) |
 | [`altitude_effect_check.md`](docs/altitude_effect_check.md) | 피폭 고도 보정 검토와 적용 보류 근거 |
 | [`suit_mass_impact.md`](docs/suit_mass_impact.md) | 수트 질량을 하중에 넣었을 때의 영향 분석 |
 | [`11_hud_spec.md`](docs/11_hud_spec.md) | HUD 데이터 매핑 명세 |

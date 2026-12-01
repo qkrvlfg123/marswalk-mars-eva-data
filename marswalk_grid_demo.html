@@ -39,7 +39,7 @@
   <label>적재 무게: <span id="loadV">20</span> kg</label><input type="range" id="load" min="0" max="50" value="20">
   <button id="go">▶ EVA 시작</button><button id="reset">⟳ 리셋</button>
 </div>
-<div id="gridnote">격자: 색 = 실제 Jezero 경사(초록 평지→빨강 급경사) · <b style="color:#b0712c">갈색 = 암석 피복</b>(THEMIS 열관성) · 보라 = 교신 음영 · <b style="color:#0ff">청록 점선 = A* 최소비용 경로</b>(경사>25° 통행불가 + 바위밭 회피). 우측 상단 레이어 토글.<br><span id="gridstat"></span></div>
+<div id="gridnote"><span id="scalenote" style="color:#c9a"></span> · 격자: 색 = 실제 Jezero 경사(초록 평지→빨강 급경사) · <b style="color:#b0712c">갈색 = 암석 피복</b>(THEMIS 열관성) · 보라 = 교신 음영 · <b style="color:#0ff">청록 점선 = A* 최소비용 경로</b>(경사>25° 통행불가 + 바위밭 회피). 우측 상단 레이어 토글.<br><span id="gridstat"></span></div>
 
 <script>
   const BASE=[18.44,77.45];   // Perseverance 착륙지 (EVA 기준점)
@@ -160,6 +160,7 @@
       .addTo(map)
       .bindTooltip(`로버 사진 촬영 지점 RMC ${st.rmc}<br>sol ${st.sol_min}–${st.sol_max} · 사진 ${st.n}장`,{direction:'top'});
   });
+  document.getElementById('scalenote').textContent=SCALE_LABEL;
   let target=null;
   L.circleMarker(BASE,{radius:8,color:'#fff',fillColor:'#3af',fillOpacity:1,weight:2}).addTo(map).bindTooltip('기지(착륙지)',{permanent:true,direction:'top'});
   const ring=L.circle(BASE,{radius:850,color:'#5c6',fillColor:'#5c6',fillOpacity:0.08,weight:2}).addTo(map);
@@ -189,6 +190,13 @@
   // 심박: PhysioNet 트레드밀 992건 실측 보정 HR = 70.5 + 113.2·%VO2 (R2=0.77) · HRmax = 220-34 캡
   const HR_A=70.5,HR_B=113.2,HRMAX=186;
   const TANK=500,RAD_DAY=0.64,RESERVE=0.15,O2SCALE=0.80;  // RESERVE: 복귀 완료 시 남겨 둘 산소 비율. O2SCALE: 소모율 스케일
+  // 시간과 거리의 축척 — 이전에는 walked+=speed*3*2 로 섞여 있어 둘의 관계가 드러나지 않았다.
+  // 1 틱 = TICK_MIN 분이고 실제 보행거리는 speed·60·TICK_MIN m 다(1 m/s 면 180 m).
+  // 기본값은 거리만 1/30 로 압축한 데모 축척이다. 압축하지 않으면 복귀선이 5 km 격자 밖으로 나가
+  // 게이트가 작동하는 모습을 보여줄 수 없다. ?scale=real 로 실제 축척 확인 가능.
+  const TICK_MIN=3;
+  const SPACE_SCALE=(new URLSearchParams(location.search).get('scale')==='real')?1:1/30;
+  const SCALE_LABEL=(SPACE_SCALE===1)?'실제 축척':'데모 축척(거리 1/30)';
   const pandolf=(L,v,G)=>1.5*M+2*(M+L)*Math.pow(L/M,2)+ETA*(M+L)*(1.5*v*v+0.35*v*G*GMARS);
   let o2=TANK,stam=100,dose=0,walked=0,returning=false,timer=null,done=false,ticks=0;
   // 다중 소모품 잔량(비율). 산소는 위 o2(L) 로 따로 관리하고, 나머지는 지속시간 곡선 기반
@@ -233,7 +241,7 @@
     const total=(reachable && PATHlen>0) ? PATHlen : marsDist(BASE,[target.lat,target.lon]);
     // 복귀 반경: 귀환 소요 산소와 예비분을 먼저 확보하고, 남는 여유로 더 나갈 수 있는 거리
     // 이전 구현은 상수 MAXWB=2000m 에 산소 비율만 곱해서 하중·경사에 반응하지 않았다
-    const PACE=speed*2;                                      // 데모 축척(m/min)
+    const PACE=speed*60*SPACE_SCALE;                          // 분당 보행거리(m/min), 축척 반영
     const mwBack=pandolf(load,speed,0);                       // 귀환 구간은 G=0 으로 보수 평가
     const o2Rate=mwBack*O2W*O2SCALE;                          // 산소 소모율(L/min)
     const durBack=durationMin(mwBack*W_TO_BTU);               // 귀환 강도에서의 소모품 지속시간(분)
@@ -249,7 +257,7 @@
     for(const b of budget) if(b.min<bind.min) bind=b;
     const spareMin=bind.min-backMin;                          // 귀환분까지 뺀 여유 시간(분)
     const radius=Math.max(0,Math.round(walked+(spareMin>0?spareMin*PACE/2:0)));
-    walked+=(returning?-1:1)*speed*3*2;
+    walked+=(returning?-1:1)*speed*60*TICK_MIN*SPACE_SCALE;   // 틱당 보행거리
     if(walked>=Math.min(total,radius)) returning=true;
     if(walked<=0){walked=0;returning=false;if(o2<TANK*0.99){stop();done=true;}}
     // 경로 있으면 A* 폴리라인 따라, 없으면 직선(폴백)
@@ -264,18 +272,18 @@
 
     const mwNow=pandolf(load,speed,returning?0:G);
     const burn=mwNow*O2W;
-    o2-=burn*3*O2SCALE; if(o2<0)o2=0;
+    o2-=burn*TICK_MIN*O2SCALE; if(o2<0)o2=0;
     // 나머지 소모품: 현재 강도의 지속시간으로 환산해 차감(배터리는 대사율 무관)
     const durNow=durationMin(mwNow*W_TO_BTU);
-    cons.fw=Math.max(0,cons.fw-3/durNow);
-    cons.co=Math.max(0,cons.co-3/durNow);
-    cons.ba=Math.max(0,cons.ba-3/BA_MIN);
+    cons.fw=Math.max(0,cons.fw-TICK_MIN/durNow);
+    cons.co=Math.max(0,cons.co-TICK_MIN/durNow);
+    cons.ba=Math.max(0,cons.ba-TICK_MIN/BA_MIN);
     const pct=burn/VO2ABS;
     const hr=Math.min(Math.round(HR_A+HR_B*pct),HRMAX);
     // 지형 차폐 shF: 음영(지형에 가린 저지) 칸이면 하늘 노출↓ → 선량↓ (radiation.json 최대 차폐율)
     const SHIELD=((DONKI.spe&&DONKI.spe.shield_max_pct!=null)?DONKI.spe.shield_max_pct:20)/100;
     const shF=(cell && cell.comm==='shadow') ? (1-SHIELD) : 1.0;
-    dose+=(RAD_DAY/1440)*3*shF;                          // 배경 선량(지형차폐 반영)
+    dose+=(RAD_DAY/1440)*TICK_MIN*shF;                          // 배경 선량(지형차폐 반영)
     // DONKI SPE '활성' 구간 → 선량률 급증 (지형차폐도 적용)
     let storm=false;
     if(DONKI.spe && DONKI.spe.active){
@@ -312,7 +320,7 @@
     computePath(target, v('load'));                         // 현재 적재무게로 경로 재계산
     if(timer)return; timer=setInterval(step,120);};
   document.getElementById('reset').onclick=()=>{stop();o2=TANK;stam=100;dose=0;walked=0;returning=false;done=false;ticks=0;cons={fw:1,co:1,ba:1};
-    astro.setLatLng(BASE);ring.setRadius(850);set('status','목적지를 골라요');document.getElementById('status').style.background='#152';};
+    astro.setLatLng(BASE);ring.setRadius(0);set('status','목적지를 골라요');document.getElementById('status').style.background='#152';};
   document.getElementById('slope').oninput=e=>set('slopeV',e.target.value);
   document.getElementById('load').oninput=e=>set('loadV',e.target.value);
 </script>

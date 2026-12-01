@@ -60,7 +60,7 @@ def pandolf(mass: float, load: float, speed: float, grade: float) -> float:
 
 
 def simulate(mass: float, load: float, speed: float, grade: float, mode: str,
-             max_ticks: int = 20000) -> dict:
+             space_scale: float = 1.0 / 30.0, max_ticks: int = 200000) -> dict:
     """데모 루프 재현. 목표는 멀리 있다고 보고 반경에서 회차하도록 둔다."""
     o2, walked, returning, turn_at = TANK, 0.0, False, None
     cons = {"fw": 1.0, "co": 1.0, "ba": 1.0}
@@ -68,7 +68,7 @@ def simulate(mass: float, load: float, speed: float, grade: float, mode: str,
     for _ in range(max_ticks):
         rate = pandolf(mass, load, speed, 0.0 if returning else grade) * O2W * O2SCALE
         if mode == "multi":
-            pace = speed * 2.0
+            pace = speed * 60.0 * space_scale
             mw_back = pandolf(mass, load, speed, 0.0)
             o2_rate = mw_back * O2W * O2SCALE
             dur_back = duration_min(mw_back * W_TO_BTU)
@@ -89,12 +89,12 @@ def simulate(mass: float, load: float, speed: float, grade: float, mode: str,
             radius = max(0.0, (range_left - MAXWB * RESERVE) / 2.0)
         else:
             # 귀환 소요 산소와 예비분을 먼저 확보하고 남은 여유로 전진 가능 거리를 정한다
-            pace = speed * 2.0                      # 데모 축척: m/min
+            pace = speed * 60.0 * space_scale                      # 데모 축척: m/min
             need_back = (walked / pace) * rate      # 현 지점에서 기지까지 돌아갈 산소
             spare = o2 - TANK * RESERVE - need_back
             radius = walked + ((spare / rate) * pace / 2.0 if spare > 0 and rate > 0 else 0.0)
 
-        walked += (-1.0 if returning else 1.0) * speed * TICK_MIN * 2.0
+        walked += (-1.0 if returning else 1.0) * speed * 60.0 * TICK_MIN * space_scale
         if not returning and walked >= radius:
             returning, turn_at = True, walked
         if walked <= 0:
@@ -123,6 +123,8 @@ def main() -> int:
     ap = argparse.ArgumentParser(description="복귀 반경 계산 방식 비교")
     ap.add_argument("--speed", type=float, default=1.0)
     ap.add_argument("--grade", type=float, default=0.0)
+    ap.add_argument("--real-scale", action="store_true",
+                    help="거리 압축 없이 실제 축척(1 m/s = 60 m/min)으로 계산")
     args = ap.parse_args()
 
     crew = json.loads((REPO / "data" / "crew_spec.json").read_text(encoding="utf-8"))
@@ -141,7 +143,8 @@ def main() -> int:
     print("-" * 78)
     for name, load in loads:
         for mode, label in (("const", "상수"), ("derived", "대사율유도"), ("multi", "다중소모품")):
-            r = simulate(mass, load, args.speed, args.grade, mode)
+            r = simulate(mass, load, args.speed, args.grade, mode,
+                         space_scale=1.0 if args.real_scale else 1.0 / 30.0)
             extra = f"  제약={r['제약 소모품']}" if mode == "multi" else ""
             print(f"{name:28s} {label:10s} {r['회차거리(m)']:>12.0f} "
                   f"{r['복귀시 산소(%)']:>14.1f}  {'예' if r['완주'] else '아니오'}{extra}")
