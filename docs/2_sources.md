@@ -159,6 +159,15 @@ Pandolf 식의 L 은 체중 외에 몸 밖으로 지거나 메는 하중(공구,
 
 ---
 
+## 9-1. 수트 보행 대사율 — 검토했으나 적용하지 않은 문헌
+
+검토 경위와 적용하지 않은 이유는 [`13_data_plan.md`](13_data_plan.md) A4.
+
+- Norcross JR, et al. "Metabolic Costs and Biomechanics of Inclined Ambulation and Exploration Tasks in a Planetary Suit." NASA/TP-2010-216125, June 2010. NTRS 20110003409. MKIII 수트 경사 보행 예측식 `MR = b0 + b1·(V×G) + b2·L_shank + b3·L_shoulder + b4·P_suit + b5·M_suit`(MR 은 절대 VO2 L/min). 계수 수치는 보고서에 없다. 조건은 중력 0.12\~0.32 g, 속도 0.56\~0.97 m/s, 경사 0\~30%, 피험자 6명, pseudo R² 0.668, 잔차 ±0.30 L/min. 원문이 탐색적 결과이며 조건 밖 일반화를 금한다고 적고 있다.
+- Norcross JR, et al. "Metabolic Costs and Biomechanics of Level Ambulation in a Planetary Suit." NASA/TP-2010-216115, 2010. 216125 의 참고문헌 2번으로 존재는 확인했으나 공개 다운로드가 되지 않아 식과 계수를 확인하지 못했다.
+- Kim KJ, Hoffmann B, Estep P, Marshall-Goebel K, Buckland D. "Improving Metabolic Workload Estimation Accuracy for Planning and Analyzing Exploration Traverses." IEEE EMBC 2024. NTRS 20240001423. EVA 답사용 수정 Pandolf: `MF = (MP − CF) ⊛ DF`, `CF = η·[(G·(W+L)·V)/3.5 − ((W+L)·(G+6)²)/W + (25 − V²)]`, `DF = (1/D)·e^(−1/D)`. 측정 대 예측 회귀는 기존 방식 절편 234.82(SE 21.87)·기울기 0.50(0.01), 제안 방식 절편 201.80(16.00)·기울기 0.95(0.01). 피험자 4명, **수트 미착용**, 지구 1 g, JSC Rock Yard, 20분 이내 자율 속도의 예비 연구다. D 값과 지형 계수 η 의 선택 근거는 문서에 없다.
+- Santee WR, Blanchard LA, Speckman KL, Gonzalez JA, Wallace RF. "Load carriage model development and testing with field data." US Army ARIEM, Natick, Tech Note TN03-3, June 2003. 위 CF 의 출처로 인용된 문서. 원문은 확보하지 못했다.
+
 ## 10. 데이터셋 라이선스와 저작자 표기 (재배포 시 준수)
 
 외부 데이터 출처별 라이선스와 저작자 표기. Zenodo 두 건은 레코드의 `License` 필드를 확인했고(둘 다 CC-BY-4.0), PhysioNet 은 데이터셋 페이지의 라이선스를 따른다.

@@ -40,6 +40,6 @@
     "src_high": "Heroic Relics / Universe Magazine, A7L with PLSS 약 90.7~91 kg",
     "in_default_L": false,
     "in_default_L_note": "기본 L 에는 포함하지 않는다. Pandolf 식에서 수트 질량을 M 과 L 중 어디에 넣는지에 대한 1차 근거를 찾지 못했고, 화성 중력에서의 적용을 검증한 자료도 없다. 수트를 포함하는 계산은 scripts/suit_mass_impact.py 의 시나리오로만 제시한다.",
-    "better_model": "NASA/TP-2010-216115 (Norcross et al.) 는 3/8 g 수트 보행 대사율을 Pandolf 가 아닌 전용 회귀식(MR = b0 + b1·(V·W_total) + b2·M_body + b3·(W_total·L_leg) + b4·P_suit)으로 제시한다. 수트 질량을 제대로 다루려면 이 식으로 교체하는 쪽이 맞다."
+    "better_model": "대안 모델 검토 결과 교체하지 않는다(2026-12-01). 공개 입수 가능한 NASA/TP-2010-216125(Norcross 2010, 경사 보행 편)의 예측식은 MR = b0 + b1·(V×G) + b2·L_shank + b3·L_shoulder + b4·P_suit + b5·M_suit 형태이고 MR 은 절대 VO2(L/min)다. 계수 b0~b5 의 수치는 보고서에 실려 있지 않고, 정강이 길이·어깨 너비·수트 압력 입력이 필요하며, 적용 범위가 0.12~0.32 g · 0.56~0.97 m/s · 경사 0~30% · 피험자 6명(pseudo R² 0.668)이다. 보고서 자체가 탐색적이며 조건 밖으로 일반화하지 말라고 적고 있다. 화성 0.38 g 와 이 저장소가 쓰는 1.0 m/s 는 그 범위 밖이다. 평지 편 NASA/TP-2010-216115 는 공개 다운로드가 되지 않아 식과 계수를 확인하지 못했다. 자세한 검토는 docs/13_data_plan.md A4."
   }
 }
