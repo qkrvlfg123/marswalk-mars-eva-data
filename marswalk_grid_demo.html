@@ -196,7 +196,11 @@
   // 게이트가 작동하는 모습을 보여줄 수 없다. ?scale=real 로 실제 축척 확인 가능.
   const TICK_MIN=3;
   const SPACE_SCALE=(new URLSearchParams(location.search).get('scale')==='real')?1:1/30;
-  const SCALE_LABEL=(SPACE_SCALE===1)?'실제 축척':'데모 축척(거리 1/30)';
+  // 목적지 작업 시간(분). EVA 는 걸어갔다 오는 활동이 아니라 목적지에서 작업하는 활동이고
+  // 그 시간에도 소모품이 줄어든다. 반경 계산에서 미리 떼어 둔다. ?station=180 으로 조절.
+  const STATION_MIN=Math.max(0,parseFloat(new URLSearchParams(location.search).get('station'))||0);
+  const SCALE_LABEL=((SPACE_SCALE===1)?'실제 축척':'데모 축척(거리 1/30)')
+    +(STATION_MIN>0?` · 목적지 작업 ${STATION_MIN}분 확보`:'');
   const pandolf=(L,v,G)=>1.5*M+2*(M+L)*Math.pow(L/M,2)+ETA*(M+L)*(1.5*v*v+0.35*v*G*GMARS);
   let o2=TANK,stam=100,dose=0,walked=0,returning=false,timer=null,done=false,ticks=0;
   // 다중 소모품 잔량(비율). 산소는 위 o2(L) 로 따로 관리하고, 나머지는 지속시간 곡선 기반
@@ -246,11 +250,13 @@
     const o2Rate=mwBack*O2W*O2SCALE;                          // 산소 소모율(L/min)
     const backMin=walked/PACE;                                // 기지까지 돌아가는 데 걸리는 시간(분)
     // 소모품별로 '예비분 확보 후 남는 시간'을 구하고, 그중 가장 짧은 것이 복귀 한계를 정한다
+    // 작업 대사율은 공칭값 930 BTU/hr(data/consumables.json nominal_metabolic_BTU_hr)
+    const ST_BTU=930, stO2Rate=(ST_BTU/W_TO_BTU)*O2W*O2SCALE;
     const budget=[
-      {k:'o2', min:o2Rate>0?(o2-TANK*RESERVE)/o2Rate:0, pct:o2/TANK},
-      {k:'fw', min:(cons.fw-RESERVE)*durFwMin(mwBack*W_TO_BTU), pct:cons.fw},
-      {k:'co', min:(cons.co-RESERVE)*durCoMin(mwBack*W_TO_BTU), pct:cons.co},
-      {k:'ba', min:(cons.ba-RESERVE)*BA_MIN,             pct:cons.ba}
+      {k:'o2', min:o2Rate>0?((o2-TANK*RESERVE)-stO2Rate*STATION_MIN)/o2Rate:0, pct:o2/TANK},
+      {k:'fw', min:((cons.fw-RESERVE)-STATION_MIN/durFwMin(ST_BTU))*durFwMin(mwBack*W_TO_BTU), pct:cons.fw},
+      {k:'co', min:((cons.co-RESERVE)-STATION_MIN/durCoMin(ST_BTU))*durCoMin(mwBack*W_TO_BTU), pct:cons.co},
+      {k:'ba', min:(cons.ba-RESERVE)*BA_MIN-STATION_MIN,  pct:cons.ba}
     ];
     let bind=budget[0];
     for(const b of budget) if(b.min<bind.min) bind=b;
