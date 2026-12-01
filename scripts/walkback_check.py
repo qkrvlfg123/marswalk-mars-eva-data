@@ -30,9 +30,12 @@ from __future__ import annotations
 
 import argparse
 import json
+import sys
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from consumable_rates import hours_by_consumable      # noqa: E402  소모품별 물리 소모율
 ETA, G_MARS = 2.0, 0.38
 TANK, RESERVE, O2SCALE, MAXWB = 500.0, 0.15, 0.80, 2000.0
 O2W = 1.0 / 348.0
@@ -64,6 +67,7 @@ def simulate(mass: float, load: float, speed: float, grade: float, mode: str,
     """데모 루프 재현. 목표는 멀리 있다고 보고 반경에서 회차하도록 둔다."""
     o2, walked, returning, turn_at = TANK, 0.0, False, None
     cons = {"fw": 1.0, "co": 1.0, "ba": 1.0}
+    frac = {"o2": 1.0, "fw": 1.0, "co": 1.0, "ba": 1.0}      # rates 모드 전용
     bind_at_turn = None
     for _ in range(max_ticks):
         rate = pandolf(mass, load, speed, 0.0 if returning else grade) * O2W * O2SCALE
@@ -84,6 +88,17 @@ def simulate(mass: float, load: float, speed: float, grade: float, mode: str,
             radius = walked + (spare_min * pace / 2.0 if spare_min > 0 else 0.0)
             if not returning:
                 bind_at_turn = bind
+        elif mode == "rates":
+            # 소모품마다 물리 소모율이 달라 지속시간이 각각 다르다(consumable_rates.py)
+            pace = speed * 60.0 * space_scale
+            mw_back = pandolf(mass, load, speed, 0.0)
+            hrs_back = hours_by_consumable(mw_back * W_TO_BTU)
+            budget = {k: (frac[k] - RESERVE) * hrs_back[k] * 60.0 for k in frac}
+            bind = min(budget, key=budget.get)
+            spare_min = budget[bind] - walked / pace
+            radius = walked + (spare_min * pace / 2.0 if spare_min > 0 else 0.0)
+            if not returning:
+                bind_at_turn = bind
         elif mode == "const":
             range_left = MAXWB * (o2 / TANK)
             radius = max(0.0, (range_left - MAXWB * RESERVE) / 2.0)
@@ -101,6 +116,13 @@ def simulate(mass: float, load: float, speed: float, grade: float, mode: str,
             walked = 0.0
             break
         o2 = max(0.0, o2 - rate * TICK_MIN)
+        if mode == "rates":
+            hrs_now = hours_by_consumable(
+                pandolf(mass, load, speed, 0.0 if returning else grade) * W_TO_BTU)
+            for k in frac:
+                frac[k] = max(0.0, frac[k] - TICK_MIN / (hrs_now[k] * 60.0))
+            if min(frac.values()) <= 0:
+                break
         if mode == "multi":
             mw_now = pandolf(mass, load, speed, 0.0 if returning else grade)
             dur_now = duration_min(mw_now * W_TO_BTU)
@@ -112,10 +134,12 @@ def simulate(mass: float, load: float, speed: float, grade: float, mode: str,
     return {
         "회차거리(m)": round(turn_at or 0.0, 0),
         "복귀시 산소(L)": round(o2, 0),
-        "복귀시 산소(%)": round(o2 / TANK * 100, 1),
+        "복귀시 산소(%)": round(frac["o2"] * 100 if mode == "rates" else o2 / TANK * 100, 1),
         "완주": walked <= 0 and o2 > 0,
         "제약 소모품": {"o2": "산소", "fw": "냉각수", "co": "CO2", "ba": "배터리"}.get(bind_at_turn, "-"),
-        "남은 소모품(%)": {k: round(v * 100, 1) for k, v in cons.items()} if mode == "multi" else None,
+        "남은 소모품(%)": ({k: round(v * 100, 1) for k, v in frac.items()} if mode == "rates"
+                        else {k: round(v * 100, 1) for k, v in cons.items()} if mode == "multi"
+                        else None),
     }
 
 
@@ -142,10 +166,11 @@ def main() -> int:
     print(f"{'시나리오':28s} {'방식':10s} {'회차거리(m)':>12s} {'복귀시 산소(%)':>14s}  완주")
     print("-" * 78)
     for name, load in loads:
-        for mode, label in (("const", "상수"), ("derived", "대사율유도"), ("multi", "다중소모품")):
+        for mode, label in (("const", "상수"), ("derived", "대사율유도"),
+                            ("multi", "다중소모품"), ("rates", "소모율분리")):
             r = simulate(mass, load, args.speed, args.grade, mode,
                          space_scale=1.0 if args.real_scale else 1.0 / 30.0)
-            extra = f"  제약={r['제약 소모품']}" if mode == "multi" else ""
+            extra = f"  제약={r['제약 소모품']}" if mode in ("multi", "rates") else ""
             print(f"{name:28s} {label:10s} {r['회차거리(m)']:>12.0f} "
                   f"{r['복귀시 산소(%)']:>14.1f}  {'예' if r['완주'] else '아니오'}{extra}")
     print("\n기본 하중에서 두 방식의 회차 거리가 비슷하면 변경이 기준 시나리오를 보존한다는 뜻이다.")

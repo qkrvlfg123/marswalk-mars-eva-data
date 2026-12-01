@@ -203,19 +203,19 @@
   // 용량 단위가 서로 달라 분당 소모량을 직접 쓸 수 없다(consumables.json _note) → 지속시간으로 환산
   let cons={fw:1,co:1,ba:1};
   const CONS_NAME={o2:'산소',fw:'냉각수',co:'CO2 흡착',ba:'배터리'};
-  const DUR_CURVE=[[930,480],[1200,360],[1600,300]];   // BTU/hr → 분 (consumables.json duration_vs_workload)
   const BA_MIN=480;                                    // 배터리는 대사율과 무관(scales_with_metabolic=false)
-  const W_TO_BTU=3.412;
-  function durationMin(btu){                           // 곡선 선형보간, 양 끝은 끝값 유지
-    const c=DUR_CURVE;
-    if(btu<=c[0][0]) return c[0][1];
-    if(btu>=c[c.length-1][0]) return c[c.length-1][1];
-    for(let i=0;i<c.length-1;i++){
-      const [b0,d0]=c[i],[b1,d1]=c[i+1];
-      if(btu<=b1) return d0+(d1-d0)*(btu-b0)/(b1-b0);
-    }
-    return c[c.length-1][1];
+  // 소모품별 물리 소모율(scripts/consumable_rates.py 와 같은 상수·같은 식)
+  const SUBL_BTU_LB=1220, FEEDWATER_LB=11.5, LIOH_LB=3.12, LIOH_CO2_PER_LB=0.919,
+        LIOH_UTIL=0.85, RQ=0.9, KJ_PER_L_O2=20.9, O2_G_PER_L=1.429, BTU_TO_KJ=1.05506,
+        BATTERY_W=48.75;
+  function o2LbHr(btu){ return btu*BTU_TO_KJ/KJ_PER_L_O2*O2_G_PER_L/453.592; }
+  function durFwMin(btu){                              // 승화 냉각: 버릴 열 / 승화 잠열
+    return FEEDWATER_LB/((btu+BATTERY_W*3.412)/SUBL_BTU_LB)*60;
   }
+  function durCoMin(btu){                              // CO2 생성량 / LiOH 흡수 용량
+    return LIOH_LB*LIOH_CO2_PER_LB*LIOH_UTIL/(o2LbHr(btu)*(44/32)*RQ)*60;
+  }
+  const W_TO_BTU=3.412;
   // DONKI 우주기상(SPE) — fetch_donki.py 가 만든 donki_recent.json 우선, 없으면 donki_sample.json, 그래도 없으면 인라인 폴백
   let DONKI={spe:{active:true,onset_tick:10,duration_ticks:30,spike_mSv:1.2,shield_max_pct:20,alert:"방사능 폭풍 — 복귀/차폐"}};
   (async()=>{
@@ -244,13 +244,12 @@
     const PACE=speed*60*SPACE_SCALE;                          // 분당 보행거리(m/min), 축척 반영
     const mwBack=pandolf(load,speed,0);                       // 귀환 구간은 G=0 으로 보수 평가
     const o2Rate=mwBack*O2W*O2SCALE;                          // 산소 소모율(L/min)
-    const durBack=durationMin(mwBack*W_TO_BTU);               // 귀환 강도에서의 소모품 지속시간(분)
     const backMin=walked/PACE;                                // 기지까지 돌아가는 데 걸리는 시간(분)
     // 소모품별로 '예비분 확보 후 남는 시간'을 구하고, 그중 가장 짧은 것이 복귀 한계를 정한다
     const budget=[
       {k:'o2', min:o2Rate>0?(o2-TANK*RESERVE)/o2Rate:0, pct:o2/TANK},
-      {k:'fw', min:(cons.fw-RESERVE)*durBack,            pct:cons.fw},
-      {k:'co', min:(cons.co-RESERVE)*durBack,            pct:cons.co},
+      {k:'fw', min:(cons.fw-RESERVE)*durFwMin(mwBack*W_TO_BTU), pct:cons.fw},
+      {k:'co', min:(cons.co-RESERVE)*durCoMin(mwBack*W_TO_BTU), pct:cons.co},
       {k:'ba', min:(cons.ba-RESERVE)*BA_MIN,             pct:cons.ba}
     ];
     let bind=budget[0];
@@ -274,9 +273,8 @@
     const burn=mwNow*O2W;
     o2-=burn*TICK_MIN*O2SCALE; if(o2<0)o2=0;
     // 나머지 소모품: 현재 강도의 지속시간으로 환산해 차감(배터리는 대사율 무관)
-    const durNow=durationMin(mwNow*W_TO_BTU);
-    cons.fw=Math.max(0,cons.fw-TICK_MIN/durNow);
-    cons.co=Math.max(0,cons.co-TICK_MIN/durNow);
+    cons.fw=Math.max(0,cons.fw-TICK_MIN/durFwMin(mwNow*W_TO_BTU));
+    cons.co=Math.max(0,cons.co-TICK_MIN/durCoMin(mwNow*W_TO_BTU));
     cons.ba=Math.max(0,cons.ba-TICK_MIN/BA_MIN);
     const pct=burn/VO2ABS;
     const hr=Math.min(Math.round(HR_A+HR_B*pct),HRMAX);
