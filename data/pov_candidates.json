@@ -8,7 +8,12 @@
     "imageid": "NLE_0400_0702456078_362ECM_N0191126SAPP00601_00_0LLJ",
     "title": "Mars Perseverance Sol 400: Left Navigation Camera (Navcam)",
     "site": 19,
-    "drive": "1126"
+    "drive": "1126",
+    "lon": 77.43610549,
+    "lat": 18.46194359,
+    "elev_m": -2555.173828,
+    "rmc": "19_1126",
+    "match": "RMC(site/drive) 정확 일치"
   },
   {
     "sol": 400,
@@ -19,7 +24,12 @@
     "imageid": "NLF_0400_0702456078_362EBY_N0191126SAPP00601_00_0LLJ",
     "title": "Mars Perseverance Sol 400: Left Navigation Camera (Navcam)",
     "site": 19,
-    "drive": "1126"
+    "drive": "1126",
+    "lon": 77.43610549,
+    "lat": 18.46194359,
+    "elev_m": -2555.173828,
+    "rmc": "19_1126",
+    "match": "RMC(site/drive) 정확 일치"
   },
   {
     "sol": 400,
@@ -30,7 +40,12 @@
     "imageid": "NRF_0400_0702458305_760ECM_N0191126NCAM03400_01_195J",
     "title": "Mars Perseverance Sol 400: Right Navigation Camera (Navcam)",
     "site": 19,
-    "drive": "1126"
+    "drive": "1126",
+    "lon": 77.43610549,
+    "lat": 18.46194359,
+    "elev_m": -2555.173828,
+    "rmc": "19_1126",
+    "match": "RMC(site/drive) 정확 일치"
   },
   {
     "sol": 400,
@@ -41,7 +56,12 @@
     "imageid": "NLF_0400_0702458305_760ECM_N0191126NCAM03400_01_195J",
     "title": "Mars Perseverance Sol 400: Left Navigation Camera (Navcam)",
     "site": 19,
-    "drive": "1126"
+    "drive": "1126",
+    "lon": 77.43610549,
+    "lat": 18.46194359,
+    "elev_m": -2555.173828,
+    "rmc": "19_1126",
+    "match": "RMC(site/drive) 정확 일치"
   },
   {
     "sol": 400,
@@ -52,7 +72,12 @@
     "imageid": "NRF_0400_0702458491_238ECM_N0191126NCAM03400_04_195J",
     "title": "Mars Perseverance Sol 400: Right Navigation Camera (Navcam)",
     "site": 19,
-    "drive": "1126"
+    "drive": "1126",
+    "lon": 77.43610549,
+    "lat": 18.46194359,
+    "elev_m": -2555.173828,
+    "rmc": "19_1126",
+    "match": "RMC(site/drive) 정확 일치"
   },
   {
     "sol": 400,
@@ -63,7 +88,12 @@
     "imageid": "NLF_0400_0702458491_238ECM_N0191126NCAM03400_01_195J",
     "title": "Mars Perseverance Sol 400: Left Navigation Camera (Navcam)",
     "site": 19,
-    "drive": "1126"
+    "drive": "1126",
+    "lon": 77.43610549,
+    "lat": 18.46194359,
+    "elev_m": -2555.173828,
+    "rmc": "19_1126",
+    "match": "RMC(site/drive) 정확 일치"
   },
   {
     "sol": 400,
@@ -74,7 +104,12 @@
     "imageid": "NLF_0400_0702458659_385ECM_N0191126NCAM03400_01_195J",
     "title": "Mars Perseverance Sol 400: Left Navigation Camera (Navcam)",
     "site": 19,
-    "drive": "1126"
+    "drive": "1126",
+    "lon": 77.43610549,
+    "lat": 18.46194359,
+    "elev_m": -2555.173828,
+    "rmc": "19_1126",
+    "match": "RMC(site/drive) 정확 일치"
   },
   {
     "sol": 400,
@@ -85,7 +120,12 @@
     "imageid": "NRF_0400_0702458659_385ECM_N0191126NCAM03400_01_195J",
     "title": "Mars Perseverance Sol 400: Right Navigation Camera (Navcam)",
     "site": 19,
-    "drive": "1126"
+    "drive": "1126",
+    "lon": 77.43610549,
+    "lat": 18.46194359,
+    "elev_m": -2555.173828,
+    "rmc": "19_1126",
+    "match": "RMC(site/drive) 정확 일치"
   },
   {
     "sol": 400,
@@ -96,7 +136,12 @@
     "imageid": "NRF_0400_0702458867_418ECM_N0191126NCAM02400_10_185J",
     "title": "Mars Perseverance Sol 400: Right Navigation Camera (Navcam)",
     "site": 19,
-    "drive": "1126"
+    "drive": "1126",
+    "lon": 77.43610549,
+    "lat": 18.46194359,
+    "elev_m": -2555.173828,
+    "rmc": "19_1126",
+    "match": "RMC(site/drive) 정확 일치"
   },
   {
     "sol": 400,
@@ -107,7 +152,12 @@
     "imageid": "NLF_0400_0702458867_418ECM_N0191126NCAM02400_07_185J",
     "title": "Mars Perseverance Sol 400: Left Navigation Camera (Navcam)",
     "site": 19,
-    "drive": "1126"
+    "drive": "1126",
+    "lon": 77.43610549,
+    "lat": 18.46194359,
+    "elev_m": -2555.173828,
+    "rmc": "19_1126",
+    "match": "RMC(site/drive) 정확 일치"
   },
   {
     "sol": 400,
@@ -118,7 +168,12 @@
     "imageid": "NLF_0400_0702459099_323ECM_N0191126NCAM02400_01_185J",
     "title": "Mars Perseverance Sol 400: Left Navigation Camera (Navcam)",
     "site": 19,
-    "drive": "1126"
+    "drive": "1126",
+    "lon": 77.43610549,
+    "lat": 18.46194359,
+    "elev_m": -2555.173828,
+    "rmc": "19_1126",
+    "match": "RMC(site/drive) 정확 일치"
   },
   {
     "sol": 400,
@@ -129,7 +184,12 @@
     "imageid": "NRF_0400_0702459099_323ECM_N0191126NCAM02400_01_185J",
     "title": "Mars Perseverance Sol 400: Right Navigation Camera (Navcam)",
     "site": 19,
-    "drive": "1126"
+    "drive": "1126",
+    "lon": 77.43610549,
+    "lat": 18.46194359,
+    "elev_m": -2555.173828,
+    "rmc": "19_1126",
+    "match": "RMC(site/drive) 정확 일치"
   },
   {
     "sol": 400,
@@ -140,7 +200,12 @@
     "imageid": "ZR0_0400_0702461657_553EBY_N0191126ZCAM07114_0340LUJ",
     "title": "Mars Perseverance Sol 400: Right Mastcam-Z Camera",
     "site": 19,
-    "drive": "1126"
+    "drive": "1126",
+    "lon": 77.43610549,
+    "lat": 18.46194359,
+    "elev_m": -2555.173828,
+    "rmc": "19_1126",
+    "match": "RMC(site/drive) 정확 일치"
   },
   {
     "sol": 400,
@@ -151,7 +216,12 @@
     "imageid": "ZR0_0400_0702461657_553ECM_N0191126ZCAM07114_0340LUJ",
     "title": "Mars Perseverance Sol 400: Right Mastcam-Z Camera",
     "site": 19,
-    "drive": "1126"
+    "drive": "1126",
+    "lon": 77.43610549,
+    "lat": 18.46194359,
+    "elev_m": -2555.173828,
+    "rmc": "19_1126",
+    "match": "RMC(site/drive) 정확 일치"
   },
   {
     "sol": 400,
@@ -162,7 +232,12 @@
     "imageid": "ZL0_0400_0702461657_553EBY_N0191126ZCAM07114_0340LUJ",
     "title": "Mars Perseverance Sol 400: Left Mastcam-Z Camera",
     "site": 19,
-    "drive": "1126"
+    "drive": "1126",
+    "lon": 77.43610549,
+    "lat": 18.46194359,
+    "elev_m": -2555.173828,
+    "rmc": "19_1126",
+    "match": "RMC(site/drive) 정확 일치"
   },
   {
     "sol": 400,
@@ -173,7 +248,12 @@
     "imageid": "ZL0_0400_0702461657_553ECM_N0191126ZCAM07114_0340LUJ",
     "title": "Mars Perseverance Sol 400: Left Mastcam-Z Camera",
     "site": 19,
-    "drive": "1126"
+    "drive": "1126",
+    "lon": 77.43610549,
+    "lat": 18.46194359,
+    "elev_m": -2555.173828,
+    "rmc": "19_1126",
+    "match": "RMC(site/drive) 정확 일치"
   },
   {
     "sol": 400,
@@ -184,7 +264,12 @@
     "imageid": "ZR0_0400_0702461753_553EBY_N0191126ZCAM07114_1100LMJ",
     "title": "Mars Perseverance Sol 400: Right Mastcam-Z Camera",
     "site": 19,
-    "drive": "1126"
+    "drive": "1126",
+    "lon": 77.43610549,
+    "lat": 18.46194359,
+    "elev_m": -2555.173828,
+    "rmc": "19_1126",
+    "match": "RMC(site/drive) 정확 일치"
   },
   {
     "sol": 400,
@@ -195,7 +280,12 @@
     "imageid": "ZR0_0400_0702461753_553ECM_N0191126ZCAM07114_1100LMJ",
     "title": "Mars Perseverance Sol 400: Right Mastcam-Z Camera",
     "site": 19,
-    "drive": "1126"
+    "drive": "1126",
+    "lon": 77.43610549,
+    "lat": 18.46194359,
+    "elev_m": -2555.173828,
+    "rmc": "19_1126",
+    "match": "RMC(site/drive) 정확 일치"
   },
   {
     "sol": 400,
@@ -206,7 +296,12 @@
     "imageid": "ZL0_0400_0702461753_553EBY_N0191126ZCAM07114_1100LMJ",
     "title": "Mars Perseverance Sol 400: Left Mastcam-Z Camera",
     "site": 19,
-    "drive": "1126"
+    "drive": "1126",
+    "lon": 77.43610549,
+    "lat": 18.46194359,
+    "elev_m": -2555.173828,
+    "rmc": "19_1126",
+    "match": "RMC(site/drive) 정확 일치"
   },
   {
     "sol": 400,
@@ -217,7 +312,12 @@
     "imageid": "ZL0_0400_0702461753_553ECM_N0191126ZCAM07114_1100LMJ",
     "title": "Mars Perseverance Sol 400: Left Mastcam-Z Camera",
     "site": 19,
-    "drive": "1126"
+    "drive": "1126",
+    "lon": 77.43610549,
+    "lat": 18.46194359,
+    "elev_m": -2555.173828,
+    "rmc": "19_1126",
+    "match": "RMC(site/drive) 정확 일치"
   },
   {
     "sol": 401,
@@ -228,7 +328,12 @@
     "imageid": "NLF_0401_0702530675_524ECM_N0191126NCAM12400_01_195J",
     "title": "Mars Perseverance Sol 401: Left Navigation Camera (Navcam)",
     "site": 19,
-    "drive": "1126"
+    "drive": "1126",
+    "lon": 77.43610549,
+    "lat": 18.46194359,
+    "elev_m": -2555.173828,
+    "rmc": "19_1126",
+    "match": "RMC(site/drive) 정확 일치"
   },
   {
     "sol": 401,
@@ -239,7 +344,12 @@
     "imageid": "NRF_0401_0702530675_524ECM_N0191126NCAM12400_01_195J",
     "title": "Mars Perseverance Sol 401: Right Navigation Camera (Navcam)",
     "site": 19,
-    "drive": "1126"
+    "drive": "1126",
+    "lon": 77.43610549,
+    "lat": 18.46194359,
+    "elev_m": -2555.173828,
+    "rmc": "19_1126",
+    "match": "RMC(site/drive) 정확 일치"
   },
   {
     "sol": 401,
@@ -250,7 +360,12 @@
     "imageid": "NLF_0401_0702530751_943ECM_N0191126NCAM12400_01_195J",
     "title": "Mars Perseverance Sol 401: Left Navigation Camera (Navcam)",
     "site": 19,
-    "drive": "1126"
+    "drive": "1126",
+    "lon": 77.43610549,
+    "lat": 18.46194359,
+    "elev_m": -2555.173828,
+    "rmc": "19_1126",
+    "match": "RMC(site/drive) 정확 일치"
   },
   {
     "sol": 401,
@@ -261,7 +376,12 @@
     "imageid": "NRF_0401_0702530751_943ECM_N0191126NCAM12400_01_195J",
     "title": "Mars Perseverance Sol 401: Right Navigation Camera (Navcam)",
     "site": 19,
-    "drive": "1126"
+    "drive": "1126",
+    "lon": 77.43610549,
+    "lat": 18.46194359,
+    "elev_m": -2555.173828,
+    "rmc": "19_1126",
+    "match": "RMC(site/drive) 정확 일치"
   },
   {
     "sol": 401,
@@ -272,7 +392,12 @@
     "imageid": "ZL0_0401_0702535082_292EBY_N0191126ZCAM05100_1100LMJ",
     "title": "Mars Perseverance Sol 401: Left Mastcam-Z Camera",
     "site": 19,
-    "drive": "1126"
+    "drive": "1126",
+    "lon": 77.43610549,
+    "lat": 18.46194359,
+    "elev_m": -2555.173828,
+    "rmc": "19_1126",
+    "match": "RMC(site/drive) 정확 일치"
   },
   {
     "sol": 401,
@@ -283,7 +408,12 @@
     "imageid": "ZL0_0401_0702535082_292ECM_N0191126ZCAM05100_1100LMJ",
     "title": "Mars Perseverance Sol 401: Left Mastcam-Z Camera",
     "site": 19,
-    "drive": "1126"
+    "drive": "1126",
+    "lon": 77.43610549,
+    "lat": 18.46194359,
+    "elev_m": -2555.173828,
+    "rmc": "19_1126",
+    "match": "RMC(site/drive) 정확 일치"
   },
   {
     "sol": 401,
@@ -294,7 +424,12 @@
     "imageid": "ZR0_0401_0702535082_292EBY_N0191126ZCAM05100_1100LMJ",
     "title": "Mars Perseverance Sol 401: Right Mastcam-Z Camera",
     "site": 19,
-    "drive": "1126"
+    "drive": "1126",
+    "lon": 77.43610549,
+    "lat": 18.46194359,
+    "elev_m": -2555.173828,
+    "rmc": "19_1126",
+    "match": "RMC(site/drive) 정확 일치"
   },
   {
     "sol": 401,
@@ -305,7 +440,12 @@
     "imageid": "ZR0_0401_0702535082_292ECM_N0191126ZCAM05100_1100LMJ",
     "title": "Mars Perseverance Sol 401: Right Mastcam-Z Camera",
     "site": 19,
-    "drive": "1126"
+    "drive": "1126",
+    "lon": 77.43610549,
+    "lat": 18.46194359,
+    "elev_m": -2555.173828,
+    "rmc": "19_1126",
+    "match": "RMC(site/drive) 정확 일치"
   },
   {
     "sol": 401,
@@ -316,7 +456,12 @@
     "imageid": "ZL0_0401_0702535165_826EBY_N0191126ZCAM05101_1100LMJ",
     "title": "Mars Perseverance Sol 401: Left Mastcam-Z Camera",
     "site": 19,
-    "drive": "1126"
+    "drive": "1126",
+    "lon": 77.43610549,
+    "lat": 18.46194359,
+    "elev_m": -2555.173828,
+    "rmc": "19_1126",
+    "match": "RMC(site/drive) 정확 일치"
   },
   {
     "sol": 401,
@@ -327,7 +472,12 @@
     "imageid": "ZL0_0401_0702535165_826ECM_N0191126ZCAM05101_1100LMJ",
     "title": "Mars Perseverance Sol 401: Left Mastcam-Z Camera",
     "site": 19,
-    "drive": "1126"
+    "drive": "1126",
+    "lon": 77.43610549,
+    "lat": 18.46194359,
+    "elev_m": -2555.173828,
+    "rmc": "19_1126",
+    "match": "RMC(site/drive) 정확 일치"
   },
   {
     "sol": 401,
@@ -338,7 +488,12 @@
     "imageid": "ZR0_0401_0702535165_826EBY_N0191126ZCAM05101_1100LMJ",
     "title": "Mars Perseverance Sol 401: Right Mastcam-Z Camera",
     "site": 19,
-    "drive": "1126"
+    "drive": "1126",
+    "lon": 77.43610549,
+    "lat": 18.46194359,
+    "elev_m": -2555.173828,
+    "rmc": "19_1126",
+    "match": "RMC(site/drive) 정확 일치"
   },
   {
     "sol": 401,
@@ -349,7 +504,12 @@
     "imageid": "ZR0_0401_0702535165_826ECM_N0191126ZCAM05101_1100LMJ",
     "title": "Mars Perseverance Sol 401: Right Mastcam-Z Camera",
     "site": 19,
-    "drive": "1126"
+    "drive": "1126",
+    "lon": 77.43610549,
+    "lat": 18.46194359,
+    "elev_m": -2555.173828,
+    "rmc": "19_1126",
+    "match": "RMC(site/drive) 정확 일치"
   },
   {
     "sol": 401,
@@ -360,7 +520,12 @@
     "imageid": "NLE_0401_0702543750_942ECM_N0192066SAPP00601_00_0LLJ",
     "title": "Mars Perseverance Sol 401: Left Navigation Camera (Navcam)",
     "site": 19,
-    "drive": "2066"
+    "drive": "2066",
+    "lon": 77.4329777,
+    "lat": 18.46159599,
+    "elev_m": -2551.92749,
+    "rmc": "19_2066",
+    "match": "RMC(site/drive) 정확 일치"
   },
   {
     "sol": 401,
@@ -371,7 +536,12 @@
     "imageid": "NLF_0401_0702543750_942EBY_N0192066SAPP00601_00_0LLJ",
     "title": "Mars Perseverance Sol 401: Left Navigation Camera (Navcam)",
     "site": 19,
-    "drive": "2066"
+    "drive": "2066",
+    "lon": 77.4329777,
+    "lat": 18.46159599,
+    "elev_m": -2551.92749,
+    "rmc": "19_2066",
+    "match": "RMC(site/drive) 정확 일치"
   },
   {
     "sol": 401,
@@ -382,7 +552,12 @@
     "imageid": "NLF_0401_0702545963_070ECM_N0192066NCAM03401_01_195J",
     "title": "Mars Perseverance Sol 401: Left Navigation Camera (Navcam)",
     "site": 19,
-    "drive": "2066"
+    "drive": "2066",
+    "lon": 77.4329777,
+    "lat": 18.46159599,
+    "elev_m": -2551.92749,
+    "rmc": "19_2066",
+    "match": "RMC(site/drive) 정확 일치"
   },
   {
     "sol": 401,
@@ -393,6 +568,11 @@
     "imageid": "NRF_0401_0702545963_070ECM_N0192066NCAM03401_01_195J",
     "title": "Mars Perseverance Sol 401: Right Navigation Camera (Navcam)",
     "site": 19,
-    "drive": "2066"
+    "drive": "2066",
+    "lon": 77.4329777,
+    "lat": 18.46159599,
+    "elev_m": -2551.92749,
+    "rmc": "19_2066",
+    "match": "RMC(site/drive) 정확 일치"
   }
 ]

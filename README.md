@@ -283,8 +283,8 @@ O2_rate / VO2abs      →  운동강도 %VO₂               [VO2peak 37.5 ml/kg
 | `weights.json` | 생명점수 지표, 순위, ROC/RS 가중치, 지표별 선정 근거와 출처 |
 | `s2_jezero.tif` | SIM 3464 를 S2 0\~4 로 재코딩한 래스터. `build_grid.py --geo` 입력 |
 | `layers.json` | 지도 레이어 정의(과학 레이어 5종, 안전 레이어) |
-| `spots.json`, `spots.js` | 탐사 지점 4곳(좌표, POV 실사 URL, 메모, 사진 출처 메타 `img_meta`). `.js` 는 전역판 |
-| `pov_candidates.json` | Perseverance raw 이미지 후보 36건(sol, 카메라, 촬영 시각, URL, 크레딧, imageid, site/drive) |
+| `spots.json`, `spots.js` | 탐사 지점 4곳(좌표, POV 실사 URL, 메모, 사진 출처 메타 `img_meta`: sol·카메라·크레딧·RMC·촬영 좌표·스폿까지 거리). `.js` 는 전역판 |
+| `pov_candidates.json` | Perseverance raw 이미지 후보 36건(sol, 카메라, 촬영 시각, URL, 크레딧, imageid, RMC, **촬영 좌표·고도**). RMC 로 웨이포인트와 매칭 |
 | `m20_waypoints.json` | Perseverance 트래버스 웨이포인트 708개(sol 13\~2022, 위경도·고도·RMC). S5 레이어 입력 |
 | `equipment.json` | 장비 무게(아폴로 문서값). 하중 L 입력용 |
 | `donki_sample.json` | 우주기상 샘플 이벤트(NASA DONKI). 라이브 조회 실패 시 폴백 |

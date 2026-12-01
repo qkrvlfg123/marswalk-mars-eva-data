@@ -148,11 +148,18 @@
 
   // ── 지점(인라인) ──
   const SPOTS=[
-    {name:"델타 전선",lat:18.472,lon:77.424,score:92,note:"함수광물 노두·생명점수 최고",img:"https://mars.nasa.gov/mars2020-raw-images/pub/ods/surface/sol/00400/ids/edr/browse/zcam/ZR0_0400_0702461657_553EBY_N0191126ZCAM07114_0340LUJ01_1200.jpg",img_meta:{sol:400,camera:"MCZ_RIGHT",credit:"NASA/JPL-Caltech/ASU"}},
-    {name:"Cheyava 방향",lat:18.492,lon:77.440,score:85,note:"바이오시그니처 후보",img:"https://mars.nasa.gov/mars2020-raw-images/pub/ods/surface/sol/00401/ids/edr/browse/zcam/ZL0_0401_0702535082_292EBY_N0191126ZCAM05100_1100LMJ01_1200.jpg",img_meta:{sol:401,camera:"MCZ_LEFT",credit:"NASA/JPL-Caltech/ASU"}},
-    {name:"Hawksbill Gap",lat:18.458,lon:77.434,score:78,note:"퇴적층 단면",img:"https://mars.nasa.gov/mars2020-raw-images/pub/ods/surface/sol/00401/ids/edr/browse/ncam/NLE_0401_0702543750_942ECM_N0192066SAPP00601_00_0LLJ01_1200.jpg",img_meta:{sol:401,camera:"NAVCAM_LEFT",credit:"NASA/JPL-Caltech"}},
-    {name:"Séítah",lat:18.433,lon:77.406,score:54,note:"모래·화성암",img:"https://mars.nasa.gov/mars2020-raw-images/pub/ods/surface/sol/00400/ids/edr/browse/ncam/NLE_0400_0702456078_362ECM_N0191126SAPP00601_00_0LLJ01_1200.jpg",img_meta:{sol:400,camera:"NAVCAM_LEFT",credit:"NASA/JPL-Caltech"}}
+    {name:"델타 전선",lat:18.472,lon:77.424,score:92,note:"함수광물 노두·생명점수 최고",img:"https://mars.nasa.gov/mars2020-raw-images/pub/ods/surface/sol/00400/ids/edr/browse/zcam/ZR0_0400_0702461657_553EBY_N0191126ZCAM07114_0340LUJ01_1200.jpg",img_meta:{sol:400,camera:"MCZ_RIGHT",credit:"NASA/JPL-Caltech/ASU",rmc:"19_1126",dist_m:905}},
+    {name:"Cheyava 방향",lat:18.492,lon:77.440,score:85,note:"바이오시그니처 후보",img:"https://mars.nasa.gov/mars2020-raw-images/pub/ods/surface/sol/00401/ids/edr/browse/zcam/ZL0_0401_0702535082_292EBY_N0191126ZCAM05100_1100LMJ01_1200.jpg",img_meta:{sol:401,camera:"MCZ_LEFT",credit:"NASA/JPL-Caltech/ASU",rmc:"19_1126",dist_m:1795}},
+    {name:"Hawksbill Gap",lat:18.458,lon:77.434,score:78,note:"퇴적층 단면",img:"https://mars.nasa.gov/mars2020-raw-images/pub/ods/surface/sol/00401/ids/edr/browse/ncam/NLE_0401_0702543750_942ECM_N0192066SAPP00601_00_0LLJ01_1200.jpg",img_meta:{sol:401,camera:"NAVCAM_LEFT",credit:"NASA/JPL-Caltech",rmc:"19_2066",dist_m:221}},
+    {name:"Séítah",lat:18.433,lon:77.406,score:54,note:"모래·화성암",img:"https://mars.nasa.gov/mars2020-raw-images/pub/ods/surface/sol/00400/ids/edr/browse/ncam/NLE_0400_0702456078_362ECM_N0191126SAPP00601_00_0LLJ01_1200.jpg",img_meta:{sol:400,camera:"NAVCAM_LEFT",credit:"NASA/JPL-Caltech",rmc:"19_1126",dist_m:2410}}
   ];
+  // 사진 촬영 지점(로버 정차 지점) — POV 이미지의 RMC(site/drive)를 MMGIS 웨이포인트와 매칭한 좌표
+  const PHOTO_STOPS=[{"rmc": "19_1126", "lat": 18.46194359, "lon": 77.43610549, "n": 32, "sol_min": 400, "sol_max": 401}, {"rmc": "19_2066", "lat": 18.46159599, "lon": 77.4329777, "n": 4, "sol_min": 401, "sol_max": 401}];
+  PHOTO_STOPS.forEach(st=>{
+    L.circleMarker([st.lat,st.lon],{radius:4,color:'#fff',weight:1,fillColor:'#c9a',fillOpacity:0.9})
+      .addTo(map)
+      .bindTooltip(`로버 사진 촬영 지점 RMC ${st.rmc}<br>sol ${st.sol_min}–${st.sol_max} · 사진 ${st.n}장`,{direction:'top'});
+  });
   let target=null;
   L.circleMarker(BASE,{radius:8,color:'#fff',fillColor:'#3af',fillOpacity:1,weight:2}).addTo(map).bindTooltip('기지(착륙지)',{permanent:true,direction:'top'});
   const ring=L.circle(BASE,{radius:850,color:'#5c6',fillColor:'#5c6',fillOpacity:0.08,weight:2}).addTo(map);
@@ -169,7 +176,7 @@
   }
   SPOTS.forEach(s=>{const sc=spotScore(s); s.liveScore=sc.val; const col=sc.val>=80?'#2a7':sc.val>=65?'#ca3':'#a55';
     L.circleMarker([s.lat,s.lon],{radius:9,color:'#fff',fillColor:col,fillOpacity:.9,weight:2}).addTo(map)
-      .bindPopup(`<div class="pop"><b>${s.name}</b><br>생명점수 <b>${sc.val}</b>/100 <span style="font-size:10px;color:#8ac">${sc.src}</span><br><img src="${s.img}" alt="${s.name} 참고 사진 (Perseverance 공개 원본)" onerror="this.style.display='none';this.nextElementSibling.textContent='사진 로드 실패';"><span style="font-size:10px;color:#777;display:block">${s.img_meta?`sol ${s.img_meta.sol} · ${s.img_meta.camera} · ${s.img_meta.credit} · 지형 참고용(촬영 지점 아님)`:''}</span><span style="font-size:11px;color:#555">${s.note}</span><br><button onclick="setTarget('${s.name}')">목적지로</button></div>`);});
+      .bindPopup(`<div class="pop"><b>${s.name}</b><br>생명점수 <b>${sc.val}</b>/100 <span style="font-size:10px;color:#8ac">${sc.src}</span><br><img src="${s.img}" alt="${s.name} 참고 사진 (Perseverance 공개 원본)" onerror="this.style.display='none';this.nextElementSibling.textContent='사진 로드 실패';"><span style="font-size:10px;color:#777;display:block">${s.img_meta?`sol ${s.img_meta.sol} · ${s.img_meta.camera} · ${s.img_meta.credit}<br>촬영 지점 RMC ${s.img_meta.rmc} · 이 스폿에서 약 ${s.img_meta.dist_m} m 거리`:''}</span><span style="font-size:11px;color:#555">${s.note}</span><br><button onclick="setTarget('${s.name}')">목적지로</button></div>`);});
   window.setTarget=n=>{target=SPOTS.find(s=>s.name===n);set('dname',n);map.closePopup();
     walked=0;returning=false;done=false;ticks=0;            // 새 목적지 → 새 구간(폭풍 타이밍도 리셋)
     computePath(target, v('load'));
