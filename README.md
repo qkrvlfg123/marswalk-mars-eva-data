@@ -307,6 +307,8 @@ O2_rate / VO2abs      →  운동강도 %VO₂               [VO2peak 37.5 ml/kg
 | `gen_biosignature.py` | 지표 순위에서 ROC/RS 가중치 계산 |
 | `fetch_pov.py` | Perseverance raw 이미지(델타 POV) 수집 |
 | `check_apis.py`, `check_datasets.py` | 외부 NASA API, 데이터셋 접근 점검 |
+| `check_numbers.py` | README 가중치 표를 `data/weights.json` 과 ROC/RS 공식으로 대조 |
+| `pipeline_selftest.py` | 위 두 검증 도구의 역방향 시험(일부러 어긋나게 바꿔 보고되는지 확인) |
 
 ### docs/
 
@@ -353,6 +355,17 @@ python scripts/run_pipeline.py             # 실행 가능한 단계 전부 실�
 python scripts/run_pipeline.py --only weights
 python scripts/run_pipeline.py --verify    # 재실행 결과를 해시로 비교
 ```
+
+### 검증과 그 검증의 역방향 시험
+
+```bash
+python scripts/check_numbers.py            # 문서 숫자 29개 항목을 산출물·공식과 대조
+python scripts/pipeline_selftest.py        # 위 검증들을 일부러 어긋나게 해 보고되는지 확인
+```
+
+`check_numbers.py` 는 README 가중치 표 5줄(순위·ROC·RS), ROC(Barron 1992)·RS(Stillwell 1981) 공식 재계산, 가중치 합 1, README 가 쓰는 분모 0.714 를 `data/weights.json` 과 대조한다. 네트워크 없이 돈다.
+
+`pipeline_selftest.py` 는 추적 파일 전부를 임시 폴더로 복사해 8가지로 어긋나게 바꾸고(README 표 수치, 분모, 산출물 값, 지표 순위 교환, 생성기 반올림 자리수, 선언한 산출물 경로, 건너뛰는 단계의 산출물, 산출물 삭제) 검증이 보고하는지 본다. 7가지가 보고되고, 남은 1가지는 근거를 적어 뒀다 - 원본 데이터(DEM, SIM 3464, PhysioNet)가 저장소에 없는 단계의 산출물(`grid.js`, `data/s2_jezero.tif`, `data/synthetic_eva.json`)은 재실행이 불가능하므로 해시 비교 대상이 아니다. 그 단계까지 덮으려면 원본을 받아 둔 환경에서 `--verify` 를 돌려야 한다.
 
 단계 순서는 `weights` → `hr` → `s2` → `grid` 이고, `grid` 는 `data/weights.json` 과 `data/s2_jezero.tif` 를 입력으로 받는다. 선언한 산출물이 생성되지 않으면 실패로 처리하고 종료 코드 1 을 돌려준다.
 
