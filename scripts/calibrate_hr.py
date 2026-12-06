@@ -14,7 +14,7 @@
   # 2) 실행 (repo 어디서 실행해도 같은 경로에 씀)
   python scripts/calibrate_hr.py [physionet_data_디렉터리]
 """
-import glob, os, sys, json
+import argparse, glob, os, sys, json
 import numpy as np, pandas as pd
 
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -69,21 +69,58 @@ def calibrate(df):
     return float(intercept), float(slope), float(r2), int(len(d))
 
 # ── Pandolf (화성): %VO2 는 화성 중력 반영, 심박식은 중력과 무관하다고 가정 ──
-M, ETA, GMARS = 80, 2.0, 0.38
-VO2ABS = 37.5*M/1000     # 3.0 L/min (VO2peak 37.5 ml/kg/min · ISS 남성 평균)
-AGE = 34                 # NASA 후보 평균
-HRMAX = 220 - AGE        # 186 bpm. 보정식 외삽을 이 값에서 끊음
+GMARS = 0.38             # 화성 중력비
 AEROBIC_CAP = 1.0        # sustainable 플래그 기준 = %VO2 1.0(VO2peak 도달) 초과 여부.
                          # 체력(W') 모델의 지속가능 임계 0.35와는 다른 기준임.
-pandolf = lambda L,v,G: 1.5*M + 2*(M+L)*(L/M)**2 + ETA*(M+L)*(1.5*v*v + 0.35*v*G*GMARS)
 
-def generate(intercept, slope, r2, n_tests, n_samples):
+# 기본값 = 기존 상수. 인자를 주지 않으면 이전과 같은 결과가 나온다.
+DEF_MASS, DEF_VO2PEAK, DEF_AGE, DEF_ETA = 80.0, 37.5, 34, 2.0
+
+
+def build_profile(mass=DEF_MASS, vo2peak=DEF_VO2PEAK, age=DEF_AGE,
+                  eta=DEF_ETA, height=None):
+    """사람별 상수를 한 묶음으로 만든다.
+
+    모델 체인에 실제로 들어가는 값은 네 개다.
+      mass    : Pandolf 의 체중 항 M. 대사율에 직접 들어간다.
+      vo2peak : 절대 최대산소섭취량 VO2abs = vo2peak * mass / 1000 (L/min).
+                %VO2 의 분모이므로 같은 산소 소모율이라도 체력이 좋으면 강도가 낮게 나온다.
+      age     : HRmax = 220 - age. 보정식의 외삽을 여기서 끊는다.
+      eta     : 지형 계수. 레골리스를 모래로 근사해 2.0 을 기본값으로 둔다.
+
+    키(height)는 Pandolf 식에 항이 없어 대사율에 들어가지 않는다. 받아 두는 것은
+    BMI 로 입력 조합이 타당한지 점검하고 출력에 기록하기 위해서다. 키를 모델에
+    넣으려면 열부하(체표면적)나 보폭 기반 속도 추정 같은 모델을 새로 붙여야 하고,
+    그것은 이 저장소의 범위가 아니다.
+    """
+    prof = {"mass_kg": float(mass), "vo2peak_ml_kg_min": float(vo2peak),
+            "age_yr": int(age), "eta_terrain": float(eta),
+            "vo2abs_L_min": float(vo2peak) * float(mass) / 1000.0,
+            "hrmax_bpm": 220 - int(age)}
+    if height:
+        h = float(height) / 100.0
+        prof["height_cm"] = float(height)
+        prof["bmi"] = round(float(mass) / (h * h), 1)
+        prof["_height_note"] = "BMI 점검·기록용. Pandolf 대사율 식에는 들어가지 않는다"
+        if not 15.0 <= prof["bmi"] <= 40.0:
+            print(f"  [경고] BMI {prof['bmi']} — 체중·키 조합을 확인할 것")
+    return prof
+
+
+def pandolf(prof, L, v, G):
+    """Pandolf 대사율 (W). L=하중kg, v=속도m/s, G=경사%."""
+    M, eta = prof["mass_kg"], prof["eta_terrain"]
+    return 1.5*M + 2*(M+L)*(L/M)**2 + eta*(M+L)*(1.5*v*v + 0.35*v*G*GMARS)
+
+def generate(intercept, slope, r2, n_tests, n_samples, prof=None, out_path=None):
+    prof = prof or build_profile()
+    out_path = out_path or OUT_PATH
     plan = [(0,5,20),(10,12,20),(20,15,25),(30,5,25),(40,8,20),(50,2,15)]  # (분,경사°,무게kg)
     scenario=[]
     for t,sl,load in plan:
         G=np.tan(np.radians(sl))*100
-        MW=pandolf(load,1.0,G); o2=MW/348; pct=o2/VO2ABS
-        HR=min(intercept+slope*pct, HRMAX)
+        MW=pandolf(prof,load,1.0,G); o2=MW/348; pct=o2/prof["vo2abs_L_min"]
+        HR=min(intercept+slope*pct, prof["hrmax_bpm"])
         scenario.append({"t_min":t,"slope_deg":sl,"load_kg":load,
                          "pctVO2":round(pct,2),"HR_bpm":round(HR),
                          "O2_Lmin":round(o2,2),"sustainable":bool(pct<=AEROBIC_CAP)})
@@ -92,19 +129,41 @@ def generate(intercept, slope, r2, n_tests, n_samples):
               f"{'' if pct<=AEROBIC_CAP else '  (지속 불가)'}")
     doc = {
         "_source": f"PhysioNet treadmill ({n_tests}건 검사, {n_samples:,}샘플) 실측 보정",
-        "_model": f"HR = {intercept:.1f} + {slope:.1f}*pctVO2 (R2={r2:.2f}), HRmax cap {HRMAX}",
+        "_model": f"HR = {intercept:.1f} + {slope:.1f}*pctVO2 (R2={r2:.2f}), HRmax cap {prof['hrmax_bpm']}",
+        "_profile": prof,
         "_sustainable_def": f"pctVO2 <= {AEROBIC_CAP} (VO2peak 도달 여부). "
                             f"체력(W') 모델의 지속가능 임계 0.35와는 다른 기준",
         "scenario": scenario,
     }
-    os.makedirs(os.path.dirname(OUT_PATH), exist_ok=True)
-    with open(OUT_PATH, "w", encoding="utf-8") as f:
+    os.makedirs(os.path.dirname(out_path), exist_ok=True)
+    with open(out_path, "w", encoding="utf-8") as f:
         json.dump(doc, f, ensure_ascii=False, indent=2)
-    print(f"\n[합성] {len(scenario)}스텝 → {os.path.relpath(OUT_PATH, os.getcwd())} (실측 보정 기반 EVA 시계열)")
+    print(f"\n[합성] {len(scenario)}스텝 → {os.path.relpath(out_path, os.getcwd())} (실측 보정 기반 EVA 시계열)")
+
+def parse_args(argv):
+    ap = argparse.ArgumentParser(
+        description="PhysioNet 실측으로 심박식을 보정하고, 사람별 상수로 EVA 시계열을 합성한다.")
+    ap.add_argument("data_dir", nargs="?", default=None, help="PhysioNet 데이터 디렉터리")
+    ap.add_argument("--mass", type=float, default=DEF_MASS, help=f"체중 kg (기본 {DEF_MASS})")
+    ap.add_argument("--height", type=float, default=None,
+                    help="키 cm. BMI 점검·기록용이며 대사율 식에는 들어가지 않는다")
+    ap.add_argument("--age", type=int, default=DEF_AGE, help=f"나이. HRmax=220-나이 (기본 {DEF_AGE})")
+    ap.add_argument("--vo2peak", type=float, default=DEF_VO2PEAK,
+                    help=f"VO2peak ml/kg/min (기본 {DEF_VO2PEAK}, ISS 남성 평균)")
+    ap.add_argument("--eta", type=float, default=DEF_ETA, help=f"지형 계수 (기본 {DEF_ETA}, 모래 근사)")
+    ap.add_argument("--out", default=None, help="출력 JSON 경로. 개인 맞춤 실행은 기본 파일을 덮지 않게 따로 줄 것")
+    return ap.parse_args(argv)
+
 
 if __name__=="__main__":
-    loaded = load_physionet(resolve_data_dir())
+    a = parse_args(sys.argv[1:])
+    prof = build_profile(a.mass, a.vo2peak, a.age, a.eta, a.height)
+    print(f"[프로필] 체중 {prof['mass_kg']}kg · VO2peak {prof['vo2peak_ml_kg_min']} "
+          f"→ VO2abs {prof['vo2abs_L_min']:.2f} L/min · HRmax {prof['hrmax_bpm']} bpm "
+          f"· 지형계수 {prof['eta_terrain']}"
+          + (f" · BMI {prof['bmi']}" if "bmi" in prof else ""))
+    loaded = load_physionet(a.data_dir or resolve_data_dir())
     if loaded is not None:
         df, n_tests = loaded
-        a, b, r2, n = calibrate(df)
-        generate(a, b, r2, n_tests, n)
+        i, sl, r2, n = calibrate(df)
+        generate(i, sl, r2, n_tests, n, prof, a.out)
