@@ -88,12 +88,21 @@ def m_declared_output(tmp):
 
 
 def m_skipped_stage_output(tmp):
-    """원본 데이터가 없어 건너뛰는 단계의 산출물(grid.js)을 바꾼다."""
-    path = os.path.join(tmp, "grid.js")
+    """원본 데이터가 없어 건너뛰는 단계의 산출물(synthetic_eva.json)을 바꾼다."""
+    path = os.path.join(tmp, "data", "synthetic_eva.json")
     with open(path, "r", encoding="utf-8") as fh:
         src = fh.read()
     with open(path, "w", encoding="utf-8", newline="") as fh:
         fh.write(src + "\n// 역방향 시험용 변경\n")
+
+
+def m_repo_only_stage_output(tmp):
+    """저장소 안 입력만으로 돌 수 있는 단계(s5)의 산출물(grid.js)을 바꾼다."""
+    path = os.path.join(tmp, "grid.js")
+    with open(path, "r", encoding="utf-8") as fh:
+        src = fh.read()
+    with open(path, "w", encoding="utf-8", newline="") as fh:
+        fh.write(src + "// 역방향 시험용 변경" + chr(10))
 
 
 def m_output_deleted(tmp):
@@ -110,16 +119,23 @@ CASES = [
     ("R05", "생성기 반올림 자리수 3 → 2", m_generator_rounding, "잡힘"),
     ("R06", "선언한 산출물 경로를 딴 이름으로", m_declared_output, "잡힘"),
     ("R07", "건너뛰는 단계의 산출물 변경", m_skipped_stage_output, "덮이지 않음"),
+    ("R09", "저장소 안 입력만 쓰는 단계의 산출물 변경", m_repo_only_stage_output, "잡힘"),
     ("R08", "산출물 파일 삭제", m_output_deleted, "잡힘"),
 ]
 
 # 기대를 그렇게 둔 사례의 근거.
 #
 # R07 (건너뛰는 단계의 산출물) - 검증이 덮지 못하는 범위.
-#   grid.js·s2_jezero.tif·synthetic_eva.json 은 저장소에 없는 원본 데이터(DEM, SIM 3464,
-#   PhysioNet)에서 만들어진다. 원본이 없으면 재실행이 불가능하므로 해시 비교 대상이 아니다.
-#   이 산출물들을 손으로 고쳐도 검증은 통과한다. 덮으려면 원본을 받아 둔 환경에서
-#   `--verify` 를 돌려야 한다(README 의 원본 받는 방법 참고).
+#   synthetic_eva.json·s2_jezero.tif 는 저장소에 없는 원본 데이터(PhysioNet, SIM 3464)에서
+#   만들어진다. 원본이 없으면 재실행이 불가능하므로 해시 비교 대상이 아니다. 이 산출물을
+#   손으로 고쳐도 검증은 통과한다. 덮으려면 원본을 받아 둔 환경에서 `--verify` 또는
+#   `scripts/repro_check.py --raw <원본폴더>` 를 돌려야 한다.
+#
+# R09 (저장소 안 입력만 쓰는 단계의 산출물) - R07 과 갈리는 지점.
+#   grid.js 는 s5 단계(scripts/add_s5.py)가 grid.geojson 과 data/m20_waypoints.json 만으로
+#   다시 만들 수 있다. 둘 다 저장소에 있으므로 이 단계는 건너뛰지 않고, grid.js 를 손으로
+#   고치면 해시 비교에서 잡힌다. 같은 "산출물 변경" 이라도 원본 의존 여부에 따라 덮는 범위가
+#   달라진다는 것을 두 사례로 나눠 둔다.
 #
 # R08 (산출물 삭제) - 두 도구의 역할이 갈리는 지점.
 #   `check_numbers.py` 가 먼저 돌아 파일이 없다는 것을 보고한다. 반면

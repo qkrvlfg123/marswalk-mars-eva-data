@@ -70,16 +70,28 @@ STAGES = [
     ),
     Stage(
         name="grid",
-        title="격자 생성(경사·교신·점수 채움)",
+        title="격자 생성(경사·교신·S1·S2·rock 채움)",
         script="scripts/build_grid.py",
         args=["--dem", "jezero_dem.tif", "--weights", "data/weights.json",
+              "--crism", "zenodo_5575824/jezeroFinal.tif",
               "--geo", "data/s2_jezero.tif", "--geo-scored",
+              "--rock", "zenodo_4931348/Jezero_Thermal_Inertia_v1.tiff",
               "--out", "grid.js", "--clip-km", "5", "--cell-px", "8",
               "--antenna-h", "15"],
-        raw=["jezero_dem.tif"],
+        raw=["jezero_dem.tif", "zenodo_5575824/jezeroFinal.tif",
+             "zenodo_4931348/Jezero_Thermal_Inertia_v1.tiff"],
         needs=["data/weights.json", "data/s2_jezero.tif"],
-        outputs=["grid.js"],
-        raw_hint=("CTX/HiRISE DEM 을 jezero_dem.tif 로 저장. 경로는 docs/6_raw_downloads.md 참고."),
+        outputs=["grid.js", "grid.geojson"],
+        raw_hint=("CTX/HiRISE DEM 을 jezero_dem.tif 로, CRISM 광물맵(Zenodo 5575824)과 "
+                  "THEMIS 열관성(Zenodo 4931348)을 각 zenodo_* 폴더로 저장. 경로는 "
+                  "docs/6_raw_downloads.md, docs/9_verification_status.md 참고."),
+    ),
+    Stage(
+        name="s5",
+        title="S5(로버 근접) 투입과 점수 재계산",
+        script="scripts/add_s5.py",
+        needs=["grid.geojson", "data/m20_waypoints.json"],
+        outputs=["grid.js", "grid.geojson"],
     ),
 ]
 

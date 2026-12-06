@@ -96,6 +96,15 @@ python scripts/build_grid.py --dem jezero_dem.tif \
   --out grid.js --clip-km 5 --cell-px 8 --antenna-h 15
 ```
 
+위 명령은 `scripts/run_pipeline.py` 의 `grid` 단계가 선언한 것과 같다. 단계를 거쳐 실행하면 의존 관계와 산출물 선언까지 함께 확인된다.
+
+```
+python scripts/run_pipeline.py --only grid --force   # 위 명령과 동일
+python scripts/run_pipeline.py --only s5   --force   # S5 투입과 점수 재계산
+```
+
+재실행해서 같은 결과가 나오는지는 `scripts/repro_check.py --raw <원본폴더>` 가 확인한다. 2026-12-06 확인 결과는 [`repro_report.md`](repro_report.md).
+
 산출 `grid.js`: 칸 약 160m, 기지 5km 클립, 3,067칸. `_meta.score_note` 는 "score=가용지표 재정규화, 현재 S1(CRISM 점토·탄산염)+S2(SIM3464 퇴적·델타) 기반". `--rock` 을 빼면 `rock` 이 전 칸 null 로 나온다.
 
 ---

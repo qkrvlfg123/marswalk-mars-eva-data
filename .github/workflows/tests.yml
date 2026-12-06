@@ -18,3 +18,5 @@ jobs:
           python-version: '3.12'
       - name: 파이프라인 역방향 시험
         run: python scripts/pipeline_selftest.py
+      - name: 재실행 일치 (원본 없이 되는 범위)
+        run: python scripts/repro_check.py

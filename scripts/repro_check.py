@@ -1,0 +1,250 @@
+"""재실행 일치 확인 - 같은 입력으로 두 번 돌려 같은 산출물이 나오는지 본다.
+
+실행
+    python scripts/repro_check.py                      # 원본 데이터 없이 되는 범위
+    python scripts/repro_check.py --raw ../nasa         # 원본이 있는 폴더를 주면 전 단계
+    python scripts/repro_check.py --raw ../nasa --write-report
+
+왜 두 번 돌리는지
+    seed 를 박는 것이 목적이 아니라 "같은 입력에 같은 결과"가 목적이다. 격자 생성과 래스터화는
+    파일을 훑는 순서와 부동소수점 누적에 영향을 받고, 사전 순회 순서나 경로가 결과에 섞이면
+    재실행에서 점수가 흔들린다. 그래서 두 번째 실행은 조건을 하나 바꾼다 - PYTHONHASHSEED 를
+    다른 값으로 두고, 코드를 복사한 임시 폴더 경로도 다르게 한다.
+
+비교 범위
+    원본 없이  gen_biosignature.py -> data/weights.json (표준 라이브러리)
+               pipeline_selftest.py 와 check_numbers.py 를 두 조건으로
+    --raw 주면 calibrate_hr.py -> data/synthetic_eva.json
+               make_s2.py       -> data/s2_jezero.tif
+               build_grid.py    -> grid.js
+    두 실행의 산출물을 바이트로 비교하고, 저장소에 커밋된 산출물과도 대조한다.
+    원본 데이터는 하드링크로 공유한다(용량 600 MB 를 두 번 복사하지 않기 위해).
+
+덮지 못하는 범위
+    원본 공개 데이터 확보(PhysioNet, USGS SIM3464, CTX/HiRISE DEM 다운로드)는 외부 서버에
+    의존하는 단계라 비교 대상이 아니다. 대신 원본의 sha256 을 적어 둔다.
+    DONKI 우주기상 수집(fetch_donki.py)은 NASA API 를 호출하고 호출 시점의 최신 데이터를
+    받으므로 재실행 일치의 대상이 아니다.
+"""
+import argparse
+import hashlib
+import os
+import shutil
+import subprocess
+import sys
+import tempfile
+from pathlib import Path
+
+sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+
+ROOT = Path(__file__).resolve().parents[1]
+RAW_NAMES = ["physionet_data", "sim3464_extract", "jezero_dem.tif",
+             "zenodo_5575824", "zenodo_4931348"]
+# (산출물, 그 산출물을 만드는 run_pipeline 단계 순서, 원본이 필요한지)
+PRODUCTS = [
+    ("data/weights.json", ["weights"], False),
+    ("data/synthetic_eva.json", ["hr"], True),
+    ("data/s2_jezero.tif", ["s2"], True),
+    ("grid.js", ["grid", "s5"], True),
+]
+
+
+def run(args, cwd, hashseed):
+    env = dict(os.environ)
+    env["PYTHONHASHSEED"] = str(hashseed)
+    env["PYTHONIOENCODING"] = "utf-8"
+    env["MPLBACKEND"] = "Agg"
+    p = subprocess.run([sys.executable, *[str(a) for a in args]], cwd=str(cwd), env=env,
+                       capture_output=True, text=True, encoding="utf-8", errors="replace")
+    return p.returncode, p.stdout, p.stderr
+
+
+def sha(path):
+    h = hashlib.sha256()
+    p = Path(path)
+    if p.is_dir():
+        for f in sorted(p.rglob("*")):
+            if f.is_file():
+                h.update(f.relative_to(p).as_posix().encode())
+                h.update(f.read_bytes())
+    else:
+        with open(p, "rb") as fh:
+            for block in iter(lambda: fh.read(1 << 20), b""):
+                h.update(block)
+    return h.hexdigest()
+
+
+def link_tree(src, dst):
+    """하드링크로 복사. 같은 드라이브가 아니면 일반 복사로 넘어간다."""
+    src, dst = Path(src), Path(dst)
+    try:
+        if src.is_dir():
+            shutil.copytree(src, dst, copy_function=os.link)
+        else:
+            os.link(src, dst)
+    except OSError:
+        if src.is_dir():
+            shutil.copytree(src, dst)
+        else:
+            shutil.copy2(src, dst)
+
+
+def stage(dst, raw_dir):
+    dst.mkdir(parents=True, exist_ok=True)
+    shutil.copytree(ROOT / "scripts", dst / "scripts",
+                    ignore=shutil.ignore_patterns("__pycache__", "repro_check.py"))
+    shutil.copytree(ROOT / "data", dst / "data")      # 중간 산출물을 입력으로 쓰는 단계가 있다
+    for name in ("grid.js", "grid.geojson"):         # 격자는 다시 만들게 한다
+        src = ROOT / name
+        if src.is_file():
+            shutil.copy2(src, dst / name)
+    if raw_dir:
+        for name in RAW_NAMES:
+            src = Path(raw_dir) / name
+            if not src.exists():
+                return f"원본을 찾지 못함: {src}"
+            link_tree(src, dst / name)
+    return None
+
+
+def without_data(bad, report):
+    for script in ("scripts/pipeline_selftest.py", "scripts/check_numbers.py"):
+        if not (ROOT / script).is_file():
+            continue
+        outs = []
+        for hashseed in ("0", "12345"):
+            d = Path(tempfile.mkdtemp(prefix="repro_nodata_"))
+            try:
+                rc, so, se = run([ROOT / script], d, hashseed)
+                outs.append((rc, so.strip()))
+            finally:
+                shutil.rmtree(d, ignore_errors=True)
+        if outs[0] != outs[1]:
+            bad.append(f"{script} 의 판정이나 출력이 조건에 따라 달라짐")
+        else:
+            report.append(f"{script} 를 두 조건(PYTHONHASHSEED 0/12345, 서로 다른 작업 폴더)으로 "
+                          f"돌려 종료 코드 {outs[0][0]} 와 출력 일치")
+
+
+def pipeline(raw_dir, bad, report):
+    targets = [(rel, names) for rel, names, needs_raw in PRODUCTS if raw_dir or not needs_raw]
+    if raw_dir:
+        for name in RAW_NAMES:
+            p = Path(raw_dir) / name
+            if p.exists():
+                report.append(f"원본 `{name}` sha256 `{sha(p)}`")
+    tmp = Path(tempfile.mkdtemp(prefix="repro_"))
+    runs = {}
+    try:
+        for label, hashseed in (("A", "0"), ("B", "12345")):
+            d = tmp / f"run{label}_{hashseed}"
+            err = stage(d, raw_dir)
+            if err:
+                bad.append(err)
+                return
+            for rel, names in targets:
+                for name in names:
+                    rc, so, se = run([d / "scripts" / "run_pipeline.py", "--only", name,
+                                      "--force"], d, hashseed)
+                    if rc != 0:
+                        bad.append(f"run{label} 단계 {name} 실패(코드 {rc}) " + (se[-1200:] or so[-1200:]))
+                        return
+                    print(f"    {name} 완료")
+                if not (d / rel).is_file():
+                    bad.append(f"run{label} 단계 {names} 가 {rel} 을 만들지 않음")
+                    return
+            runs[label] = {rel: sha(d / rel) for rel, _ in targets}
+            print(f"  run{label} 완료 (PYTHONHASHSEED={hashseed}, 산출물 {len(runs[label])}개)")
+
+        a, b = runs["A"], runs["B"]
+        off = [k for k in sorted(a) if a[k] != b.get(k)]
+        if off:
+            bad.append(f"두 실행의 산출물이 다름: {off}")
+        else:
+            report.append(f"파이프라인 {len(targets)}단계 2회 실행 - 산출물 {len(a)}개가 바이트 "
+                          f"단위로 일치: {sorted(a)}")
+
+        same, diff = [], []
+        for rel in sorted(a):
+            c = ROOT / rel
+            if c.is_file():
+                (same if sha(c) == a[rel] else diff).append(rel)
+        if diff:
+            report.append(f"커밋된 산출물과 다름: {diff}")
+        if same:
+            report.append(f"커밋된 산출물 {len(same)}개와 바이트 단위로 일치: {same}")
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--raw", metavar="DIR", default=None,
+                    help="원본 공개 데이터가 있는 폴더(physionet_data, sim3464_extract, "
+                         "jezero_dem.tif 가 들어 있는 곳)")
+    ap.add_argument("--write-report", action="store_true")
+    args = ap.parse_args()
+
+    bad, report = [], []
+    print("=== 재실행 일치 확인 ===")
+    v = {"python": sys.version.split()[0]}
+    from importlib.metadata import version as _v
+    for mod in ("numpy", "pandas", "rasterio", "pyogrio", "shapely"):
+        try:
+            v[mod] = _v(mod)
+        except Exception:
+            v[mod] = "(없음)"
+    print("환경: " + " · ".join(f"{k} {x}" for k, x in v.items()))
+
+    print("\n[대조 도구]")
+    without_data(bad, report)
+    print("\n[파이프라인]" + ("" if args.raw else " - 원본이 없어 weights 단계만"))
+    pipeline(args.raw, bad, report)
+
+    print("\n=== 결과 ===")
+    for line in report:
+        print("  " + line)
+    if bad:
+        print("\n=== 어긋난 항목 ===")
+        for line in bad:
+            print("  " + line)
+        print(f"\n재실행 일치 실패 - {len(bad)}건")
+    else:
+        print("\n재실행 일치 확인됨")
+
+    if args.write_report:
+        from datetime import date
+        out = ROOT / "docs" / "repro_report.md"
+        lines = [
+            "# 재실행 일치 확인 결과", "",
+            f"확인 날짜 {date.today().isoformat()}. 생성 도구 `scripts/repro_check.py`.", "",
+            "같은 입력으로 두 번 실행해 산출물을 바이트 단위로 비교한 기록. 두 번째 실행은 조건을 "
+            "하나 바꿈 - `PYTHONHASHSEED` 를 다른 값으로 두고, 코드를 복사한 임시 폴더 경로도 "
+            "다르게 둠. 원본 데이터는 하드링크로 공유함.", "",
+            "## 환경", "", "| 항목 | 값 |", "| --- | --- |",
+            *[f"| {k} | {x} |" for k, x in v.items()], "",
+            "## 비교 결과", "", *[f"- {line}" for line in report], "",
+        ]
+        if bad:
+            lines += ["## 어긋난 항목", "", *[f"- {line}" for line in bad], ""]
+        lines += [
+            "## 덮지 못한 범위", "",
+            "- 원본 공개 데이터 확보(PhysioNet, USGS SIM3464, CTX/HiRISE DEM 다운로드)는 외부 "
+            "서버에 의존하는 단계라 비교 대상이 아님. 대신 원본의 sha256 을 위에 적어 둠.",
+            "- `data/synthetic_eva.json` 이 커밋본과 다르게 나오면 PhysioNet 을 내려받은 "
+            "범위가 다른 것임. 커밋본은 992건 검사(약 57만 샘플) 전체로 보정한 값이고, 일부만 "
+            "받은 환경에서는 회귀식이 달라진다. 두 실행 사이에는 일치하므로 코드의 "
+            "비결정성이 아니다.",
+            "- DONKI 우주기상 수집(`fetch_donki.py`)은 NASA API 를 호출해 호출 시점의 최신 "
+            "데이터를 받으므로 재실행 일치의 대상이 아님.",
+            "- 화면·이미지 확인(`check_images.py`, `check_apis.py`)은 외부 자원을 보는 검사라 "
+            "여기 넣지 않음.",
+            "", ]
+        out.write_text("\n".join(lines), encoding="utf-8")
+        print(f"\n기록: {out}")
+
+    return 1 if bad else 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
