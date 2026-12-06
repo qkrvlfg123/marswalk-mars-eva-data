@@ -87,7 +87,7 @@ def seg_len(dr, dc, dx, dy):
     return math.hypot(dc * dx, dr * dy)
 
 
-def dijkstra(cells, idx, base, dx, dy, prof, load, speed):
+def dijkstra(cells, idx, base, dx, dy, prof, load, speed, cost="energy"):
     """기지에서 모든 칸으로 **왕복 대사 에너지가 최소**인 경로. 경로 위 지표를 누적한다.
 
     경사에 부호가 있다
@@ -108,6 +108,10 @@ def dijkstra(cells, idx, base, dx, dy, prof, load, speed):
       dist_m     : 편도 경로 길이
       max_slope  : 지나는 칸의 최대 경사(크기, 통행 차단 확인용)
       climb_m    : 가는 길의 누적 상승고도
+
+    `cost` 는 무엇을 최소화할지 고른다. "energy" 가 기본이고, "o2" 는 왕복 산소 소비
+    분율을 최소화한다. 검증 [11] 이 둘을 비교해 **에너지 최소 경로가 산소로도 최소인지**
+    확인한다.
     """
     n = len(cells)
     INF = float("inf")
@@ -138,7 +142,14 @@ def dijkstra(cells, idx, base, dx, dy, prof, load, speed):
             mw_out = metabolic_W(prof, load, speed, g_out) * rough
             mw_back = metabolic_W(prof, load, speed, -g_out) * rough
             t_hr = (L / speed) / 3600.0
-            nd = d + (mw_out + mw_back) * t_hr         # 왕복 에너지 (대칭)
+            if cost == "energy":
+                nd = d + (mw_out + mw_back) * t_hr     # 왕복 에너지 (대칭)
+            elif cost == "o2":
+                # 왕복 산소 소비 분율. 이것도 방향 대칭이라 Dijkstra 가 그대로 쓰인다.
+                nd = d + t_hr * (1.0 / hours_by_consumable(mw_out * W_TO_BTU)["o2"]
+                                 + 1.0 / hours_by_consumable(mw_back * W_TO_BTU)["o2"])
+            else:
+                raise ValueError(f"모르는 비용: {cost}")
             if nd < best[v] - 1e-12:
                 best[v] = nd
                 prev[v] = u
@@ -360,6 +371,38 @@ def verify(load, speed, station_min):
     print(f"    서로 다른 값 {len(set(outs))}가지 → {'PASS' if len(set(outs)) > 1 else 'FAIL'}")
     if len(set(outs)) == 1:
         fails.append("프로필을 바꿨는데 경로 적분 결과가 모두 같다")
+
+    print()
+    print("[11] 에너지 최소 경로가 산소로도 최소인가 (목적함수를 바꿔 본다)")
+    _, acc_e, _ = dijkstra(cells, idx, base, dx, dy, prof, load, speed, cost="energy")
+    _, acc_o, _ = dijkstra(cells, idx, base, dx, dy, prof, load, speed, cost="o2")
+    st_frac11 = hours_by_consumable(
+        step_metrics(prof, load, 0.0, 0.0)["metabolic_W"] * W_TO_BTU)
+    both, worse, n11 = 0, 0, 0
+    max_rel = 0.0
+    for i in range(len(cells)):
+        ae, ao = acc_e[i], acc_o[i]
+        if ae is None or ao is None or ae["dist_m"] == 0:
+            continue
+        ue = ae["out"]["o2"] + ae["back"]["o2"]
+        uo = ao["out"]["o2"] + ao["back"]["o2"]
+        n11 += 1
+        if uo < ue - 1e-12:
+            worse += 1
+            max_rel = max(max_rel, (ue - uo) / max(uo, 1e-12))
+        else:
+            both += 1
+    r_e = judge(cells, acc_e, [0.0] * len(cells), prof, station_min)
+    r_o = judge(cells, acc_o, [0.0] * len(cells), prof, station_min)
+    print(f"    칸 {n11:,}개 — 에너지 최소 경로의 산소 소비가 산소 최소 경로와 같은 칸 "
+          f"{both:,}개, 더 쓰는 칸 {worse:,}개")
+    print(f"    더 쓰는 칸의 최대 초과 {max_rel:.2%} · 도달 가능 칸 수 "
+          f"에너지 {r_e['ok']:,} 대 산소 {r_o['ok']:,}")
+    ok11 = max_rel <= 0.01 and r_o["ok"] - r_e["ok"] <= 0.01 * max(r_e["ok"], 1)
+    print(f"    차이가 1% 안 → {'PASS' if ok11 else 'FAIL'}")
+    if not ok11:
+        fails.append(f"에너지 최소 경로가 산소로는 최소가 아니다 "
+                     f"(최대 초과 {max_rel:.2%}, 도달 칸 {r_e['ok']} 대 {r_o['ok']})")
 
     print()
     print("[9] 고도가 보존되는가 — 경로의 누적 상승 − 하강 = 목적지 고도 − 기지 고도")

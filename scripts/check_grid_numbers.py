@@ -68,6 +68,17 @@ def computed() -> dict:
     out["경로적분 유산소만 잠김(칸)"] = base["lock_aero"]
     out["경로적분 둘다 잠김(칸)"] = base["lock_both"]
     out["경로적분 경로끊김(칸)"] = base["blocked"]
+    # 점검표 4·5·7 행. 고도를 넣은 뒤 이 세 줄이 옛 값으로 남아 대조를 빠져나갔다.
+    for ld in (10.0, 30.0, 40.0):
+        out[f"경로적분 하중{ld:.0f}kg(칸)"] = PI.run(prof, ld, SPEED, STATION, lat)["ok"]
+    for st in (0.0, 120.0, 300.0):
+        out[f"경로적분 작업{st:.0f}분(칸)"] = PI.run(prof, LOAD, SPEED, st, lat)["ok"]
+    _rc = PI.ROCK_COEF                      # 검증 [7] 과 같은 방식으로 규칙을 끈다
+    try:
+        PI.ROCK_COEF = 0.0
+        out["경로적분 암석규칙끔(칸)"] = PI.run(prof, LOAD, SPEED, STATION, lat)["ok"]
+    finally:
+        PI.ROCK_COEF = _rc
     ds = sorted(a["dist_m"] for _, a, _ in base["ok_list"])
     out["도달칸 경로길이 최대(m)"] = round(max(ds))
     out["도달칸 경로길이 중앙값(m)"] = round(ds[len(ds) // 2])
@@ -114,6 +125,25 @@ def expected_from_readme(text: str) -> dict:
     e["경로적분 유산소만 잠김(칸)"] = num(r"한계로만 ([\d,]+)칸", label="유산소만")
     e["경로적분 둘다 잠김(칸)"] = num(r"둘 다 ([\d,]+)칸", label="둘다")
     e["경로적분 경로끊김(칸)"] = num(r"경로가 끊겨 못 가는 칸은 ([\d,]+)개", label="경로끊김")
+    # 점검표 4·5·7 행. 같은 문구의 표가 둘 있다 — 평지 가정(personal_grid, 8항목)과
+    # 경로 적분(11항목). 뒤쪽 표만 봐야 하므로 "경로 적분이 평지 가정보다" 행 뒤로 자른다.
+    cut = text.find("경로 적분이 평지 가정보다")
+    tail = text[cut:] if cut >= 0 else ""
+    m4 = re.search(r"하중을 늘리면 도달 칸이 줄어드는가 \| ([\d,]+) → ([\d,]+) → ([\d,]+) → ([\d,]+)", tail)
+    if m4:
+        for ld, g in zip((10, 20, 30, 40), m4.groups()):
+            if ld == 20:
+                continue                      # 기본값은 위에서 이미 대조한다
+            e[f"경로적분 하중{ld}kg(칸)"] = int(g.replace(",", ""))
+    m5 = re.search(r"작업 시간을 늘리면 도달 칸이 줄어드는가 \| ([\d,]+) → ([\d,]+) → ([\d,]+) → ([\d,]+)", tail)
+    if m5:
+        for st, g in zip((0, 120, 180, 300), m5.groups()):
+            if st == 180:
+                continue
+            e[f"경로적분 작업{st}분(칸)"] = int(g.replace(",", ""))
+    m7 = re.search(r"암석 규칙을 끄면 도달 칸이 늘어나는가 \| ([\d,]+) ≥ ([\d,]+)", tail)
+    if m7:
+        e["경로적분 암석규칙끔(칸)"] = int(m7.group(1).replace(",", ""))
     e["도달칸 경로길이 최대(m)"] = num(r"길이는 최대 ([\d,]+) m", label="경로길이 최대")
     e["도달칸 경로길이 중앙값(m)"] = num(r"중앙값 ([\d,]+) m 이고, 지나는", label="경로길이 중앙값")
     e["도달칸 최대경사(도)"] = num(r"지나는 최대 경사는 ([\d.]+)°", float, "도달칸 최대경사")
