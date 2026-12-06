@@ -21,6 +21,8 @@ jobs:
         run: python scripts/pipeline_selftest.py
       - name: 재실행 일치 (원본 없이 되는 범위)
         run: python scripts/repro_check.py
+      - name: 재실행 일치 검사 자체의 역방향 시험
+        run: python scripts/repro_check.py --selftest
       - name: 생체 체인 — 기본값 재현·프로필 반영
         run: python scripts/profile_check.py
       - name: 격자 연결 검증 (6항목)
