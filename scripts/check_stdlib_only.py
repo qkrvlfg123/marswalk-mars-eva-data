@@ -40,14 +40,14 @@ SELF = os.path.basename(os.path.abspath(__file__))
 
 
 def workflow_commands() -> list[list[str]]:
-    """워크플로의 `run: python scripts/...` 명령 목록. 자기 자신은 뺀다.
+    """워크플로의 `run: python scripts/...` · `tests/...` 명령 목록. 자기 자신은 뺀다.
 
     이 스크립트도 워크플로 단계이므로 빼지 않으면 자기를 다시 불러 재귀한다.
     """
     with open(WORKFLOW, encoding="utf-8") as fh:
         text = fh.read()
     out = []
-    for m in re.finditer(r"run:\s*python\s+(scripts/\S+(?:\s+--\S+)*)", text):
+    for m in re.finditer(r"run:\s*python\s+((?:scripts|tests)/\S+(?:\s+--\S+)*)", text):
         cmd = m.group(1).split()
         if os.path.basename(cmd[0]) == SELF:
             continue
