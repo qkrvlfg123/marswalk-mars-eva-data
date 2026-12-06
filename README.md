@@ -391,6 +391,7 @@ python scripts/profile_check.py              # 생체 체인
 python scripts/personal_grid.py --verify     # 격자 연결 (6항목)
 python scripts/path_integral.py --verify     # 경로 적분 (8항목)
 python scripts/check_grid_numbers.py         # 위 숫자가 README 와 맞는지 (23항목)
+python scripts/check_stdlib_only.py          # CI 단계가 의존성 없이 도는지
 ```
 
 `profile_check.py` 는 두 가지를 본다 — ① 인자를 주지 않은 기본 프로필이 커밋된
@@ -556,6 +557,8 @@ python scripts/run_pipeline.py --verify    # 재실행 결과를 해시로 비�
 python scripts/check_numbers.py              # 가중치 숫자 29개 항목을 산출물·공식과 대조
 python scripts/check_grid_numbers.py         # 격자·복귀·경로 숫자 23개 항목을 재계산과 대조
 python scripts/check_grid_numbers.py --reverse   # 위 대조를 일부러 틀리게 해 잡히는지 확인
+python scripts/check_stdlib_only.py          # CI 7단계를 numpy·pandas 없이 실행
+python scripts/check_stdlib_only.py --reverse    # 위 확인을 numpy 쓰는 스크립트로 시험
 python scripts/pipeline_selftest.py          # 위 검증들을 일부러 어긋나게 해 보고되는지 확인
 ```
 
@@ -564,6 +567,12 @@ python scripts/pipeline_selftest.py          # 위 검증들을 일부러 어긋
 `check_grid_numbers.py` 는 README 본문과 표 2개에 적힌 격자·복귀 반경·경로 적분 숫자
 23개를 `grid.geojson` 과 모델 상수로 다시 계산해 대조한다. `--reverse` 는 그 대조를
 일부러 틀린 값으로 돌려 잡아내는지 확인한다. 둘 다 원본 데이터 없이 돈다.
+
+`check_stdlib_only.py` 는 CI 가 의존성을 설치하지 않는다는 조건을 검사로 남긴 것이다.
+`numpy`·`pandas`·`scipy` 자리에 임포트하면 바로 실패하는 모듈을 놓고 `PYTHONPATH` 앞에
+둔 뒤, 워크플로의 `run:` 명령을 읽어 그대로 실행한다. 전이 의존까지 걸린다. 단계가
+늘어나면 검사 대상도 따라 늘어난다. `--reverse` 는 `numpy` 를 쓰는 스크립트를 넣어
+잡히는지 확인한다.
 
 `pipeline_selftest.py` 는 추적 파일 전부를 임시 폴더로 복사해 8가지로 어긋나게 바꾸고(README 표 수치, 분모, 산출물 값, 지표 순위 교환, 생성기 반올림 자리수, 선언한 산출물 경로, 건너뛰는 단계의 산출물, 산출물 삭제) 검증이 보고하는지 본다. 7가지가 보고되고, 남은 1가지는 근거를 적어 뒀다 - 원본 데이터(DEM, SIM 3464, PhysioNet)가 저장소에 없는 단계의 산출물(`grid.js`, `data/s2_jezero.tif`, `data/synthetic_eva.json`)은 재실행이 불가능하므로 해시 비교 대상이 아니다. 그 단계까지 덮으려면 원본을 받아 둔 환경에서 `--verify` 를 돌려야 한다.
 

@@ -18,10 +18,11 @@ import os
 import re
 import sys
 
-import numpy as np
-
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from calibrate_hr import AEROBIC_CAP, build_profile, pandolf  # noqa: E402
+# 표준 라이브러리만 쓴다 — CI 는 의존성을 설치하지 않고 이 검증을 돌린다. 그래서
+# `calibrate_hr` 가 아니라 `biomodel` 에서 받는다. 같은 정의이고, `calibrate_hr` 는
+# PhysioNet 회귀에 numpy 가 필요해 임포트만으로도 CI 에서 죽는다.
+from biomodel import AEROBIC_CAP, build_profile, grade_pct, pandolf  # noqa: E402
 
 try:
     sys.stdout.reconfigure(encoding="utf-8")
@@ -34,7 +35,7 @@ SLOPE_DEG, LOAD_KG, SPEED = 15, 25, 1.0      # 반대 방향 시험에 쓰는 �
 
 
 def step(prof, slope_deg, load_kg, intercept, slope):
-    g = np.tan(np.radians(slope_deg)) * 100
+    g = grade_pct(slope_deg)
     mw = pandolf(prof, load_kg, SPEED, g)
     o2 = mw / 348
     pct = o2 / prof["vo2abs_L_min"]
@@ -99,7 +100,7 @@ def main():
     print("키는 Pandolf 식에 항이 없어 대사율에 들어가지 않는다. BMI 점검·기록용으로만 받는다.")
     prof = build_profile(mass=70, height=175)
     print(f"    예: 체중 70kg · 키 175cm → BMI {prof['bmi']}  "
-          f"(대사율 {pandolf(prof, LOAD_KG, SPEED, np.tan(np.radians(SLOPE_DEG))*100):.0f}W, "
+          f"(대사율 {pandolf(prof, LOAD_KG, SPEED, grade_pct(SLOPE_DEG)):.0f}W, "
           f"키를 바꿔도 같다)")
 
     print()

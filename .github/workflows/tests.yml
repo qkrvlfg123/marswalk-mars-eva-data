@@ -31,3 +31,7 @@ jobs:
         run: python scripts/check_grid_numbers.py
       - name: 숫자 대조의 역방향 시험
         run: python scripts/check_grid_numbers.py --reverse
+      - name: 표준 라이브러리만으로 도는지 확인
+        run: python scripts/check_stdlib_only.py
+      - name: 표준 라이브러리 확인의 역방향 시험
+        run: python scripts/check_stdlib_only.py --reverse
