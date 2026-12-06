@@ -12,11 +12,12 @@ from __future__ import annotations
 
 import argparse
 import os
+import pathlib
 import re
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from biomodel import build_profile                      # noqa: E402
+from biomodel import build_profile, grade_pct, pandolf   # noqa: E402
 from gridgeo import load_lattice                        # noqa: E402
 import path_integral as PI                              # noqa: E402
 from personal_grid import reachable                     # noqa: E402
@@ -30,6 +31,12 @@ except AttributeError:
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 README = os.path.join(REPO, "README.md")
 LOAD, SPEED, STATION = 20.0, 1.0, 180.0
+# README 의 "프로필만 바꾼 결과" 표가 쓰는 한 지점. profile_check.py 와 같은 값이어야 한다.
+PROF_SLOPE, PROF_LOAD = 15.0, 25.0
+PROF_ROWS = [("기본 80kg · 34세 · VO2peak 37.5", {}),
+             ("55kg · 28세 · VO2peak 42", dict(mass=55, age=28, vo2peak=42)),
+             ("95kg · 45세 · VO2peak 30", dict(mass=95, age=45, vo2peak=30)),
+             ("기본 + 지형계수 2.5", dict(eta=2.5))]
 PROFILES = PI.PROFILES
 
 
@@ -89,6 +96,35 @@ def computed() -> dict:
     out["격자 경사 최대(도)"] = round(max(c["slope_deg"] for c in cells), 1)
     out["격자 암석 최대"] = round(max(c["rock"] for c in cells), 2)
     out["격자 칸 수"] = len(cells)
+
+    # 점수 분포 표. README 가 "grid.geojson 을 읽어 다시 집계한 값. 모두 (코드)" 라고
+    # 적어 둔 표인데 대조하지 않아, 값을 바꿔도 아무 검사가 잡지 못했다(2026-12-06 확인).
+    import json as _json
+    raw = _json.loads((pathlib.Path(REPO) / "grid.geojson").read_text(encoding="utf-8"))
+    props = [f["properties"] for f in raw["features"]]
+    n_all = len(props)
+    for key in ("S1", "S2", "S5", "score"):
+        vals = [p[key] for p in props if p.get(key) is not None]
+        out[f"{key} 채워진 칸"] = len(vals)
+        out[f"{key} 채움 비율(%)"] = round(len(vals) / n_all * 100, 1)
+        out[f"{key} 최소"] = round(min(vals), 1 if key != "score" else 1)
+        # README 가 적는 자릿수에 맞춘다(S1·S2·S5 는 둘째, score 는 첫째 자리).
+        out[f"{key} 평균"] = round(sum(vals) / len(vals), 1 if key == "score" else 2)
+        out[f"{key} 최대"] = round(max(vals), 1)
+    out["S1 null 칸"] = sum(1 for p in props if p.get("S1") is None)
+    for pt in (1, 3, 4):
+        out[f"S1 {pt}점 칸"] = sum(1 for p in props if p.get("S1") == pt)
+
+    # 프로필 표(경사 15°·하중 25kg). profile_check.py 가 계산해 찍기만 하던 값들이라
+    # README 가 틀어져도 아무 검사가 잡지 못했다. 2026-12-06 에 대조 항목으로 넣었다.
+    g_pct = grade_pct(PROF_SLOPE)
+    for labl, kw in PROF_ROWS:
+        pr = build_profile(**kw)
+        mw = pandolf(pr, PROF_LOAD, SPEED, g_pct)
+        o2 = mw / 348
+        out[f"프로필표 대사율[{labl}]"] = round(mw)
+        out[f"프로필표 산소[{labl}]"] = round(o2, 2)
+        out[f"프로필표 %VO2[{labl}]"] = round(o2 / pr["vo2abs_L_min"], 2)
     return out
 
 
@@ -120,6 +156,40 @@ def expected_from_readme(text: str) -> dict:
         if not m2:
             raise LookupError(f"README 경로 적분 표에서 찾지 못함: {labl}")
         e[f"경로적분 도달[{labl}]"] = int(m2.group(2).replace(",", ""))
+
+    # 프로필 표: | 라벨 | N W | N L/min | N | N bpm |
+    for labl, _ in PROF_ROWS:
+        mt = re.search(r"\| *" + re.escape(labl) + r" *\| ([\d,]+) W \| ([\d.]+) L/min \| ([\d.]+) \|", text)
+        if not mt:
+            raise LookupError(f"README 프로필 표에서 찾지 못함: {labl}")
+        e[f"프로필표 대사율[{labl}]"] = int(mt.group(1).replace(",", ""))
+        e[f"프로필표 산소[{labl}]"] = float(mt.group(2))
+        e[f"프로필표 %VO2[{labl}]"] = float(mt.group(3))
+
+    # 점수 분포 표: | S1 | 2,488 / 3,067 (81.1%) | 1 / 2.04 / 4 | 1점 1,396칸, ... |
+    for key in ("S1", "S2", "S5", "score"):
+        mm = re.search(r"\| " + key + r" \| ([\d,]+) / [\d,]+ \(([\d.]+)%\) \| "
+                       r"([\d.]+) / ([\d.]+) / ([\d.]+) \|", text)
+        if not mm:
+            raise LookupError(f"README 점수 분포 표에서 찾지 못함: {key}")
+        e[f"{key} 채워진 칸"] = int(mm.group(1).replace(",", ""))
+        e[f"{key} 채움 비율(%)"] = float(mm.group(2))
+        e[f"{key} 최소"] = float(mm.group(3))
+        e[f"{key} 평균"] = float(mm.group(4))
+        e[f"{key} 최대"] = float(mm.group(5))
+    # 분포 열은 S1 줄 안에서만 본다. "1점 N칸" 은 S2 줄에도 있어 범위를 좁히지 않으면
+    # 엉뚱한 줄을 물 수 있다.
+    s1_line = next((ln for ln in text.split("\n") if ln.startswith("| S1 |")), "")
+    if not s1_line:
+        raise LookupError("README 점수 분포 표의 S1 줄을 찾지 못함")
+    for lab, pat in (("S1 null 칸", r"null ([\d,]+)칸"),
+                     ("S1 1점 칸", r"1점 ([\d,]+)칸"),
+                     ("S1 3점 칸", r"3점 ([\d,]+)칸"),
+                     ("S1 4점 칸", r"4점 ([\d,]+)칸")):
+        m = re.search(pat, s1_line)
+        if not m:
+            raise LookupError(f"README S1 줄에서 찾지 못함: {lab}")
+        e[lab] = int(m.group(1).replace(",", ""))
 
     e["경로적분 소모품만 잠김(칸)"] = num(r"소모품으로만 ([\d,]+)칸", label="소모품만")
     e["경로적분 유산소만 잠김(칸)"] = num(r"한계로만 ([\d,]+)칸", label="유산소만")
@@ -192,7 +262,7 @@ def run(reverse: bool) -> int:
             print(f"FAIL  {b}")
         return 1
     print(f"격자·복귀·경로 적분 숫자 {len(want)}개 항목 전부 일치 "
-          f"(README 본문·표 2개를 grid.geojson 과 모델 상수로 재계산)")
+          f"(README 본문과 표 4개를 grid.geojson 과 모델 상수로 재계산)")
     return 0
 
 
