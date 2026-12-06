@@ -11,10 +11,11 @@
 하는 일
 -------
 1. 격자(62×62, 160 m)에서 기지 칸을 찾아 8방향 인접 그래프를 만든다.
-2. 간선 비용 = 그 구간을 걷는 **대사 에너지**. 경사는 두 칸 평균, 암석 피복은
-   저장소가 정한 규칙 `×(1 + 2·rock)` 을 그대로 쓴다. 경사 25° 초과는 통행 차단.
+2. 간선 비용 = 그 구간을 **왕복**하는 대사 에너지. 경사는 두 칸의 고도차에서 부호 있게
+   구하고, 암석 피복은 저장소가 정한 규칙 `×(1 + 2·rock)` 을 그대로 쓴다.
+   경사 25° 초과는 통행 차단.
 3. 기지에서 모든 칸으로 Dijkstra 를 돌려 **최소 에너지 경로**를 얻는다.
-4. 그 경로를 왕복하며 소모품 네 개의 소비 분율을 구간마다 누적하고, 목적지 작업
+4. 가는 길과 오는 길의 소모품 소비 분율을 **따로** 구간마다 누적하고, 목적지 작업
    시간 소비를 더해 예비분 15% 를 남기는지 본다.
 5. 경로 구간의 최대 %VO2 로 유산소 가능 여부를 함께 본다.
 
@@ -23,12 +24,17 @@
 · **경로는 에너지 최소로 고른다.** 제약 소모품은 사람·조건에 따라 바뀌므로 네 개를
   동시에 최소화하는 경로는 정의되지 않는다. 물리적 동인인 대사 에너지를 목적함수로
   두고, 네 소모품은 그 경로 위에서 사후 평가한다.
-· **경사는 부호가 없다.** 격자가 담은 `slope_deg` 는 칸 평균 경사의 크기이고
-  고도가 없어 방향(오르막·내리막)을 모른다(DEM 원본은 86MB 로 저장소에서 제외).
-  그래서 가는 길·오는 길 모두 같은 크기의 경사로 계산한다. **실제보다 보수적이다** —
-  왕복 한쪽은 내리막이라 덜 든다. 평지 가정과 반대 방향의 치우침이므로, 둘을 같이
-  보면 참값이 그 사이에 있다.
-· **왕복은 같은 경로로 돌아온다고 본다.**
+· **경사에 부호가 있다.** 칸마다 DEM 평균 고도 `elev_m` 이 있어(`scripts/add_elevation.py`)
+  구간 경사를 `(고도차 / 수평거리)` 로 부호 있게 쓴다. 가는 길이 오르막이면 오는 길은
+  내리막이고, 소모품 소비가 두 방향에서 다르다. 2026-12-06 이전에는 고도가 없어 왕복
+  양쪽에 같은 크기의 경사를 물렸고, 그만큼 보수적으로 치우쳐 있었다.
+· **내리막에는 바닥을 둔다.** Pandolf 원식은 급한 내리막에서 음수를 낸다(경사 -20% 에서
+  -99 W). 걸어 내려가며 에너지를 만들 수는 없으므로 서 있을 때의 대사율(1.5·M)을
+  바닥으로 둔다(`biomodel.metabolic_W`). 이 격자에서 구간 경사의 99%가 ±12.4% 안이라
+  바닥에 닿는 구간은 1% 안팎이다.
+· **왕복은 같은 경로로 돌아온다고 본다.** 한 구간의 왕복 비용 `E(+경사) + E(-경사)` 는
+  방향을 뒤집어도 같으므로, 그 값을 간선 가중치로 두면 Dijkstra 가 **왕복 에너지가
+  최소인 경로**를 바로 준다.
 
 실행
 ----
@@ -49,8 +55,8 @@ from pathlib import Path
 REPO = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from biomodel import (AEROBIC_CAP, DEF_AGE, DEF_ETA, DEF_MASS,  # noqa: E402
-                      DEF_VO2PEAK, build_profile, grade_pct, pandolf,
-                      profile_warnings, step_metrics)
+                      DEF_VO2PEAK, build_profile, grade_pct, metabolic_W,
+                      pandolf, profile_warnings, step_metrics)
 from consumable_rates import NAMES, NOMINAL_BTU, hours_by_consumable  # noqa: E402
 from gridgeo import load_lattice  # noqa: E402
 from personal_grid import reachable as flat_reachable  # noqa: E402
@@ -82,13 +88,26 @@ def seg_len(dr, dc, dx, dy):
 
 
 def dijkstra(cells, idx, base, dx, dy, prof, load, speed):
-    """기지에서 모든 칸으로 최소 **대사 에너지** 경로. 경로 위 지표를 함께 누적한다.
+    """기지에서 모든 칸으로 **왕복 대사 에너지가 최소**인 경로. 경로 위 지표를 누적한다.
+
+    경사에 부호가 있다
+    -------------------
+    칸마다 DEM 평균 고도 `elev_m` 이 있으므로(`scripts/add_elevation.py`) 구간 경사를
+    `(고도차 / 수평거리)` 로 **부호 있게** 쓴다. 가는 길이 오르막이면 오는 길은 내리막이다.
+
+    간선 가중치는 **왕복 에너지**다. 같은 경로로 돌아오므로 한 구간의 왕복 비용은
+    `E(+경사) + E(-경사)` 이고, 이 값은 방향을 뒤집어도 같다(대칭). 그래서 Dijkstra 를
+    그대로 쓸 수 있고, 얻는 경로는 왕복 에너지가 최소인 경로다.
+
+    내리막에서 Pandolf 원식은 음수를 내므로 `biomodel.metabolic_W()` 의 바닥(서 있을 때의
+    대사율)을 쓴다.
 
     누적하는 것
-      energy_Wh  : 대사 에너지 (목적함수)
-      frac[k]     : 소모품 k 의 소비 분율 (편도)
-      max_pct     : 경로 구간의 최대 %VO2
-      dist_m      : 경로 길이
+      frac_out[k] / frac_back[k] : 소모품 k 의 소비 분율 (가는 길 / 오는 길)
+      max_pct    : 왕복 두 방향을 통틀어 구간 최대 %VO2
+      dist_m     : 편도 경로 길이
+      max_slope  : 지나는 칸의 최대 경사(크기, 통행 차단 확인용)
+      climb_m    : 가는 길의 누적 상승고도
     """
     n = len(cells)
     INF = float("inf")
@@ -97,9 +116,10 @@ def dijkstra(cells, idx, base, dx, dy, prof, load, speed):
     prev = [-1] * n
     passable = [c["slope_deg"] <= SLOPE_BLOCK for c in cells]
     base_m = step_metrics(prof, load, speed, cells[base]["slope_deg"])
+    zero = {"o2": 0.0, "fw": 0.0, "co": 0.0, "ba": 0.0}
     best[base] = 0.0
-    acc[base] = {"frac": {"o2": 0.0, "fw": 0.0, "co": 0.0, "ba": 0.0},
-                 "max_pct": base_m["pctVO2"], "dist_m": 0.0, "max_slope": cells[base]["slope_deg"]}
+    acc[base] = {"out": dict(zero), "back": dict(zero), "max_pct": base_m["pctVO2"],
+                 "dist_m": 0.0, "max_slope": cells[base]["slope_deg"], "climb_m": 0.0}
     pq = [(0.0, base)]
     while pq:
         d, u = heapq.heappop(pq)
@@ -107,29 +127,32 @@ def dijkstra(cells, idx, base, dx, dy, prof, load, speed):
             continue
         cu = cells[u]
         for dr, dc in NEI:
-            key = (cu["row"] + dr, cu["col"] + dc)
-            v = idx.get(key)
+            v = idx.get((cu["row"] + dr, cu["col"] + dc))
             if v is None or not passable[v]:
                 continue
             cv = cells[v]
             L = seg_len(dr, dc, dx, dy)
-            slope = 0.5 * (cu["slope_deg"] + cv["slope_deg"])
-            rock = 0.5 * (cu["rock"] + cv["rock"])
-            mw = pandolf(prof, load, speed, grade_pct(slope)) * (1.0 + ROCK_COEF * rock)
+            rise = cv["elev_m"] - cu["elev_m"]        # 가는 길의 고도 변화(m)
+            g_out = rise / L * 100.0                   # 부호 있는 경사(%)
+            rough = 1.0 + ROCK_COEF * 0.5 * (cu["rock"] + cv["rock"])
+            mw_out = metabolic_W(prof, load, speed, g_out) * rough
+            mw_back = metabolic_W(prof, load, speed, -g_out) * rough
             t_hr = (L / speed) / 3600.0
-            e = mw * t_hr                      # W·hr
-            nd = d + e
+            nd = d + (mw_out + mw_back) * t_hr         # 왕복 에너지 (대칭)
             if nd < best[v] - 1e-12:
                 best[v] = nd
                 prev[v] = u
-                h = hours_by_consumable(mw * W_TO_BTU)
+                h_out = hours_by_consumable(mw_out * W_TO_BTU)
+                h_back = hours_by_consumable(mw_back * W_TO_BTU)
                 a = acc[u]
-                o2 = cv["slope_deg"]
-                pct = (mw / 348.0) / prof["vo2abs_L_min"]
-                acc[v] = {"frac": {k: a["frac"][k] + t_hr / h[k] for k in a["frac"]},
+                pct = max((mw_out / 348.0) / prof["vo2abs_L_min"],
+                          (mw_back / 348.0) / prof["vo2abs_L_min"])
+                acc[v] = {"out": {k: a["out"][k] + t_hr / h_out[k] for k in zero},
+                          "back": {k: a["back"][k] + t_hr / h_back[k] for k in zero},
                           "max_pct": max(a["max_pct"], pct),
                           "dist_m": a["dist_m"] + L,
-                          "max_slope": max(a["max_slope"], o2)}
+                          "max_slope": max(a["max_slope"], cv["slope_deg"]),
+                          "climb_m": a["climb_m"] + max(0.0, rise)}
                 heapq.heappush(pq, (nd, v))
     return best, acc, prev
 
@@ -146,7 +169,7 @@ def judge(cells, acc, best, prof, station_min):
             blocked += 1
             continue
         a = acc[i]
-        use = {k: 2.0 * a["frac"][k] + st_frac[k] for k in st_frac}   # 왕복 + 작업
+        use = {k: a["out"][k] + a["back"][k] + st_frac[k] for k in st_frac}  # 가는 길 + 오는 길 + 작업
         worst = max(use, key=use.get)
         c_fail = use[worst] > limit
         a_fail = a["max_pct"] > AEROBIC_CAP
@@ -214,8 +237,8 @@ def compare_flat(load, speed, station_min):
         print(f"{labl:<28}{f['ok']:>9,}칸{p['ok']:>9,}칸{d:>+9,}칸"
               f"{(p['ok']-f['ok'])/len(cells)*100:>+8.1f}")
     print()
-    print("평지 가정은 오르막 비용을 빼고 재므로 더 많은 칸을 열어 준다.")
-    print("경로 적분은 경사 크기를 왕복 양쪽에 물리므로 보수적이다. 참값은 둘 사이에 있다.")
+    print("평지 가정은 경로의 오르내림을 빼고 재므로 더 많은 칸을 열어 준다.")
+    print("경로 적분은 칸별 고도로 구간마다 부호 있는 경사를 물리고 왕복을 따로 더한다.")
     return rows
 
 
@@ -264,7 +287,7 @@ def verify(load, speed, station_min):
         fails.append("경로가 직선보다 짧다 — 간선 길이 계산이 틀렸다")
 
     print()
-    print("[3] 경로 적분이 평지 가정보다 보수적인가 (같은 프로필)")
+    print("[3] 경로 적분이 평지 가정보다 적게 열어 주는가 (같은 프로필)")
     flat_cells = [{"base_m": c["base_m"], "slope_deg": c["slope_deg"],
                    "score": c["score"], "comm": c["comm"]} for c in cells]
     prof = build_profile()
@@ -339,11 +362,53 @@ def verify(load, speed, station_min):
         fails.append("프로필을 바꿨는데 경로 적분 결과가 모두 같다")
 
     print()
+    print("[9] 고도가 보존되는가 — 경로의 누적 상승 − 하강 = 목적지 고도 − 기지 고도")
+    _, acc9, prev9 = dijkstra(cells, idx, base, dx, dy, prof, load, speed)
+    be = cells[base]["elev_m"]
+    bad9, checked9 = 0, 0
+    for i in range(0, len(cells), 7):            # 전수는 느려서 7칸마다
+        if prev9[i] < 0 and i != base:
+            continue
+        tot, j = 0.0, i
+        while j != base and prev9[j] >= 0:
+            tot += cells[j]["elev_m"] - cells[prev9[j]]["elev_m"]
+            j = prev9[j]
+        if j != base:
+            continue
+        checked9 += 1
+        if abs(tot - (cells[i]["elev_m"] - be)) > 1e-6:
+            bad9 += 1
+    print(f"    되짚은 칸 {checked9:,}개 · 순 고도차가 어긋난 칸 {bad9}개 → "
+          f"{'PASS' if bad9 == 0 else 'FAIL'}")
+    if bad9:
+        fails.append("경로를 따라 더한 고도차가 목적지와 기지의 고도차와 다르다")
+
+    print()
+    print("[10] 왕복이 비대칭인가 — 오르막으로 간 칸은 가는 길이 오는 길보다 비싸야 한다")
+    up = [(i, a) for i, a in enumerate(acc9)
+          if a is not None and cells[i]["elev_m"] - be > 20.0]
+    dn = [(i, a) for i, a in enumerate(acc9)
+          if a is not None and cells[i]["elev_m"] - be < -20.0]
+    def ratio(lst):
+        return [a["out"]["o2"] / a["back"]["o2"] for _, a in lst if a["back"]["o2"] > 0]
+    ru, rd = ratio(up), ratio(dn)
+    import statistics as _st
+    ok10 = bool(ru) and bool(rd) and _st.median(ru) > 1.0 > _st.median(rd)
+    print(f"    기지보다 20m 이상 높은 칸 {len(ru):,}개 · 가는길/오는길 산소비 중앙 "
+          f"{_st.median(ru):.3f}" if ru else "    높은 칸 없음")
+    print(f"    기지보다 20m 이상 낮은 칸 {len(rd):,}개 · 가는길/오는길 산소비 중앙 "
+          f"{_st.median(rd):.3f}" if rd else "    낮은 칸 없음")
+    print(f"    높은 쪽 > 1 > 낮은 쪽 → {'PASS' if ok10 else 'FAIL'}")
+    if not ok10:
+        fails.append("왕복 비대칭이 고도 방향과 맞지 않는다 — 경사 부호가 반대로 걸렸다")
+
+    print()
     if fails:
         for f_ in fails:
             print(f"FAIL  {f_}")
         return 1
-    print("모두 PASS — 경로 적분이 경사·암석을 물고 있고, 평지 가정보다 보수적이며 방향도 맞다.")
+    print("모두 PASS — 경로 적분이 부호 있는 경사와 암석을 물고 있고, 고도가 보존되며,")
+    print("        왕복 비대칭과 단조성의 방향이 모두 맞다.")
     return 0
 
 

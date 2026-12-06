@@ -73,6 +73,8 @@ def computed() -> dict:
     out["도달칸 경로길이 중앙값(m)"] = round(ds[len(ds) // 2])
     out["도달칸 최대경사(도)"] = round(max(a["max_slope"] for _, a, _ in base["ok_list"]), 1)
 
+    ev = [c["elev_m"] for c in cells if c.get("elev_m") is not None]
+    out["격자 고도 기복(m)"] = round(max(ev) - min(ev))
     out["격자 경사 최대(도)"] = round(max(c["slope_deg"] for c in cells), 1)
     out["격자 암석 최대"] = round(max(c["rock"] for c in cells), 2)
     out["격자 칸 수"] = len(cells)
@@ -115,6 +117,7 @@ def expected_from_readme(text: str) -> dict:
     e["도달칸 경로길이 최대(m)"] = num(r"길이는 최대 ([\d,]+) m", label="경로길이 최대")
     e["도달칸 경로길이 중앙값(m)"] = num(r"중앙값 ([\d,]+) m 이고, 지나는", label="경로길이 중앙값")
     e["도달칸 최대경사(도)"] = num(r"지나는 최대 경사는 ([\d.]+)°", float, "도달칸 최대경사")
+    e["격자 고도 기복(m)"] = num(r"기복 ([\d,]+) m", label="고도 기복")
     e["격자 경사 최대(도)"] = num(r"경사는 최대 \*\*([\d.]+)°\*\*", float, "격자 경사 최대")
     e["격자 암석 최대"] = num(r"암석도\s*\n?\s*최대 ([\d.]+) 라", float, "격자 암석 최대")
     e["격자 칸 수"] = num(r"격자 ([\d,]+)칸 기준이다", label="격자 칸 수")

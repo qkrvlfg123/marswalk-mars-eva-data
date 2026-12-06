@@ -79,6 +79,23 @@ def pandolf(prof, load_kg, speed_ms, grade_pct_val=0.0):
                                      + 0.35 * speed_ms * grade_pct_val * GMARS))
 
 
+STAND_COEF = 1.5   # Pandolf 식의 첫 항 1.5·M = 서 있을 때의 대사율
+
+
+def metabolic_W(prof, load_kg, speed_ms, grade_pct_val=0.0):
+    """바닥을 둔 대사율(W).
+
+    Pandolf 식은 급한 내리막에서 음수를 낸다(하중 20kg·1 m/s·경사 -20% 에서 -99 W).
+    걸어 내려가며 에너지를 만들 수는 없으므로, **서 있을 때의 대사율**(식의 첫 항
+    1.5·M)을 바닥으로 둔다. 원식이 유효한 범위는 대략 경사 -10~+20% 이고, 이 격자에서
+    구간 경사의 99%가 ±12.4% 안에 들어 바닥에 닿는 구간은 1% 안팎이다.
+
+    `pandolf()` 는 원식 그대로 남겨 둔다 — 기존 검증과 문서 수치가 그 값을 쓴다.
+    """
+    return max(pandolf(prof, load_kg, speed_ms, grade_pct_val),
+               STAND_COEF * prof["mass_kg"])
+
+
 def step_metrics(prof, load_kg, speed_ms, slope_deg=0.0, hr_intercept=None, hr_slope=None):
     """한 지점의 대사율·산소·%VO2·심박과 지속 가능 여부."""
     mw = pandolf(prof, load_kg, speed_ms, grade_pct(slope_deg))

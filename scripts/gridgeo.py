@@ -23,7 +23,7 @@ def load_lattice(path=None):
     """격자를 노드 목록·인접 색인·기지 노드·칸 크기로 바꾼다.
 
     반환: (cells, idx, base_i, dx_m, dy_m)
-      cells  : 칸마다 lon/lat/row/col/slope_deg/rock/rover_m/score/comm/base_m
+      cells  : 칸마다 lon/lat/row/col/slope_deg/rock/rover_m/elev_m/score/comm/base_m
       idx    : {(row, col): 인덱스}
       base_i : 기지에 가장 가까운 칸의 인덱스
     """
@@ -44,6 +44,7 @@ def load_lattice(path=None):
             "slope_deg": float(pr.get("slope_deg") or 0.0),
             "rock": float(pr.get("rock") or 0.0),
             "rover_m": pr.get("rover_m"),      # 웨이포인트 최근접 거리 (기지 거리 아님)
+            "elev_m": pr.get("elev_m"),        # DEM 평균 고도(m). 부호 있는 경사에 씀
             "score": pr.get("score"), "comm": pr.get("comm"),
         })
     lons = sorted({round(c["lon"], 6) for c in cells})
