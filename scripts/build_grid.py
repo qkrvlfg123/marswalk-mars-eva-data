@@ -23,6 +23,13 @@ MARSWALK 격자 전처리: DEM(GeoTIFF) → grid.geojson
     --out grid.js --clip-km 5 --cell-px 8 --antenna-h 15
 """
 import argparse, json, math, sys
+import sys
+
+# Windows 기본 코드페이지(cp949)에서 — 같은 문자가 깨지지 않게 한다.
+try:
+    sys.stdout.reconfigure(encoding="utf-8")
+except AttributeError:
+    pass
 
 MARS_R = 3396190.0  # 화성 반지름 m (USGS 기준)
 

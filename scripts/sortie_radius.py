@@ -42,28 +42,40 @@ from pathlib import Path
 REPO = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from consumable_rates import hours_by_consumable, NOMINAL_BTU      # noqa: E402
+from biomodel import (DEF_AGE, DEF_ETA, DEF_MASS, DEF_VO2PEAK,  # noqa: E402
+                      build_profile, pandolf, profile_warnings, step_metrics)
 
-ETA, G_MARS = 2.0, 0.38
+# Windows 기본 코드페이지(cp949)에서 — 같은 문자가 깨지지 않게 한다.
+try:
+    sys.stdout.reconfigure(encoding="utf-8")
+except AttributeError:
+    pass
+
 RESERVE = 0.15
 W_TO_BTU = 3.412
-NAMES = {"o2": "산소", "fw": "냉각수", "co": "CO2", "ba": "배터리"}
+NAMES = {"o2": "산소", "fw": "냉각수", "co": "CO2", "ba": "배터리",
+         "ae": "유산소능력"}
 
 
-def pandolf(mass: float, load: float, speed: float, grade: float = 0.0) -> float:
-    return (1.5 * mass + 2.0 * (mass + load) * (load / mass) ** 2
-            + ETA * (mass + load) * (1.5 * speed ** 2 + 0.35 * speed * grade * G_MARS))
+def radius_m(prof, load: float, speed: float, station_min: float) -> tuple:
+    """작업 시간을 확보한 왕복 반경(m)과 제약 소모품.
 
-
-def radius_m(mass: float, load: float, speed: float, station_min: float) -> tuple:
-    """작업 시간을 확보한 왕복 반경(m)과 제약 소모품."""
+    소모품 네 개(산소·냉각수·CO2·배터리) 외에 **사람의 유산소 능력**도 제약으로 본다.
+    보행 조건에서 %VO2 가 1.0 을 넘으면 그 속도·하중으로는 애초에 걸을 수 없으므로
+    반경을 0 으로 둔다(제약 `ae`). 소모품만 보면 체력이 모자란 사람에게도 먼 칸을
+    열어 주게 된다.
+    """
     pace = speed * 60.0                                   # 실제 축척 m/min
-    btu_walk = pandolf(mass, load, speed) * W_TO_BTU
+    btu_walk = pandolf(prof, load, speed) * W_TO_BTU
     h_walk = hours_by_consumable(btu_walk)
     h_station = hours_by_consumable(NOMINAL_BTU)
     out = {}
     for k in h_walk:
         left = (1.0 - RESERVE) - (station_min / 60.0) / h_station[k]
         out[k] = max(0.0, pace * 30.0 * left * h_walk[k])
+    m = step_metrics(prof, load, speed)
+    if not m["sustainable"]:
+        out["ae"] = 0.0
     bind = min(out, key=out.get)
     return out[bind], bind, out
 
@@ -83,11 +95,32 @@ def main() -> int:
     ap = argparse.ArgumentParser(description="작업 시간을 넣은 복귀 반경")
     ap.add_argument("--speed", type=float, default=1.0)
     ap.add_argument("--verify", action="store_true")
+    ap.add_argument("--mass", type=float, default=None,
+                    help="체중 kg. 주지 않으면 data/crew_spec.json 의 대표값")
+    ap.add_argument("--vo2peak", type=float, default=None,
+                    help="VO2peak ml/kg/min. 주지 않으면 crew_spec.json 값")
+    ap.add_argument("--age", type=int, default=None, help="나이. 주지 않으면 crew_spec.json 값")
+    ap.add_argument("--eta", type=float, default=DEF_ETA, help=f"지형 계수 (기본 {DEF_ETA})")
+    ap.add_argument("--height", type=float, default=None, help="키 cm. BMI 점검·기록용")
     args = ap.parse_args()
 
     crew = json.loads((REPO / "data" / "crew_spec.json").read_text(encoding="utf-8"))
     equip = json.loads((REPO / "data" / "equipment.json").read_text(encoding="utf-8"))
-    mass = float(crew["weight_kg"]["value"])
+
+    def crew_val(key, fallback):
+        try:
+            return float(crew[key]["value"])
+        except (KeyError, TypeError, ValueError):
+            return fallback
+
+    prof = build_profile(
+        mass=args.mass if args.mass is not None else crew_val("weight_kg", DEF_MASS),
+        vo2peak=args.vo2peak if args.vo2peak is not None else crew_val("vo2peak_ml_kg_min", DEF_VO2PEAK),
+        age=int(args.age if args.age is not None else crew_val("age_yr", DEF_AGE)),
+        eta=args.eta, height=args.height)
+    for w in profile_warnings(prof):
+        print(f"  [경고] {w}")
+    mass = prof["mass_kg"]
     base_l = float(equip["_default_L_kg"])
     suit = equip.get("suit_kg", {})
     loads = [("공구·시료 20 kg", base_l)]
@@ -98,15 +131,15 @@ def main() -> int:
     if args.verify:
         print(f"격자 {len(dists)}칸 · 기지 거리 최대 {dists[-1]:.0f} m")
         checks = []
-        r0, b0, _ = radius_m(mass, base_l, args.speed, 0.0)
+        r0, b0, _ = radius_m(prof, base_l, args.speed, 0.0)
         n0, _ = locked(dists, r0)
         checks.append(("작업 시간 0분에서는 게이트가 작동하지 않음", n0 == 0,
                        f"반경 {r0:.0f} m · 잠김 {n0}칸"))
-        r3, b3, _ = radius_m(mass, base_l, args.speed, 180.0)
+        r3, b3, _ = radius_m(prof, base_l, args.speed, 180.0)
         n3, p3 = locked(dists, r3)
         checks.append(("작업 180분이면 격자 안에서 게이트가 작동", n3 > 0,
                        f"반경 {r3:.0f} m · 잠김 {n3}칸({p3:.1f}%) · 제약 {NAMES[b3]}"))
-        rs, bs, _ = radius_m(mass, base_l + float(suit["low_kg"]), args.speed, 180.0)
+        rs, bs, _ = radius_m(prof, base_l + float(suit["low_kg"]), args.speed, 180.0)
         checks.append(("같은 작업 시간에서 수트 하중이 반경을 더 줄임", rs < r3,
                        f"수트 포함 {rs:.0f} m < 공구만 {r3:.0f} m"))
         ok = True
@@ -119,11 +152,11 @@ def main() -> int:
     print(f"\n체중 {mass:.0f} kg · 속도 {args.speed} m/s · 실제 축척 · 예비분 {RESERVE*100:.0f}%")
     print(f"작업 대사율 {NOMINAL_BTU:.0f} BTU/hr · 격자 {len(dists)}칸(기지 거리 최대 {dists[-1]:.0f} m)\n")
     for name, load in loads:
-        btu = pandolf(mass, load, args.speed) * W_TO_BTU
+        btu = pandolf(prof, load, args.speed) * W_TO_BTU
         print(f"{name} — 보행 대사율 {btu:.0f} BTU/hr")
         print(f"  {'작업시간':>8} {'반경(m)':>9} {'제약':>7} {'잠기는 칸':>10} {'비율':>7}")
         for s in (0, 60, 120, 180, 240, 300):
-            r, b, _ = radius_m(mass, load, args.speed, float(s))
+            r, b, _ = radius_m(prof, load, args.speed, float(s))
             n, p = locked(dists, r)
             mark = "" if n == 0 else "  ← 게이트 작동"
             print(f"  {s:>6}분 {r:>9.0f} {NAMES[b]:>7} {n:>9}칸 {p:>6.1f}%{mark}")

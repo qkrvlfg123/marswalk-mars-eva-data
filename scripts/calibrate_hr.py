@@ -68,49 +68,19 @@ def calibrate(df):
     print(f"  (기존 데모값: 70 + 116·%VO2 — 실측과 비교해 교체)")
     return float(intercept), float(slope), float(r2), int(len(d))
 
-# ── Pandolf (화성): %VO2 는 화성 중력 반영, 심박식은 중력과 무관하다고 가정 ──
-GMARS = 0.38             # 화성 중력비
-AEROBIC_CAP = 1.0        # sustainable 플래그 기준 = %VO2 1.0(VO2peak 도달) 초과 여부.
-                         # 체력(W') 모델의 지속가능 임계 0.35와는 다른 기준임.
+# ── 생체 모델은 biomodel.py 한 곳에만 둔다 (sortie_radius.py 와 공유) ──
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from biomodel import (AEROBIC_CAP, DEF_AGE, DEF_ETA, DEF_MASS,  # noqa: E402
+                      DEF_VO2PEAK, GMARS, build_profile, grade_pct,
+                      pandolf, profile_warnings)
+import sys
 
-# 기본값 = 기존 상수. 인자를 주지 않으면 이전과 같은 결과가 나온다.
-DEF_MASS, DEF_VO2PEAK, DEF_AGE, DEF_ETA = 80.0, 37.5, 34, 2.0
+# Windows 기본 코드페이지(cp949)에서 — 같은 문자가 깨지지 않게 한다.
+try:
+    sys.stdout.reconfigure(encoding="utf-8")
+except AttributeError:
+    pass
 
-
-def build_profile(mass=DEF_MASS, vo2peak=DEF_VO2PEAK, age=DEF_AGE,
-                  eta=DEF_ETA, height=None):
-    """사람별 상수를 한 묶음으로 만든다.
-
-    모델 체인에 실제로 들어가는 값은 네 개다.
-      mass    : Pandolf 의 체중 항 M. 대사율에 직접 들어간다.
-      vo2peak : 절대 최대산소섭취량 VO2abs = vo2peak * mass / 1000 (L/min).
-                %VO2 의 분모이므로 같은 산소 소모율이라도 체력이 좋으면 강도가 낮게 나온다.
-      age     : HRmax = 220 - age. 보정식의 외삽을 여기서 끊는다.
-      eta     : 지형 계수. 레골리스를 모래로 근사해 2.0 을 기본값으로 둔다.
-
-    키(height)는 Pandolf 식에 항이 없어 대사율에 들어가지 않는다. 받아 두는 것은
-    BMI 로 입력 조합이 타당한지 점검하고 출력에 기록하기 위해서다. 키를 모델에
-    넣으려면 열부하(체표면적)나 보폭 기반 속도 추정 같은 모델을 새로 붙여야 하고,
-    그것은 이 저장소의 범위가 아니다.
-    """
-    prof = {"mass_kg": float(mass), "vo2peak_ml_kg_min": float(vo2peak),
-            "age_yr": int(age), "eta_terrain": float(eta),
-            "vo2abs_L_min": float(vo2peak) * float(mass) / 1000.0,
-            "hrmax_bpm": 220 - int(age)}
-    if height:
-        h = float(height) / 100.0
-        prof["height_cm"] = float(height)
-        prof["bmi"] = round(float(mass) / (h * h), 1)
-        prof["_height_note"] = "BMI 점검·기록용. Pandolf 대사율 식에는 들어가지 않는다"
-        if not 15.0 <= prof["bmi"] <= 40.0:
-            print(f"  [경고] BMI {prof['bmi']} — 체중·키 조합을 확인할 것")
-    return prof
-
-
-def pandolf(prof, L, v, G):
-    """Pandolf 대사율 (W). L=하중kg, v=속도m/s, G=경사%."""
-    M, eta = prof["mass_kg"], prof["eta_terrain"]
-    return 1.5*M + 2*(M+L)*(L/M)**2 + eta*(M+L)*(1.5*v*v + 0.35*v*G*GMARS)
 
 def generate(intercept, slope, r2, n_tests, n_samples, prof=None, out_path=None):
     prof = prof or build_profile()
@@ -118,7 +88,7 @@ def generate(intercept, slope, r2, n_tests, n_samples, prof=None, out_path=None)
     plan = [(0,5,20),(10,12,20),(20,15,25),(30,5,25),(40,8,20),(50,2,15)]  # (분,경사°,무게kg)
     scenario=[]
     for t,sl,load in plan:
-        G=np.tan(np.radians(sl))*100
+        G=grade_pct(sl)
         MW=pandolf(prof,load,1.0,G); o2=MW/348; pct=o2/prof["vo2abs_L_min"]
         HR=min(intercept+slope*pct, prof["hrmax_bpm"])
         scenario.append({"t_min":t,"slope_deg":sl,"load_kg":load,
@@ -158,6 +128,8 @@ def parse_args(argv):
 if __name__=="__main__":
     a = parse_args(sys.argv[1:])
     prof = build_profile(a.mass, a.vo2peak, a.age, a.eta, a.height)
+    for w in profile_warnings(prof):
+        print(f"  [경고] {w}")
     print(f"[프로필] 체중 {prof['mass_kg']}kg · VO2peak {prof['vo2peak_ml_kg_min']} "
           f"→ VO2abs {prof['vo2abs_L_min']:.2f} L/min · HRmax {prof['hrmax_bpm']} bpm "
           f"· 지형계수 {prof['eta_terrain']}"

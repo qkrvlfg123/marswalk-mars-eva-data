@@ -1,0 +1,91 @@
+# -*- coding: utf-8 -*-
+"""생체 모델 공용 모듈 — 대사율·산소·운동강도·심박을 한 곳에서 계산한다.
+
+Pandolf 식이 `calibrate_hr.py` 와 `sortie_radius.py` 에 따로 적혀 있어, 한쪽만
+고치면 두 결과가 조용히 달라질 수 있었다. 여기로 모은다. 표준 라이브러리만 쓴다
+(numpy·pandas 가 없는 환경에서도 불러올 수 있어야 한다).
+
+체인
+----
+    경사(DEM) + 하중  →  대사율 M_W (Pandolf, 화성 중력)
+    M_W               →  산소 소모율 O2 = M_W / 348      [산소 1 L ≈ 20.9 kJ]
+    O2                →  운동강도 %VO2 = O2 / VO2abs     [VO2abs = VO2peak·체중/1000]
+    %VO2              →  심박 HR = a + b·%VO2            [PhysioNet 실측 보정, 상한 220−나이]
+
+사람별로 바뀌는 값은 네 개다 — 체중, VO2peak, 나이, 지형 계수.
+키는 Pandolf 식에 항이 없어 대사율에 들어가지 않는다(BMI 점검·기록용).
+"""
+import math
+
+GMARS = 0.38          # 화성 중력비
+O2_KJ_PER_L = 348     # 대사율 W → 산소 L/min 환산 (산소 1 L ≈ 20.9 kJ)
+AEROBIC_CAP = 1.0     # %VO2 상한. 넘으면 그 조건으로는 지속할 수 없다.
+                      # 체력(W') 모델의 지속가능 임계 0.35 와는 다른 기준이다.
+
+DEF_MASS, DEF_VO2PEAK, DEF_AGE, DEF_ETA = 80.0, 37.5, 34, 2.0
+
+
+def build_profile(mass=DEF_MASS, vo2peak=DEF_VO2PEAK, age=DEF_AGE,
+                  eta=DEF_ETA, height=None):
+    """사람별 상수를 한 묶음으로 만든다.
+
+    모델 체인에 실제로 들어가는 값은 네 개다.
+      mass    : Pandolf 의 체중 항 M. 대사율에 직접 들어간다.
+      vo2peak : VO2abs = vo2peak·mass/1000 (L/min). %VO2 의 분모다.
+      age     : HRmax = 220 − age. 심박 보정식의 외삽을 여기서 끊는다.
+      eta     : 지형 계수. 레골리스를 모래로 근사해 2.0 을 기본값으로 둔다.
+
+    키(height)는 Pandolf 식에 항이 없어 대사율에 들어가지 않는다. 받아 두는 것은
+    BMI 로 입력 조합이 타당한지 점검하고 출력에 기록하기 위해서다. 키를 모델에
+    넣으려면 열부하(체표면적)나 보폭 기반 속도 추정 같은 모델을 새로 붙여야 하고,
+    근거 문헌 없이 식을 만들지 않기로 했다.
+    """
+    prof = {"mass_kg": float(mass), "vo2peak_ml_kg_min": float(vo2peak),
+            "age_yr": int(age), "eta_terrain": float(eta),
+            "vo2abs_L_min": float(vo2peak) * float(mass) / 1000.0,
+            "hrmax_bpm": 220 - int(age)}
+    if height:
+        h = float(height) / 100.0
+        prof["height_cm"] = float(height)
+        prof["bmi"] = round(float(mass) / (h * h), 1)
+        prof["_height_note"] = "BMI 점검·기록용. Pandolf 대사율 식에는 들어가지 않는다"
+    return prof
+
+
+def profile_warnings(prof):
+    """입력 조합이 타당한지 본다. 값을 고치지 않고 경고 문자열만 돌려준다."""
+    w = []
+    if "bmi" in prof and not 15.0 <= prof["bmi"] <= 40.0:
+        w.append(f"BMI {prof['bmi']} — 체중·키 조합을 확인할 것")
+    if not 35.0 <= prof["mass_kg"] <= 150.0:
+        w.append(f"체중 {prof['mass_kg']} kg — 범위를 확인할 것")
+    if not 15.0 <= prof["vo2peak_ml_kg_min"] <= 80.0:
+        w.append(f"VO2peak {prof['vo2peak_ml_kg_min']} — 범위를 확인할 것")
+    if not 18 <= prof["age_yr"] <= 70:
+        w.append(f"나이 {prof['age_yr']} — 범위를 확인할 것")
+    return w
+
+
+def grade_pct(slope_deg):
+    """경사(도) → Pandolf 가 받는 경사(%)."""
+    return math.tan(math.radians(slope_deg)) * 100.0
+
+
+def pandolf(prof, load_kg, speed_ms, grade_pct_val=0.0):
+    """Pandolf 대사율 (W). 화성 중력을 경사 항에 반영한다."""
+    m, eta = prof["mass_kg"], prof["eta_terrain"]
+    return (1.5 * m + 2.0 * (m + load_kg) * (load_kg / m) ** 2
+            + eta * (m + load_kg) * (1.5 * speed_ms ** 2
+                                     + 0.35 * speed_ms * grade_pct_val * GMARS))
+
+
+def step_metrics(prof, load_kg, speed_ms, slope_deg=0.0, hr_intercept=None, hr_slope=None):
+    """한 지점의 대사율·산소·%VO2·심박과 지속 가능 여부."""
+    mw = pandolf(prof, load_kg, speed_ms, grade_pct(slope_deg))
+    o2 = mw / O2_KJ_PER_L
+    pct = o2 / prof["vo2abs_L_min"]
+    out = {"metabolic_W": mw, "o2_L_min": o2, "pctVO2": pct,
+           "sustainable": bool(pct <= AEROBIC_CAP)}
+    if hr_intercept is not None and hr_slope is not None:
+        out["hr_bpm"] = min(hr_intercept + hr_slope * pct, prof["hrmax_bpm"])
+    return out

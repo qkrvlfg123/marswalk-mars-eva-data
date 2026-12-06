@@ -17,6 +17,12 @@ from rasterio.features import rasterize
 from rasterio.crs import CRS
 import pyogrio, shapely
 
+# Windows 기본 코드페이지(cp949)에서 — 같은 문자가 깨지지 않게 한다.
+try:
+    sys.stdout.reconfigure(encoding="utf-8")
+except AttributeError:
+    pass
+
 GDB = r"sim3464_extract/sim3464_JezeroNili_FINAL/Geodatabase/Nili.gdb"
 LAYER = "GeoUnits_v1"
 OUT = "data/s2_jezero.tif"

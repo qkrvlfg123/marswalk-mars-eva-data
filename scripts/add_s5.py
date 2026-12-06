@@ -47,6 +47,13 @@ import json
 import math
 import urllib.request
 from pathlib import Path
+import sys
+
+# Windows 기본 코드페이지(cp949)에서 — 같은 문자가 깨지지 않게 한다.
+try:
+    sys.stdout.reconfigure(encoding="utf-8")
+except AttributeError:
+    pass
 
 REPO = Path(__file__).resolve().parents[1]
 GRID_JSON = REPO / "grid.geojson"

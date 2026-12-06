@@ -36,6 +36,12 @@ from pathlib import Path
 REPO = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from consumable_rates import hours_by_consumable      # noqa: E402  소모품별 물리 소모율
+
+# Windows 기본 코드페이지(cp949)에서 — 같은 문자가 깨지지 않게 한다.
+try:
+    sys.stdout.reconfigure(encoding="utf-8")
+except AttributeError:
+    pass
 ETA, G_MARS = 2.0, 0.38
 TANK, RESERVE, O2SCALE, MAXWB = 500.0, 0.15, 0.80, 2000.0
 O2W = 1.0 / 348.0

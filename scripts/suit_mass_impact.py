@@ -29,6 +29,13 @@ from __future__ import annotations
 import argparse
 import json
 from pathlib import Path
+import sys
+
+# Windows 기본 코드페이지(cp949)에서 — 같은 문자가 깨지지 않게 한다.
+try:
+    sys.stdout.reconfigure(encoding="utf-8")
+except AttributeError:
+    pass
 
 REPO = Path(__file__).resolve().parents[1]
 ETA = 2.0          # 지형계수, 화성 레골리스를 모래로 근사

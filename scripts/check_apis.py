@@ -2,6 +2,13 @@
 실행:  python scripts/check_apis.py     (requests 필요: pip install requests, 네트워크 필요)
 """
 import requests
+import sys
+
+# Windows 기본 코드페이지(cp949)에서 — 같은 문자가 깨지지 않게 한다.
+try:
+    sys.stdout.reconfigure(encoding="utf-8")
+except AttributeError:
+    pass
 
 NASA_KEY = "DEMO_KEY"   # 공개 데모 키. api.nasa.gov 에서 무료 키를 받으면 여기 교체
 
