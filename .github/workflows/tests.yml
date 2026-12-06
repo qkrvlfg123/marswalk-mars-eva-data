@@ -1,5 +1,6 @@
 # 검증 도구의 역방향 시험 자동 실행. 추적 파일을 임시 폴더로 복사해 한 곳씩 어긋나게 바꾸고
-# check_numbers.py 와 run_pipeline.py --verify 가 어긋남을 잡는지 확인한다. 네트워크 미사용.
+# check_numbers.py 와 run_pipeline.py --verify 가 어긋남을 잡는지 확인한다.
+생체 체인·격자 연결·경로 적분 검증과 README 숫자 대조도 함께 돌린다. 네트워크 미사용.
 name: tests
 
 on:
@@ -20,3 +21,13 @@ jobs:
         run: python scripts/pipeline_selftest.py
       - name: 재실행 일치 (원본 없이 되는 범위)
         run: python scripts/repro_check.py
+      - name: 생체 체인 — 기본값 재현·프로필 반영
+        run: python scripts/profile_check.py
+      - name: 격자 연결 검증 (6항목)
+        run: python scripts/personal_grid.py --verify
+      - name: 경로 적분 검증 (8항목)
+        run: python scripts/path_integral.py --verify
+      - name: README 격자·경로 숫자 대조 (23항목)
+        run: python scripts/check_grid_numbers.py
+      - name: 숫자 대조의 역방향 시험
+        run: python scripts/check_grid_numbers.py --reverse

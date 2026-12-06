@@ -41,6 +41,7 @@ REPO = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from biomodel import (AEROBIC_CAP, DEF_AGE, DEF_ETA, DEF_MASS,  # noqa: E402
                       DEF_VO2PEAK, build_profile, profile_warnings, step_metrics)
+from gridgeo import load_lattice  # noqa: E402
 from sortie_radius import NAMES, radius_m  # noqa: E402
 
 try:
@@ -52,15 +53,14 @@ DEF_LOAD, DEF_SPEED, DEF_STATION = 20.0, 1.0, 180.0
 
 
 def load_cells():
-    g = json.loads((REPO / "grid.geojson").read_text(encoding="utf-8"))
-    out = []
-    for f in g["features"]:
-        p = f["properties"]
-        if p.get("rover_m") is None or p.get("slope_deg") is None:
-            continue
-        out.append({"rover_m": float(p["rover_m"]), "slope_deg": float(p["slope_deg"]),
-                    "score": p.get("score"), "comm": p.get("comm")})
-    return out
+    """격자 칸 목록. 거리는 **기지로부터의 거리**(`base_m`)를 쓴다.
+
+    `rover_m` 은 최근접 퍼서비어런스 웨이포인트 거리여서 복귀 판정에 쓸 값이
+    아니다(docs/15_path_integral.md). 격자 좌표에서 직접 구한 `base_m` 을 쓴다.
+    """
+    cells, _, _, _, _ = load_lattice()
+    return [{"base_m": c["base_m"], "slope_deg": c["slope_deg"],
+             "score": c["score"], "comm": c["comm"]} for c in cells]
 
 
 def reachable(cells, prof, load, speed, station_min):
@@ -71,7 +71,7 @@ def reachable(cells, prof, load, speed, station_min):
     for c in cells:
         m = step_metrics(prof, load, speed, c["slope_deg"])
         a_fail = not m["sustainable"]
-        d_fail = c["rover_m"] > r
+        d_fail = c["base_m"] > r
         if a_fail and d_fail:
             lock_both += 1
         elif a_fail:
@@ -139,7 +139,7 @@ def verify(cells, load, speed, station_min):
     base = build_profile()
     st = reachable(cells, base, load, speed, station_min)
     r2, bind2, _ = radius_m(base, load, speed, station_min)
-    dist_only = sum(1 for c in cells if c["rover_m"] > r2)
+    dist_only = sum(1 for c in cells if c["base_m"] > r2)
     same_r = abs(st["radius_m"] - r2) < 1e-9
     same_n = (st["lock_dist"] + st["lock_both"]) == dist_only
     print(f"    반경 {st['radius_m']:.0f} m / {r2:.0f} m → {'일치' if same_r else '불일치'}")

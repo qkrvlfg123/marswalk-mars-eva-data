@@ -42,6 +42,7 @@ from pathlib import Path
 REPO = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from consumable_rates import hours_by_consumable, NOMINAL_BTU      # noqa: E402
+from gridgeo import base_distances  # noqa: E402
 from biomodel import (DEF_AGE, DEF_ETA, DEF_MASS, DEF_VO2PEAK,  # noqa: E402
                       build_profile, pandolf, profile_warnings, step_metrics)
 
@@ -81,9 +82,13 @@ def radius_m(prof, load: float, speed: float, station_min: float) -> tuple:
 
 
 def grid_distances() -> list:
-    g = json.loads((REPO / "grid.geojson").read_text(encoding="utf-8"))
-    return sorted(p for p in (f["properties"].get("rover_m") for f in g["features"])
-                  if p is not None)
+    """기지로부터의 거리(m), 오름차순.
+
+    예전에는 `rover_m` 을 썼는데 그것은 **최근접 퍼서비어런스 웨이포인트까지의
+    거리**(S5 점수용)이고 기지 거리가 아니다. 기지 칸의 `rover_m` 조차 71 m 다.
+    복귀 게이트는 기지 거리와 비교해야 하므로 격자 좌표에서 직접 구한다(docs/15_path_integral.md).
+    """
+    return base_distances()
 
 
 def locked(dists: list, r: float) -> tuple:
