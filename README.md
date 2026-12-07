@@ -5,7 +5,7 @@
 > **NASA Space Apps Challenge Seoul 2026 · Tech Innovator Recognition** (팀 team-navis). 이 저장소는 그중 데이터·모델 파트다.
 
 **생체신호 실측을 지형 판단으로 잇는 것이 이 저장소의 중심이다.** PhysioNet 트레드밀 최대운동검사
-992건(약 57만 샘플)으로 심박 회귀를 보정하고(`HR = 70.5 + 113.2·%VO₂`, R² = 0.77), Pandolf 대사율
+검사 992건 중 981건(567,793샘플)으로 심박 회귀를 보정하고(`HR = 70.5 + 113.2·%VO₂`, R² = 0.77), Pandolf 대사율
 모델에서 산소 소모율과 복귀 가능 반경까지 한 체인으로 연결했다. 경사가 바뀌면 대사율이 바뀌고,
 대사율이 바뀌면 산소가 더 들고, 산소가 줄면 갈 수 있는 거리가 줄어 목적지가 잠긴다
 ([생체 모델 체인](#생체-모델-체인)).
@@ -19,7 +19,7 @@
 모든 기준값은 공개 데이터와 문헌만으로 정한 초기값이며 현장 검증은 없음.
 
 - 팀 team-navis 가 NASA Space Apps Challenge 2026 (Seoul) 에 낸 작업 중 데이터 파트. 팀 출품작 Areographic 이 **Tech Innovator Recognition** 을 받았다(팀 저장소: [team-navis/Areographic](https://github.com/team-navis/Areographic)). 이 저장소 작성자가 데이터 수집, 정제, 격자 산출을 맡았다. 메인 3D 데모는 팀 저장소에 있고 이 저장소에는 없다.
-- 표기 규칙: (코드) 는 이 저장소의 파일(`grid.geojson`, `data/*.json`, `scripts/*.py`, `marswalk_grid_demo.html`)에서 직접 확인하거나 다시 계산한 값. (기록) 은 기존 문서에만 남아 있고 원본 데이터나 계산 파일이 저장소에 없어 다시 계산하지 못한 값.
+- 표기 규칙: (코드) 는 이 저장소의 파일(`grid.geojson`, `data/*.json`, `scripts/*.py`, `marswalk_grid_demo.html`)에서 직접 확인하거나 다시 계산한 값. (기록) 은 기존 문서에만 남아 있고 원본 데이터나 계산 파일이 저장소에 없어 다시 계산하지 못한 값. (재실행 확인) 은 원본 데이터가 저장소에 없어 (코드) 로 두지 못하지만, 원본을 내려받아 저장소의 스크립트로 다시 돌려 같은 값이 나오는 것을 확인한 값 — 확인한 날짜와 명령을 함께 적는다.
 - 초기값: 공개 데이터나 문헌만으로 정한 기준값을 뜻한다. 현장 검증을 거치지 않았다.
 - 최신 갱신: 2026-11-15. 생명점수가 S1, S2 실데이터로 채워져 전 칸에 점수가 있다.
 
@@ -58,7 +58,7 @@
 | USGS SIM 3464 지질맵 | Jezero, Nili Planum 지질 유닛 폴리곤 (약 349MB `.gdb`) | 벡터 | `sim3464_extract/sim3464_JezeroNili_FINAL/Geodatabase/Nili.gdb` | Sun & Stack 2020 |
 | Jezero CTX DEM 20m | MRO Context Camera 스테레오 고도모델 (약 90MB) | 래스터 | `jezero_dem.tif` | USGS Astrogeology |
 | THEMIS 열관성 | Mars Odyssey 열적외 영상 기반 열관성 맵 (약 1.7MB) | 래스터 | `zenodo_4931348/Jezero_Thermal_Inertia_v1.tiff` | Edwards & Buz 2021, Zenodo 4931348, CC-BY-4.0 |
-| PhysioNet 트레드밀 최대운동검사 | 심박, VO₂, 속도 동시 기록. 992건, 약 57만 샘플 (기록) | 시계열 CSV | `physionet_data/` | Mongin 외 2021, DOI 10.13026/7ezk-j442, PhysioNet Contributor Review Health Data License 1.5.0 |
+| PhysioNet 트레드밀 최대운동검사 | 심박, VO₂, 속도 동시 기록. 검사 992건 중 10샘플 이상인 981건 사용, 567,793샘플 (재실행 확인) | 시계열 CSV | `physionet_data/` | Mongin 외 2021, DOI 10.13026/7ezk-j442, PhysioNet Contributor Review Health Data License 1.5.0 |
 
 ### 저장소에 포함된 파생 데이터
 
@@ -145,7 +145,7 @@ O2_rate / VO2abs      →  운동강도 %VO₂               [VO2peak 37.5 ml/kg
 | 대사율 | `M_W = 1.5·M + 2.0·(M+L)·(L/M)² + η·(M+L)·(1.5·v² + 0.35·v·G·g_mars)` | `M=80`, `η=2.0`(레골리스를 모래로 근사), `g_mars=0.38`. Pandolf 1977, NASA JSC | `calibrate_hr.py`, 데모 |
 | 산소 | `O2_rate = M_W / 348` (L/min), 탱크 500 L | 산소 1L ≈ 20.9 kJ | `calibrate_hr.py`, 데모 |
 | 운동강도 | `%VO₂ = O2_rate / VO2abs`, `VO2abs = 37.5·80/1000 = 3.0 L/min` | ISS 남성 평균 VO2peak, NTRS 20220014309 | `calibrate_hr.py`, 데모 |
-| 심박 | `HR = 70.5 + 113.2·%VO₂`, 상한 `HRmax = 220−34 = 186` | PhysioNet 실측 회귀, R²=0.77 (기록) | `calibrate_hr.py`, 데모 |
+| 심박 | `HR = 70.5 + 113.2·%VO₂`, 상한 `HRmax = 220−34 = 186` | PhysioNet 실측 회귀, R²=0.77 (재실행 확인) | `calibrate_hr.py`, 데모 |
 | 체력 | `%VO₂ > 0.35` 이면 스텝당 `−14·(%VO₂−0.35)`, 아니면 `+8·(0.35−%VO₂)`, 0\~100 범위 | 지속가능 강도 VO2peak 30\~40%, W′BAL | 데모 |
 | 복귀 반경 | 소모품 4종(산소·냉각수·CO2·배터리)의 남은시간을 각각 구하고 가장 짧은 것으로 `반경 = 현재거리 + (남은시간 − 귀환소요) × 분당보행거리 / 2` | 예비분 15%, 2 로 나누는 것은 왕복. 기본 하중에서는 냉각수가 제약(회차 276m), 하중이 커지면 산소가 제약으로 바뀐다 | 데모 |
 | 피폭 | `dose += (0.64/1440)·shF·Δt`, 음영 칸 `shF = 0.8`, SPE 활성 구간에 `+1.2 mSv·shF` | Curiosity RAD(Hassler 2014), 지형 차폐 최대 약 19%(Guo 2026) | 데모 |
@@ -158,7 +158,8 @@ O2_rate / VO2abs      →  운동강도 %VO₂               [VO2peak 37.5 ml/kg
 
 - 사용 데이터: PhysioNet 트레드밀 최대운동검사. Mongin D, García Romero J, Alvero Cruz JR (2021), 말라가대 운동생리학 실험실. DOI [10.13026/7ezk-j442](https://doi.org/10.13026/7ezk-j442).
 - 정제: 검사별 VO₂ 95퍼센타일로 %VO₂ 정규화, 심박 40\~220 bpm 과 VO₂>0 구간만 사용, 유효 샘플 10개 미만 검사 제외, 회귀는 %VO₂ 0.1 초과 1.2 이하 구간에서 수행 (코드, `scripts/calibrate_hr.py`).
-- 보정 결과: `HR = 70.5 + 113.2·%VO₂`, R²=0.77, 검사 992건, 약 57만 샘플 (기록). 원본이 저장소에 없어 회귀를 다시 돌리지 못했다. 계수 자체는 `data/crew_spec.json`, `data/synthetic_eva.json`, 데모의 `HR_A`, `HR_B` 에 들어 있다.
+- 보정 결과: `HR = 70.5 + 113.2·%VO₂`, R²=0.77, 검사 992건 중 10샘플 이상인 981건 사용, 567,793샘플. 원본은 저장소에 담지 않았지만, **내려받아 회귀를 다시 돌려 계수와 R² 가 같게 나오는 것을 확인했다**(2026-12-07). 계수 자체는 `data/crew_spec.json`, `data/synthetic_eva.json`, 데모의 `HR_A`, `HR_B` 에 들어 있다.
+- %VO₂ 는 **검사별 VO₂max 로 정규화한다**. 모아 놓은 `test_measure.csv` 를 파일 하나짜리 검사로 보면 전체에서 VO₂max 를 한 번만 잡아 사람별 차이가 사라지고 R² 가 0.58 로 떨어진다. `ID_test` 열로 묶는다(9번 판단 기록).
 - 보정 전 데모가 쓰던 식은 `70 + 116·%VO₂` 였다 (기록, 스크립트 출력 문구에 남아 있다).
 
 ### 다중 소모품 복귀 한계와 소모품별 소모율
@@ -448,7 +449,7 @@ python scripts/check_stdlib_only.py          # CI 단계가 의존성 없이 도
 
 - 실제 환경 시험: 실제 수트 텔레메트리, 실제 대원, 화성 현장 조건에서는 시험하지 못했다. 지도 데모는 시나리오 시뮬레이션.
 - 생체 모델: 지상 트레드밀 실측으로 보정한 심박식과 Pandolf 계산의 조합. 심박과 %VO₂ 관계가 화성 중력과 수트 착용 조건에서도 유지된다는 가정은 검증하지 못했다.
-- 심박식 재현: PhysioNet 원본이 저장소에 없어 계수 70.5, 113.2 와 R²=0.77, 검사 992건은 (기록) 값. 원본을 받아 `scripts/calibrate_hr.py` 를 실행하면 다시 확인할 수 있다.
+- 심박식 재현: PhysioNet 원본은 저장소에 담지 않았다(용량). 2026-12-07 에 원본을 받아 `scripts/calibrate_hr.py` 를 다시 돌려 계수 70.5, 113.2 와 R²=0.77 이 같게 나오는 것을 확인했다. 검사 992건 중 10샘플 이상인 981건을 쓰고 표본은 567,793개다. `data/synthetic_eva.json` 은 그 실행의 산출물이고, `scripts/repro_check.py --raw <원본 폴더>` 가 커밋된 파일과 바이트 단위로 대조한다.
 - S5(로버 근접) 투입 완료: Perseverance 웨이포인트 708개(sol 13\~2022)와의 최근접 거리로 환산했다. 근접 근거가 없는 칸(>1km)은 0 으로 두어 분모에 포함하므로, 궤도 데이터만으로는 만점이 나오지 않는다. 100점 칸이 99개에서 2개로 줄고 90점대가 23개에서 94개로 늘었다. 산출은 `scripts/add_s5.py`.
 - S1 커버리지 81.1%: CRISM 미식별 칸 579개는 보간하지 않고 비워 둔다.
 - 데모 거리 축척: 1 틱은 3분이고 거리는 1/30 로 압축한다. 실제 축척으로 계산하면 소모품 기준 복귀선이 8\~13 km 로 5 km 격자를 벗어나 게이트가 작동하지 않는다. `?scale=real` 로 확인할 수 있고, 비교 수치는 `docs/14_troubleshooting.md` 2번 항목에 있다.
