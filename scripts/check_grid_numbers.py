@@ -220,7 +220,7 @@ def expected_from_readme(text: str) -> dict:
     e["격자 고도 기복(m)"] = num(r"기복 ([\d,]+) m", label="고도 기복")
     e["격자 경사 최대(도)"] = num(r"경사는 최대 \*\*([\d.]+)°\*\*", float, "격자 경사 최대")
     e["격자 암석 최대"] = num(r"암석도\s*\n?\s*최대 ([\d.]+) 라", float, "격자 암석 최대")
-    e["격자 칸 수"] = num(r"격자 ([\d,]+)칸 기준이다", label="격자 칸 수")
+    e["격자 칸 수"] = num(r"격자 ([\d,]+)칸 기준", label="격자 칸 수")
     return e
 
 

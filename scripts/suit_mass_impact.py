@@ -125,7 +125,7 @@ def main() -> int:
     md += ["",
            f"- 데모 상수 `MAXWB = {MAXWB_M:.0f} m` 로 계산한 만충 복귀 반경은 "
            f"{(MAXWB_M - MAXWB_M * RESERVE) / 2:.0f} m 이고 하중과 무관하게 고정된다.",
-           f"- 현재 기준(L = {base_l:.0f} kg) 대사율에서 유도한 보행거리는 {base['보행거리(m)']:.0f} m 다.",
+           f"- 현재 기준(L = {base_l:.0f} kg) 대사율에서 유도한 보행거리는 {base['보행거리(m)']:.0f} m.",
            "- 하중이 늘면 대사율과 산소 소모가 늘어 보행거리와 복귀 반경이 함께 줄어든다. "
            "데모가 상수를 쓰는 동안에는 이 감소가 반영되지 않는다."]
     args.out.write_text("\n".join(md) + "\n", encoding="utf-8")
