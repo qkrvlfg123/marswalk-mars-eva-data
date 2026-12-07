@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="860" height="470" viewBox="0 0 860 470" role="img" aria-label="심박 회귀">
+<title>심박 회귀</title>
+<rect x="0" y="0" width="860" height="470" fill="#ffffff" stroke="none" stroke-width="1" rx="0"/>
+<text x="40" y="42" font-size="20" fill="#1b2430" text-anchor="start" font-weight="bold" font-family="Pretendard, 'Malgun Gothic', sans-serif">심박 회귀 — %VO₂ 하나로 심박을 환산</text>
+<text x="40" y="64" font-size="13" fill="#5b6b7b" text-anchor="start" font-weight="normal" font-family="Pretendard, 'Malgun Gothic', sans-serif">PhysioNet 트레드밀 검사 981건(567,793샘플) 보정. HR = 70.5 + 113.2·%VO₂, R² = 0.77</text>
+<rect x="80" y="100" width="580" height="280" fill="#f7f9fb" stroke="none" stroke-width="1" rx="0"/>
+<line x1="80" y1="380" x2="660" y2="380" stroke="#e4eaf0" stroke-width="1"/>
+<text x="70" y="384" font-size="11" fill="#5b6b7b" text-anchor="end" font-weight="normal" font-family="Pretendard, 'Malgun Gothic', sans-serif">60</text>
+<line x1="80" y1="340" x2="660" y2="340" stroke="#e4eaf0" stroke-width="1"/>
+<text x="70" y="344" font-size="11" fill="#5b6b7b" text-anchor="end" font-weight="normal" font-family="Pretendard, 'Malgun Gothic', sans-serif">80</text>
+<line x1="80" y1="300" x2="660" y2="300" stroke="#e4eaf0" stroke-width="1"/>
+<text x="70" y="304" font-size="11" fill="#5b6b7b" text-anchor="end" font-weight="normal" font-family="Pretendard, 'Malgun Gothic', sans-serif">100</text>
+<line x1="80" y1="260" x2="660" y2="260" stroke="#e4eaf0" stroke-width="1"/>
+<text x="70" y="264" font-size="11" fill="#5b6b7b" text-anchor="end" font-weight="normal" font-family="Pretendard, 'Malgun Gothic', sans-serif">120</text>
+<line x1="80" y1="220" x2="660" y2="220" stroke="#e4eaf0" stroke-width="1"/>
+<text x="70" y="224" font-size="11" fill="#5b6b7b" text-anchor="end" font-weight="normal" font-family="Pretendard, 'Malgun Gothic', sans-serif">140</text>
+<line x1="80" y1="180" x2="660" y2="180" stroke="#e4eaf0" stroke-width="1"/>
+<text x="70" y="184" font-size="11" fill="#5b6b7b" text-anchor="end" font-weight="normal" font-family="Pretendard, 'Malgun Gothic', sans-serif">160</text>
+<line x1="80" y1="140" x2="660" y2="140" stroke="#e4eaf0" stroke-width="1"/>
+<text x="70" y="144" font-size="11" fill="#5b6b7b" text-anchor="end" font-weight="normal" font-family="Pretendard, 'Malgun Gothic', sans-serif">180</text>
+<line x1="80" y1="100" x2="660" y2="100" stroke="#e4eaf0" stroke-width="1"/>
+<text x="70" y="104" font-size="11" fill="#5b6b7b" text-anchor="end" font-weight="normal" font-family="Pretendard, 'Malgun Gothic', sans-serif">200</text>
+<line x1="80" y1="100" x2="80" y2="380" stroke="#eef2f6" stroke-width="1"/>
+<text x="80" y="398" font-size="11" fill="#5b6b7b" text-anchor="middle" font-weight="normal" font-family="Pretendard, 'Malgun Gothic', sans-serif">0.0</text>
+<line x1="169.2" y1="100" x2="169.2" y2="380" stroke="#eef2f6" stroke-width="1"/>
+<text x="169.2" y="398" font-size="11" fill="#5b6b7b" text-anchor="middle" font-weight="normal" font-family="Pretendard, 'Malgun Gothic', sans-serif">0.2</text>
+<line x1="258.5" y1="100" x2="258.5" y2="380" stroke="#eef2f6" stroke-width="1"/>
+<text x="258.5" y="398" font-size="11" fill="#5b6b7b" text-anchor="middle" font-weight="normal" font-family="Pretendard, 'Malgun Gothic', sans-serif">0.4</text>
+<line x1="347.7" y1="100" x2="347.7" y2="380" stroke="#eef2f6" stroke-width="1"/>
+<text x="347.7" y="398" font-size="11" fill="#5b6b7b" text-anchor="middle" font-weight="normal" font-family="Pretendard, 'Malgun Gothic', sans-serif">0.6</text>
+<line x1="436.9" y1="100" x2="436.9" y2="380" stroke="#eef2f6" stroke-width="1"/>
+<text x="436.9" y="398" font-size="11" fill="#5b6b7b" text-anchor="middle" font-weight="normal" font-family="Pretendard, 'Malgun Gothic', sans-serif">0.8</text>
+<line x1="526.2" y1="100" x2="526.2" y2="380" stroke="#eef2f6" stroke-width="1"/>
+<text x="526.2" y="398" font-size="11" fill="#5b6b7b" text-anchor="middle" font-weight="normal" font-family="Pretendard, 'Malgun Gothic', sans-serif">1.0</text>
+<line x1="615.4" y1="100" x2="615.4" y2="380" stroke="#eef2f6" stroke-width="1"/>
+<text x="615.4" y="398" font-size="11" fill="#5b6b7b" text-anchor="middle" font-weight="normal" font-family="Pretendard, 'Malgun Gothic', sans-serif">1.2</text>
+<text x="80" y="88" font-size="12" fill="#5b6b7b" text-anchor="start" font-weight="normal" font-family="Pretendard, 'Malgun Gothic', sans-serif">심박 bpm</text>
+<text x="660" y="420" font-size="12" fill="#5b6b7b" text-anchor="end" font-weight="normal" font-family="Pretendard, 'Malgun Gothic', sans-serif">%VO₂ (VO₂peak 대비)</text>
+<polyline points="80,359 84.5,356.7 88.9,354.5 93.4,352.2 97.8,349.9 102.3,347.7 106.8,345.4 111.2,343.2 115.7,340.9 120.2,338.6 124.6,336.4 129.1,334.1 133.5,331.8 138,329.6 142.5,327.3 146.9,325 151.4,322.8 155.8,320.5 160.3,318.2 164.8,316 169.2,313.7 173.7,311.5 178.2,309.2 182.6,306.9 187.1,304.7 191.5,302.4 196,300.1 200.5,297.9 204.9,295.6 209.4,293.3 213.8,291.1 218.3,288.8 222.8,286.6 227.2,284.3 231.7,282 236.2,279.8 240.6,277.5 245.1,275.2 249.5,273 254,270.7 258.5,268.4 262.9,266.2 267.4,263.9 271.8,261.6 276.3,259.4 280.8,257.1 285.2,254.9 289.7,252.6 294.2,250.3 298.6,248.1 303.1,245.8 307.5,243.5 312,241.3 316.5,239 320.9,236.7 325.4,234.5 329.8,232.2 334.3,230 338.8,227.7 343.2,225.4 347.7,223.2 352.2,220.9 356.6,218.6 361.1,216.4 365.5,214.1 370,211.8 374.5,209.6 378.9,207.3 383.4,205 387.8,202.8 392.3,200.5 396.8,198.3 401.2,196 405.7,193.7 410.2,191.5 414.6,189.2 419.1,186.9 423.5,184.7 428,182.4 432.5,180.1 436.9,177.9 441.4,175.6 445.8,173.4 450.3,171.1 454.8,168.8 459.2,166.6 463.7,164.3 468.2,162 472.6,159.8 477.1,157.5 481.5,155.2 486,153 490.5,150.7 494.9,148.4 499.4,146.2 503.8,143.9 508.3,141.7 512.8,139.4 517.2,137.1 521.7,134.9 526.2,132.6 530.6,130.3 535.1,128.1 539.5,128 544,128 548.5,128 552.9,128 557.4,128 561.8,128 566.3,128 570.8,128 575.2,128 579.7,128 584.2,128 588.6,128 593.1,128 597.5,128 602,128 606.5,128 610.9,128 615.4,128 619.8,128 624.3,128 628.8,128 633.2,128 637.7,128 642.2,128 646.6,128 651.1,128 655.5,128 660,128" fill="none" stroke="#1f6f8b" stroke-width="2.4"/>
+<line x1="80" y1="128" x2="660" y2="128" stroke="#b3261e" stroke-width="1.2" stroke-dasharray="6 4"/>
+<text x="88" y="120" font-size="11" fill="#b3261e" text-anchor="start" font-weight="normal" font-family="Pretendard, 'Malgun Gothic', sans-serif">HRmax 상한 186 bpm (220 − 나이)</text>
+<line x1="526.2" y1="100" x2="526.2" y2="380" stroke="#8c6d1f" stroke-width="1.2" stroke-dasharray="4 4"/>
+<text x="532.2" y="118" font-size="11" fill="#8c6d1f" text-anchor="start" font-weight="normal" font-family="Pretendard, 'Malgun Gothic', sans-serif">%VO₂ = 1.0 — 지속 한계</text>
+<circle cx="365.5" cy="214" r="5.5" fill="#1f6f8b" stroke="#ffffff" stroke-width="1.6"/>
+<circle cx="508.3" cy="142" r="5.5" fill="#1f6f8b" stroke="#ffffff" stroke-width="1.6"/>
+<circle cx="593.1" cy="128" r="5.5" fill="#b3261e" stroke="#ffffff" stroke-width="1.6"/>
+<circle cx="378.9" cy="208" r="5.5" fill="#1f6f8b" stroke="#ffffff" stroke-width="1.6"/>
+<circle cx="423.5" cy="184" r="5.5" fill="#1f6f8b" stroke="#ffffff" stroke-width="1.6"/>
+<circle cx="294.2" cy="250" r="5.5" fill="#1f6f8b" stroke="#ffffff" stroke-width="1.6"/>
+<text x="680" y="130" font-size="12" fill="#5b6b7b" text-anchor="start" font-weight="bold" font-family="Pretendard, 'Malgun Gothic', sans-serif">올린 점</text>
+<rect x="680" y="136" width="12" height="12" fill="#1f6f8b" stroke="#ffffff" stroke-width="0.5" rx="0"/>
+<text x="698" y="146" font-size="12" fill="#1b2430" text-anchor="start" font-weight="normal" font-family="Pretendard, 'Malgun Gothic', sans-serif">시나리오 스텝 (지속 가능)</text>
+<rect x="680" y="154" width="12" height="12" fill="#b3261e" stroke="#ffffff" stroke-width="0.5" rx="0"/>
+<text x="698" y="164" font-size="12" fill="#1b2430" text-anchor="start" font-weight="normal" font-family="Pretendard, 'Malgun Gothic', sans-serif">시나리오 스텝 (한계 초과)</text>
+<text x="680" y="212" font-size="11" fill="#5b6b7b" text-anchor="start" font-weight="normal" font-family="Pretendard, 'Malgun Gothic', sans-serif">회귀선이 상한에서 꺾이는</text>
+<text x="680" y="228" font-size="11" fill="#5b6b7b" text-anchor="start" font-weight="normal" font-family="Pretendard, 'Malgun Gothic', sans-serif">지점부터는 심박으로</text>
+<text x="680" y="244" font-size="11" fill="#5b6b7b" text-anchor="start" font-weight="normal" font-family="Pretendard, 'Malgun Gothic', sans-serif">부하를 더 구분하지 못한다.</text>
+<text x="40" y="448" font-size="11" fill="#5b6b7b" text-anchor="start" font-weight="normal" font-family="Pretendard, 'Malgun Gothic', sans-serif">출처 PhysioNet Treadmill Maximal Exercise Tests (DOI 10.13026/7ezk-j442) · data/crew_spec.json</text>
+<text x="40" y="463" font-size="11" fill="#5b6b7b" text-anchor="start" font-weight="normal" font-family="Pretendard, 'Malgun Gothic', sans-serif">생성 python scripts/make_figs.py — fig5_hr_regression</text>
+</svg>
