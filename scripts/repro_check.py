@@ -168,15 +168,9 @@ def pipeline(raw_dir, bad, report):
             report.append(f"파이프라인 {len(targets)}단계 2회 실행 - 산출물 {len(a)}개가 바이트 "
                           f"단위로 일치: {sorted(a)}")
 
-        same, diff = [], []
-        for rel in sorted(a):
-            c = ROOT / rel
-            if c.is_file():
-                (same if sha(c) == a[rel] else diff).append(rel)
-        if diff:
-            report.append(f"커밋된 산출물과 다름: {diff}")
-        if same:
-            report.append(f"커밋된 산출물 {len(same)}개와 바이트 단위로 일치: {same}")
+        cb, cr = committed_verdict(a)
+        bad.extend(cb)
+        report.extend(cr)
     finally:
         shutil.rmtree(tmp, ignore_errors=True)
 
@@ -276,6 +270,32 @@ def _selftest_copy(dst):
         shutil.copy2(src, tgt)
 
 
+def committed_verdict(hashes):
+    """재생성한 산출물의 해시를 커밋된 파일과 견주고 (미달, 결과) 를 돌려준다.
+
+    따로 떼어 둔 이유는 역방향 시험이 원본 데이터 없이 이 판정만 돌릴 수 있게 하는 것이다.
+    파이프라인을 다시 돌리려면 공개 데이터 수 GB 가 필요해 CI 에서 할 수 없는데, 판정이
+    맞는지는 해시 표만 있으면 확인된다.
+
+    2026-12-07 까지 이 비교는 어긋나도 '결과' 칸에 적히기만 했다. 그래서 커밋된
+    data/synthetic_eva.json 이 지금 코드의 결과와 어긋난 채로 종료 코드 0 이 나왔다
+    (심박식이 HR = 70.5 + 113.2 가 아니라 88.4 + 99.9 로 바뀌어 있었다). 커밋된 산출물이
+    지금 코드로 다시 만들어지지 않으면, 저장소를 받은 사람이 문서의 수치를 재현할 수
+    없다는 뜻이므로 미달로 센다.
+    """
+    same, diff = [], []
+    for rel in sorted(hashes):
+        c = ROOT / rel
+        if c.is_file():
+            (same if sha(c) == hashes[rel] else diff).append(rel)
+    bad, report = [], []
+    if diff:
+        bad.append(f"커밋된 산출물과 지금 코드의 결과가 다름: {diff}"
+                   " - 받은 사람이 문서의 수치를 다시 만들 수 없다")
+    if same:
+        report.append(f"커밋된 산출물 {len(same)}개와 바이트 단위로 일치: {same}")
+    return bad, report
+
 def selftest():
     """일부러 고장 내고 이 검사가 미달을 내는지 본다.
 
@@ -300,13 +320,28 @@ def selftest():
          "조건에 따라 달라짐"),
     ]
     results = []
+
+    # S03 은 대조 도구를 바꾸지 않는다. 커밋본 대조 판정만 떼어 내 해시 표를 넣는다.
+    # 원본 데이터 없이 돌아가므로 CI 에서도 이 판정이 지켜진다.
+    probe = "data/synthetic_eva.json"
+    real = sha(ROOT / probe)  # 지금 커밋된 파일의 해시
+    bad_ok, _ = committed_verdict({probe: "0" * 64})
+    bad_ctl, rep_ctl = committed_verdict({probe: real})
+    said = any("커밋된 산출물과 지금 코드의 결과가 다름" in x for x in bad_ok)
+    results.append(("S03 커밋된 산출물이 지금 코드의 결과와 어긋남",
+                    bool(bad_ok) and said,
+                    f"미달 {len(bad_ok)}건 - 해시를 틀린 값으로 넣음", False))
+    results.append(("S03 의 대조: 커밋된 산출물이 맞는 경우",
+                    not bad_ctl and bool(rep_ctl),
+                    f"미달 {len(bad_ctl)}건 - 실제 해시를 넣음(0건이어야 한다)", True))
+
     for name, inject, expect in cases:
         d = Path(tempfile.mkdtemp(prefix="repro_selftest_"))
         try:
             _selftest_copy(d)
             target = d / SELFTEST_CHECKER
             if not target.is_file():
-                results.append((name, False, f"대조 도구를 찾지 못함: {SELFTEST_CHECKER}"))
+                results.append((name, False, f"대조 도구를 찾지 못함: {SELFTEST_CHECKER}", False))
                 continue
             # 대조 도구를 짧은 대체본으로 통째로 바꾼다. 앞에 끼우는 방식은 쓰지 않는다 -
             # 대상 파일에 from __future__ 가 있으면 "맨 앞에 와야 한다" 는 SyntaxError 가
@@ -324,17 +359,20 @@ def selftest():
             why = f"종료 코드 {p.returncode}"
             if not said:
                 why += f', 기대 문구 "{expect}" 가 출력에 없음'
-            results.append((name, ok, why))
+            results.append((name, ok, why, False))
         finally:
             shutil.rmtree(d, ignore_errors=True)
 
     print("=== 재실행 일치 검사의 역방향 시험 ===")
-    print("변조한 사본에서 미달(종료 코드 0 아님)이 떠야 통과다.")
+    print("변조한 쪽은 미달이 떠야 하고, 대조(변조하지 않은 쪽)는 통과해야 한다.")
     print("")
-    for name, ok, why in results:
-        mark = "잡아냄" if ok else "놓침"
+    for name, ok, why, is_control in results:
+        if is_control:
+            mark = "통과" if ok else "미달"
+        else:
+            mark = "잡아냄" if ok else "놓침"
         print(f"  [{mark}] {name} - {why}")
-    n = sum(1 for _, ok, _ in results if ok)
+    n = sum(1 for _, ok, _, _ in results if ok)
     print("")
     print(f"{n} / {len(results)} 통과")
     return 0 if n == len(results) else 1

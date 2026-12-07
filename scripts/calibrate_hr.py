@@ -14,7 +14,7 @@
   # 2) 실행 (repo 어디서 실행해도 같은 경로에 씀)
   python scripts/calibrate_hr.py [physionet_data_디렉터리]
 """
-import argparse, glob, os, sys, json
+import argparse, glob, os, re, sys, json
 import numpy as np, pandas as pd
 
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -33,27 +33,65 @@ def find_col(cols, *keys):
         if any(k in c.lower() for k in keys): return c
     return None
 
+def pick_version_dir(data_dir):
+    """같은 자료의 버전 폴더가 여러 개면 가장 높은 버전만 쓴다.
+
+    PhysioNet 자료를 1.0.0 과 1.0.1 두 폴더로 받아 두면 glob 이 둘을 다 읽어 같은 검사를
+    두 번 센다. 표본이 2배가 되고 검사 건수도 2배가 된다. 두 버전의 test_measure.csv 는
+    HR·VO2 열에 대해 같은 결과를 주지만(2026-12-07 확인: 둘 다 992건·567,793샘플·
+    HR = 70.5 + 113.2·%VO2·R2=0.77), 그렇더라도 한쪽만 쓴다.
+    """
+    subs = [d for d in sorted(os.listdir(data_dir))
+            if os.path.isdir(os.path.join(data_dir, d)) and re.fullmatch(r'[0-9]+(\.[0-9]+)*', d)]
+    if len(subs) <= 1:
+        return data_dir, None
+    newest = max(subs, key=lambda d: [int(x) for x in d.split('.')])
+    return os.path.join(data_dir, newest), newest
+
+
 def load_physionet(data_dir):
-    files = glob.glob(os.path.join(data_dir, "**", "*.csv"), recursive=True)
+    """실측을 읽어 (pctVO2, HR) 표를 만든다. %VO2 는 검사별 VO2max 로 나눈다.
+
+    검사 단위를 파일 단위로 보지 않는다. PhysioNet 트레드밀 자료는 검사 992건이
+    test_measure.csv 한 파일에 모여 있고 ID_test 열로 구분된다. 파일 하나를 검사 1건으로
+    보면 전체에서 VO2max 를 한 번만 잡아 사람별 정규화가 사라지고, R2 가 0.77 에서
+    0.58 로 떨어진다(2026-12-07 확인). 검사 번호 열이 있으면 그것으로 묶고, 없으면
+    파일 하나를 검사 1건으로 본다 - 검사별 파일로 받은 경우를 위해서다.
+    """
+    data_dir, version = pick_version_dir(data_dir)
+    if version:
+        print(f"[버전] 버전 폴더가 여러 개여서 {version} 만 사용(같은 검사를 두 번 세지 않게)")
+    files = sorted(glob.glob(os.path.join(data_dir, "**", "*.csv"), recursive=True))
     if not files:
         print(f"데이터 없음({data_dir}). 먼저 다운로드:")
         print("  aws s3 sync --no-sign-request s3://physionet-open/treadmill-exercise-cardioresp/ ./physionet_data/")
         return None
-    rows = []
+    rows, n_seen, n_short = [], 0, 0
     for f in files:
-        try: df = pd.read_csv(f)
-        except Exception: continue
-        hr, vo2 = find_col(df.columns,"hr","heart"), find_col(df.columns,"vo2")
-        if not hr or not vo2: continue
-        d = df[[hr,vo2]].apply(pd.to_numeric, errors="coerce").dropna()
-        d = d[(d[vo2]>0) & (d[hr]>40) & (d[hr]<220)]
-        if len(d) < 10: continue
-        vo2max = d[vo2].quantile(0.95)                 # 개인 최대 근사
-        rows.append(pd.DataFrame({"pctVO2": d[vo2]/vo2max, "HR": d[hr]}))
+        try:
+            df = pd.read_csv(f)
+        except Exception:
+            continue
+        hr, vo2 = find_col(df.columns, "hr", "heart"), find_col(df.columns, "vo2")
+        if not hr or not vo2:
+            continue
+        tid = find_col(df.columns, "id_test", "test_id")   # 검사 번호 열
+        groups = df.groupby(tid, sort=True) if tid else [(os.path.basename(f), df)]
+        for _, g in groups:
+            n_seen += 1
+            d = g[[hr, vo2]].apply(pd.to_numeric, errors='coerce').dropna()
+            d = d[(d[vo2] > 0) & (d[hr] > 40) & (d[hr] < 220)]
+            if len(d) < 10:
+                n_short += 1
+                continue
+            vo2max = d[vo2].quantile(0.95)             # 그 검사의 개인 최대 근사
+            rows.append(pd.DataFrame({"pctVO2": d[vo2] / vo2max, "HR": d[hr]}))
     if not rows:
-        print("HR/VO2 컬럼 못 찾음 — 파일 구조 확인"); return None
-    print(f"[로드] 테스트 {len(rows)}건, 샘플 {sum(len(r) for r in rows)}개")
-    return pd.concat(rows, ignore_index=True), len(rows)
+        print("HR/VO2 컬럼 못 찾음 — 파일 구조 확인")
+        return None
+    print(f"[로드] 검사 {n_seen}건 중 10샘플 이상인 {len(rows)}건 사용"
+          f"(10샘플 미만 {n_short}건 제외), 샘플 {sum(len(r) for r in rows):,}개")
+    return pd.concat(rows, ignore_index=True), (len(rows), n_seen)
 
 def calibrate(df):
     """1차 회귀로 HR = intercept + slope·%VO2 보정, R² 동반 산출."""
@@ -82,7 +120,7 @@ except AttributeError:
     pass
 
 
-def generate(intercept, slope, r2, n_tests, n_samples, prof=None, out_path=None):
+def generate(intercept, slope, r2, n_used, n_seen, n_samples, prof=None, out_path=None):
     prof = prof or build_profile()
     out_path = out_path or OUT_PATH
     plan = [(0,5,20),(10,12,20),(20,15,25),(30,5,25),(40,8,20),(50,2,15)]  # (분,경사°,무게kg)
@@ -98,7 +136,7 @@ def generate(intercept, slope, r2, n_tests, n_samples, prof=None, out_path=None)
               f"%VO2 {pct:.2f} · HR {round(HR)} bpm · O2 {o2:.2f} L/min"
               f"{'' if pct<=AEROBIC_CAP else '  (지속 불가)'}")
     doc = {
-        "_source": f"PhysioNet treadmill ({n_tests}건 검사, {n_samples:,}샘플) 실측 보정",
+        "_source": f"PhysioNet treadmill (검사 {n_seen}건 중 10샘플 이상인 {n_used}건 사용, {n_samples:,}샘플) 실측 보정. %VO2 는 검사별 VO2max 로 정규화",
         "_model": f"HR = {intercept:.1f} + {slope:.1f}*pctVO2 (R2={r2:.2f}), HRmax cap {prof['hrmax_bpm']}",
         "_profile": prof,
         "_sustainable_def": f"pctVO2 <= {AEROBIC_CAP} (VO2peak 도달 여부). "
@@ -136,6 +174,6 @@ if __name__=="__main__":
           + (f" · BMI {prof['bmi']}" if "bmi" in prof else ""))
     loaded = load_physionet(a.data_dir or resolve_data_dir())
     if loaded is not None:
-        df, n_tests = loaded
+        df, (n_used, n_seen) = loaded
         i, sl, r2, n = calibrate(df)
-        generate(i, sl, r2, n_tests, n, prof, a.out)
+        generate(i, sl, r2, n_used, n_seen, n, prof, a.out)
