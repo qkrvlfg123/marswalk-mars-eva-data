@@ -25,7 +25,10 @@
 조회한 값. 그림 6장은 모두 `scripts/make_figs.py` 가 저장소 데이터에서 그리고,
 `scripts/check_figs.py` 가 그림 안 숫자를 다시 계산해 대조한다([그림](#그림)).
 
-- 팀 team-navis 가 NASA Space Apps Challenge 2026 (Seoul) 에 낸 작업 중 데이터 파트. 팀 출품작 Areographic 이 **Tech Innovator Recognition** 을 받았다(팀 저장소: [team-navis/Areographic](https://github.com/team-navis/Areographic)). 이 저장소 작성자가 데이터 수집, 정제, 격자 산출을 맡았다. 메인 3D 데모는 팀 저장소에 있고 이 저장소에는 없다.
+- 팀 team-navis 가 NASA Space Apps Challenge 2026 (Seoul) 에 낸 작업 중 데이터 파트.
+  - 팀 출품작 Areographic 이 **Tech Innovator Recognition** 을 받았다(팀 저장소: [team-navis/Areographic](https://github.com/team-navis/Areographic)).
+  - 이 저장소 작성자가 데이터 수집, 정제, 격자 산출을 맡았다.
+  - 메인 3D 데모는 팀 저장소에 있고 이 저장소에는 없다.
 - 표기 규칙: (코드) 는 이 저장소의 파일(`grid.geojson`, `data/*.json`, `scripts/*.py`, `marswalk_grid_demo.html`)에서 직접 확인하거나 다시 계산한 값. (기록) 은 기존 문서에만 남아 있고 원본 데이터나 계산 파일이 저장소에 없어 다시 계산하지 못한 값. (재실행 확인) 은 원본 데이터가 저장소에 없어 (코드) 로 두지 못하지만, 원본을 내려받아 저장소의 스크립트로 다시 돌려 같은 값이 나오는 것을 확인한 값 — 확인한 날짜와 명령을 함께 적는다.
 - 초기값: 공개 데이터나 문헌만으로 정한 기준값을 뜻한다. 현장 검증을 거치지 않았다.
 - 최신 갱신: 2026-11-15. 생명점수가 S1, S2 실데이터로 채워져 전 칸에 점수가 있다.
@@ -182,7 +185,9 @@ O2_rate / VO2abs      →  운동강도 %VO₂               [VO2peak 37.5 ml/kg
 
 - 사용 데이터: PhysioNet 트레드밀 최대운동검사. Mongin D, García Romero J, Alvero Cruz JR (2021), 말라가대 운동생리학 실험실. DOI [10.13026/7ezk-j442](https://doi.org/10.13026/7ezk-j442).
 - 정제: 검사별 VO₂ 95퍼센타일로 %VO₂ 정규화, 심박 40\~220 bpm 과 VO₂>0 구간만 사용, 유효 샘플 10개 미만 검사 제외, 회귀는 %VO₂ 0.1 초과 1.2 이하 구간에서 수행 (코드, `scripts/calibrate_hr.py`).
-- 보정 결과: `HR = 70.5 + 113.2·%VO₂`, R²=0.77, 검사 992건 중 10샘플 이상인 981건 사용, 567,793샘플. 원본은 저장소에 담지 않았지만, **내려받아 회귀를 다시 돌려 계수와 R² 가 같게 나오는 것을 확인했다**(2026-12-07). 계수 자체는 `data/crew_spec.json`, `data/synthetic_eva.json`, 데모의 `HR_A`, `HR_B` 에 들어 있다.
+- 보정 결과: `HR = 70.5 + 113.2·%VO₂`, R²=0.77, 검사 992건 중 10샘플 이상인 981건 사용, 567,793샘플.
+  - 원본은 저장소에 담지 않았지만, **내려받아 회귀를 다시 돌려 계수와 R² 가 같게 나오는 것을 확인했다**(2026-12-07).
+  - 계수 자체는 `data/crew_spec.json`, `data/synthetic_eva.json`, 데모의 `HR_A`, `HR_B` 에 들어 있다.
 - %VO₂ 는 **검사별 VO₂max 로 정규화한다**. 모아 놓은 `test_measure.csv` 를 파일 하나짜리 검사로 보면 전체에서 VO₂max 를 한 번만 잡아 사람별 차이가 사라지고 R² 가 0.58 로 떨어진다. `ID_test` 열로 묶는다(9번 판단 기록).
 - 보정 전 데모가 쓰던 식은 `70 + 116·%VO₂` 였다 (기록, 스크립트 출력 문구에 남아 있다).
 
@@ -202,10 +207,18 @@ O2_rate / VO2abs      →  운동강도 %VO₂               [VO2peak 37.5 ml/kg
 | CO₂ 스크러버 (LiOH) | 3.12 lb | 산소 소비량 × (44/32) × 호흡지수 0.9, 흡수 용량 3.12 × 0.919 × 이용률 0.85 |
 | 배터리 | 390 Wh | 대사율과 무관한 일정 전력 48.75 W |
 
-- 처음에는 산소·냉각수·CO₂ 에 공표 지속시간 곡선 하나를 같이 적용했다(930 BTU/hr 에서 8h, 1200 에서 6h, 1600 에서 5h. NTRS 20150009506). 그러면 세 소모품이 서로 구분되지 않아, 기본 하중에서 제약이 냉각수로 나오고 복귀 시 산소가 45.7% 남았다. 소모품별 소모율로 바꾸자 산소가 제약이 되고 예비분(15%)까지 쓴다. 회차 거리는 276 m 에서 258 m 로 짧아진다. 경위는 [`docs/14_troubleshooting.md`](docs/14_troubleshooting.md) 10번, 계산 근거는 [`docs/13_data_plan.md`](docs/13_data_plan.md) B3 에 있다.
+- 처음에는 산소·냉각수·CO₂ 에 공표 지속시간 곡선 하나를 같이 적용했다(930 BTU/hr 에서 8h, 1200 에서 6h, 1600 에서 5h. NTRS 20150009506).
+  - 그러면 세 소모품이 서로 구분되지 않아, 기본 하중에서 제약이 냉각수로 나오고 복귀 시 산소가 45.7% 남았다.
+  - 소모품별 소모율로 바꾸자 산소가 제약이 되고 예비분(15%)까지 쓴다.
+  - 회차 거리는 276 m 에서 258 m 로 짧아진다.
+  - 경위는 [`docs/14_troubleshooting.md`](docs/14_troubleshooting.md) 10번, 계산 근거는 [`docs/13_data_plan.md`](docs/13_data_plan.md) B3 에 있다.
 - 용량과 물리 상수만으로 계산한 값이 공표 곡선과 맞는다. 1,100 BTU/hr 에서 모델 6.76h 대 공표 6.74h 로 오차 0.3% (코드, `scripts/consumable_rates.py`).
 - 저강도(700 BTU/hr)에서는 배터리가, 930 BTU/hr 이상에서는 산소가 한계를 정한다. 냉각수와 CO₂ 는 1,400 BTU/hr 부근에서 교차한다 (코드).
-- 복귀 반경은 목적지 작업 시간을 먼저 떼어 두고 구한다. EVA 는 걸어갔다 오는 활동이 아니라 목적지에서 작업하는 활동이고 그 시간에도 소모품이 줄어든다. 실제 축척에서 공구만 든 경우 작업 0분이면 반경 7,714 m 로 격자(기지 거리 최대 5,061 m)를 덮지만, 작업 180분이면 4,311 m 로 줄어 **782칸(25.5%)** 이 잠긴다. 수트 48 kg 을 포함하면(하중 68 kg) 작업 0분에서도 4,289 m 로 826칸(26.9%)이 잠긴다 (코드, `scripts/sortie_radius.py`). 데모는 `?station=180` 으로 지정한다.
+- 복귀 반경은 목적지 작업 시간을 먼저 떼어 두고 구한다.
+  - EVA 는 걸어갔다 오는 활동이 아니라 목적지에서 작업하는 활동이고 그 시간에도 소모품이 줄어든다.
+  - 실제 축척에서 공구만 든 경우 작업 0분이면 반경 7,714 m 로 격자(기지 거리 최대 5,061 m)를 덮지만, 작업 180분이면 4,311 m 로 줄어 **782칸(25.5%)** 이 잠긴다.
+  - 수트 48 kg 을 포함하면(하중 68 kg) 작업 0분에서도 4,289 m 로 826칸(26.9%)이 잠긴다 (코드, `scripts/sortie_radius.py`).
+  - 데모는 `?station=180` 으로 지정한다.
 - 아폴로 12 텔레메트리의 항목별 잔여시간: 산소 2.2h, 냉각수 2.4h, CO₂ 2.1h, 전력 0.72h (NTRS 19720019460, `data/consumables.json`).
 - 소모품별 분당 소모량 실측값은 없다. LiOH 이용률 0.85 와 전장 발열 48.75 W 는 가정값이고, 텔레메트리의 세 소모품 상대 순서(CO₂ < 산소 < 냉각수)까지는 재현하지 못한다. 저강도에서 전력이 먼저 바닥나는 구조만 일치한다.
 - 피폭의 고도 보정 `altF = 1 + 고도/5000` 도 설계 문서에만 있고 데모에는 들어 있지 않는다.
@@ -493,8 +506,12 @@ python scripts/check_stdlib_only.py          # CI 단계가 의존성 없이 도
 
 - 실제 환경 시험: 실제 수트 텔레메트리, 실제 대원, 화성 현장 조건에서는 시험하지 못했다. 지도 데모는 시나리오 시뮬레이션.
 - 생체 모델: 지상 트레드밀 실측으로 보정한 심박식과 Pandolf 계산의 조합. 심박과 %VO₂ 관계가 화성 중력과 수트 착용 조건에서도 유지된다는 가정은 검증하지 못했다.
-- 심박식 재현: PhysioNet 원본은 저장소에 담지 않았다(용량). 2026-12-07 에 원본을 받아 `scripts/calibrate_hr.py` 를 다시 돌려 계수 70.5, 113.2 와 R²=0.77 이 같게 나오는 것을 확인했다. 검사 992건 중 10샘플 이상인 981건을 쓰고 표본은 567,793개. `data/synthetic_eva.json` 은 그 실행의 산출물이고, `scripts/repro_check.py --raw <원본 폴더>` 가 커밋된 파일과 바이트 단위로 대조한다.
-- S5(로버 근접) 투입 완료: Perseverance 웨이포인트 708개(sol 13\~2022)와의 최근접 거리로 환산했다. 근접 근거가 없는 칸(>1km)은 0 으로 두어 분모에 포함하므로, 궤도 데이터만으로는 만점이 나오지 않는다. 100점 칸이 99개에서 2개로 줄고 90점대가 23개에서 94개로 늘었다. 산출은 `scripts/add_s5.py`.
+- 심박식 재현: PhysioNet 원본은 저장소에 담지 않았다(용량).
+  - 2026-12-07 에 원본을 받아 `scripts/calibrate_hr.py` 를 다시 돌려 계수 70.5, 113.2 와 R²=0.77 이 같게 나오는 것을 확인했다.
+  - 검사 992건 중 10샘플 이상인 981건을 쓰고 표본은 567,793개.
+  - `data/synthetic_eva.json` 은 그 실행의 산출물이고, `scripts/repro_check.py --raw <원본 폴더>` 가 커밋된 파일과 바이트 단위로 대조한다.
+- S5(로버 근접) 투입 완료: Perseverance 웨이포인트 708개(sol 13\~2022)와의 최근접 거리로 환산했다.
+  - 근접 근거가 없는 칸(>1km)은 0 으로 두어 분모에 포함하므로, 궤도 데이터만으로는 만점이 나오지 않는다. 100점 칸이 99개에서 2개로 줄고 90점대가 23개에서 94개로 늘었다. 산출은 `scripts/add_s5.py`.
 - S1 커버리지 81.1%: CRISM 미식별 칸 579개는 보간하지 않고 비워 둔다.
 - 데모 거리 축척: 1 틱은 3분이고 거리는 1/30 로 압축한다. 실제 축척으로 계산하면 소모품 기준 복귀선이 8\~13 km 로 5 km 격자를 벗어나 게이트가 작동하지 않는다. `?scale=real` 로 확인할 수 있고, 비교 수치는 `docs/14_troubleshooting.md` 2번 항목에 있다.
 - 다중 소모품 복귀 한계는 구현했다(산소·냉각수·CO2·배터리 중 최소값). 피폭 고도 보정은 검토 후 적용하지 않았다(`docs/altitude_effect_check.md`).
@@ -712,7 +729,8 @@ python scripts/gen_biosignature.py    # → data/weights.json
 
 생체, 사람
 
-- 심박 실측: Mongin D, García Romero J, Alvero Cruz JR (2021) "Treadmill maximal exercise tests from the Exercise Physiology and Human Performance Lab of the University of Malaga" (v1.0.1), PhysioNet, https://doi.org/10.13026/7ezk-j442, PhysioNet Contributor Review Health Data License 1.5.0. 플랫폼 인용 Pollard TJ, et al. (2026) *Nature Health*
+- 심박 실측: Mongin D, García Romero J, Alvero Cruz JR (2021) "Treadmill maximal exercise tests from the Exercise Physiology and Human Performance Lab of the University of Malaga" (v1.0.1), PhysioNet, https://doi.org/10.13026/7ezk-j442, PhysioNet Contributor Review Health Data License 1.5.0.
+  - 플랫폼 인용 Pollard TJ, et al. (2026) *Nature Health*
 - 대사율: Pandolf (1977), NASA JSC EVA traverse 모델
 - VO2peak, 지속가능 강도: NTRS 20220014309 (ISS 승무원), Coats 2003, W′BAL
 - 소모품: 아폴로 15\~17 PLSS, EMU 지속시간과 작업률 NTRS 20150009506, 아폴로 12 텔레메트리 NTRS 19720019460
