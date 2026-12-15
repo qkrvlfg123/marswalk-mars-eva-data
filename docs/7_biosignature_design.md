@@ -69,7 +69,7 @@ S2 래스터는 `scripts/make_s2.py` 가 SIM 3464 의 GeoUnits_v1 폴리곤을 �
 | 3 | 강한 궤도, 분광 신호 |
 | 4 | 로버 현장 확인 |
 
-근거: MSR SSTM(증거 추적 행렬), CoLD scale(Confidence of Life Detection, Green et al. 2021 *Nature*)의 증거 단계 개념.
+근거: MSR SSTM(증거 추적 행렬), CoLD scale(Confidence of Life Detection, Green et al. 2021 *Nature*)의 증거 단계 개념이다.
 
 구현된 S1, S2 루브릭은 궤도 자료만으로 4점을 준다(아래 채점 루브릭). 위 척도의 4점 정의(로버 현장 확인)와 다르며, 로버 확인 여부는 S5 로 따로 다루는 구조.
 
@@ -181,7 +181,7 @@ gate_hard = (복귀선 반경 안) AND (경사 ≤ 25°) AND (피폭예산 내)
 
 NASA 가 개발 중인 PersEIDS(Personalized EVA Informatics and Decision Support)와 같은 방향의 구조.
 
-- PersEIDS 는 EVA 타임라인에 소모품 사용을 자동 투영하고, 실시간 확률적 안전 평가를 제공하며, 경로를 추천하는 의사결정 보조 시스템. (NTRS 20230007488)
+- PersEIDS 는 EVA 타임라인에 소모품 사용을 자동 투영하고, 실시간 확률적 안전 평가를 제공하며, 경로를 추천하는 의사결정 보조 시스템이다. (NTRS 20230007488)
 - 시스템은 추천과 경고(advisory)만 하고 실행 판단은 사람이 한다. MARSWALK 도 같다.
 - EVA 의사결정 지원 연구의 공통 결론: 도구가 계산을 맡아 운영자가 상위 판단에 집중하게 하고, 안전과 시간의 트레이드오프를 여러 경로에 대해 동시에 평가해 제시한다. (SpaceCHI 2025, 10.4230/OASIcs.SpaceCHI.2025.25, Miller & Feigh, Georgia Tech)
 

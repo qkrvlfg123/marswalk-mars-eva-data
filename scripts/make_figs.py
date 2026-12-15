@@ -425,7 +425,7 @@ def fig_eva_timeline(out):
                       "스텝 판정")
     b += items
     b.append(text(790, 196, "경사 15°·하중 25 kg 에서", size=11, fill=MUTED))
-    b.append(text(790, 212, "%VO₂ 가 1 을 넘어 멈춤.", size=11, fill=MUTED))
+    b.append(text(790, 212, "%VO₂ 가 1 을 넘어 멈춘다.", size=11, fill=MUTED))
     b += footer(40, 496, "data/synthetic_eva.json (PhysioNet 심박 회귀 + Pandolf 대사율)",
                 "fig4_eva_timeline")
     write("fig4_eva_timeline.svg", svg(W, H, b, "합성 EVA 시계열"), out)

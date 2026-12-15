@@ -16,7 +16,7 @@
 3. 생명점수 지표 채우기.
    - 완료: S1(CRISM 광물맵), S2(USGS SIM 3464) 를 격자에 투입했다. CRISM 은 범례 색 룩업, S2 는 사전 점수 래스터의 칸 평균으로 채점했다. 1밴드 연속형 래스터를 넣을 때 쓰는 5\~95 퍼센타일 정규화는 예시 수준이라 실제 단위에 맞춘 루브릭 고정이 필요하다.
    - 남은 것: S5(로버 근접, Perseverance 트래버스) 레이어 투입. 투입하면 score 가 다시 혼합된다.
-   - 남은 것: S1 미식별 칸 579개(커버리지 81.1%) 처리 방침. 현재는 보간하지 않고 비워 둔다.
+   - 남은 것: S1 미식별 칸 579개(커버리지 81.1%) 처리 방침이다. 현재는 보간하지 않고 비워 둔다.
    - 재생성 명령: `python scripts/build_grid.py --dem jezero_dem.tif --crism zenodo_5575824/jezeroFinal.tif --geo data/s2_jezero.tif --geo-scored --rock zenodo_4931348/Jezero_Thermal_Inertia_v1.tiff --out grid.js --clip-km 5 --cell-px 8 --antenna-h 15`
 4. 장비 무게.
    - 완료: 공구, 시료통, PLSS 질량을 아폴로 문서값으로 채웠다(`data/equipment.json`, Allton 1989 JSC-23454, NASA ALSJ).

@@ -57,7 +57,7 @@
 - 산출: `make_s2.py` → `data/s2_jezero.tif` → `grid.js`. 3,067칸 (칸 약 160m, 기지 5km 클립). `window.GRID` 전역.
 - 결과: 경사 0.5 / 3.1 / 22.7°, 교신 clear 2,483 / shadow 584, S1 2,488칸 (81.1%), S2 3,067칸 (100%), score 3,067칸 (100%, 25 / 42.7 / 100).
 - 의미: S1 (CRISM), S2 (SIM 3464), 암석 피복 (THEMIS), A* 가 모두 채워지고 확인됐다. 경사, 교신, 생명점수가 전부 실데이터. S4 물 활동과 S3 염류는 설계 완료, 미적용이라 남은 것은 S5 (로버 근접) 투입.
-- 메모: Jezero 바닥은 Perseverance 지상 확인 결과 화성암(Máaz, Séítah)이라 S2 를 2 에서 1 로 낮췄고, 델타 팬만 고득점.
+- 메모: Jezero 바닥은 Perseverance 지상 확인 결과 화성암(Máaz, Séítah)이라 S2 를 2 에서 1 로 낮췄고, 델타 팬만 고득점이다.
 - 생성: `python scripts/build_grid.py --dem jezero_dem.tif --crism zenodo_5575824/jezeroFinal.tif --geo data/s2_jezero.tif --geo-scored --rock zenodo_4931348/Jezero_Thermal_Inertia_v1.tiff --out grid.js --clip-km 5 --cell-px 8 --antenna-h 15`
 
 ## D. 데이터가 아닌 것: 공식, 기하, 설계 (비데이터)
@@ -103,7 +103,7 @@
 
 ## 1. 대사율 (Pandolf 방정식)
 
-대원의 분당 에너지 소모를 계산한다. 이후 모든 소모 계산의 출발점.
+대원의 분당 에너지 소모를 계산한다. 이후 모든 소모 계산의 출발점이다.
 
 ```
 G    = tan(경사도°) × 100                       # grade (%)
@@ -390,7 +390,7 @@ Pandolf 식의 L 은 체중 외에 몸 밖으로 지거나 메는 하중(공구,
 암석 피복, 열관성 (rock 레이어, 안전과 A* 우회용)
 
 - Edwards CS & Buz J (2021) "THEMIS-derived Thermal Inertia of Jezero Crater, Mars." Zenodo 4931348. https://doi.org/10.5281/zenodo.4931348 라이선스 CC-BY-4.0 (단위 J·m⁻²·K⁻¹·s⁻¹ᐟ², null=0)
-- 기준값: 약 150 느슨한 모래, 350 굳은(indurated) 퇴적암, 1200 초과 결정질 화성암. rock(0\~1) 은 2구간 선형 매핑(150→350 이 0→0.5, 350→1200 이 0.5→1.0).
+- 기준값: 약 150 느슨한 모래, 350 굳은(indurated) 퇴적암, 1200 초과 결정질 화성암이다. rock(0\~1) 은 2구간 선형 매핑(150→350 이 0→0.5, 350→1200 이 0.5→1.0).
 - 해석 근거: Mellon et al. 2000 (TES 열관성), Fergason et al. 2006 (THEMIS TI), Edwards & Buz 2021 (Jezero TI 맵)
 
 체력 (W′BAL, critical power)
@@ -778,7 +778,7 @@ S2 래스터는 `scripts/make_s2.py` 가 SIM 3464 의 GeoUnits_v1 폴리곤을 �
 | 3 | 강한 궤도, 분광 신호 |
 | 4 | 로버 현장 확인 |
 
-근거: MSR SSTM(증거 추적 행렬), CoLD scale(Confidence of Life Detection, Green et al. 2021 *Nature*)의 증거 단계 개념.
+근거: MSR SSTM(증거 추적 행렬), CoLD scale(Confidence of Life Detection, Green et al. 2021 *Nature*)의 증거 단계 개념이다.
 
 구현된 S1, S2 루브릭은 궤도 자료만으로 4점을 준다(아래 채점 루브릭). 위 척도의 4점 정의(로버 현장 확인)와 다르며, 로버 확인 여부는 S5 로 따로 다루는 구조.
 
@@ -890,7 +890,7 @@ gate_hard = (복귀선 반경 안) AND (경사 ≤ 25°) AND (피폭예산 내)
 
 NASA 가 개발 중인 PersEIDS(Personalized EVA Informatics and Decision Support)와 같은 방향의 구조.
 
-- PersEIDS 는 EVA 타임라인에 소모품 사용을 자동 투영하고, 실시간 확률적 안전 평가를 제공하며, 경로를 추천하는 의사결정 보조 시스템. (NTRS 20230007488)
+- PersEIDS 는 EVA 타임라인에 소모품 사용을 자동 투영하고, 실시간 확률적 안전 평가를 제공하며, 경로를 추천하는 의사결정 보조 시스템이다. (NTRS 20230007488)
 - 시스템은 추천과 경고(advisory)만 하고 실행 판단은 사람이 한다. MARSWALK 도 같다.
 - EVA 의사결정 지원 연구의 공통 결론: 도구가 계산을 맡아 운영자가 상위 판단에 집중하게 하고, 안전과 시간의 트레이드오프를 여러 경로에 대해 동시에 평가해 제시한다. (SpaceCHI 2025, 10.4230/OASIcs.SpaceCHI.2025.25, Miller & Feigh, Georgia Tech)
 
@@ -1079,7 +1079,7 @@ fetch('grid.geojson').then(r=>r.json()).then(g=>{
 | Hawksbill Gap | 25 | S1=1 + S2=1 | 격자 |
 | Séítah | 29.5 (표시 30) | S1=1 + S2=1.5 | 격자 |
 
-델타 전선만 84점이고 나머지는 25\~30점. 호저를 화성암으로 반영한 결과.
+델타 전선만 84점이고 나머지는 25\~30점이다. 호저를 화성암으로 반영한 결과.
 
 ---
 
@@ -1160,7 +1160,7 @@ python scripts/build_grid.py --dem jezero_dem.tif \
 3. 생명점수 지표 채우기.
    - 완료: S1(CRISM 광물맵), S2(USGS SIM 3464) 를 격자에 투입했다. CRISM 은 범례 색 룩업, S2 는 사전 점수 래스터의 칸 평균으로 채점했다. 1밴드 연속형 래스터를 넣을 때 쓰는 5\~95 퍼센타일 정규화는 예시 수준이라 실제 단위에 맞춘 루브릭 고정이 필요하다.
    - 남은 것: S5(로버 근접, Perseverance 트래버스) 레이어 투입. 투입하면 score 가 다시 혼합된다.
-   - 남은 것: S1 미식별 칸 579개(커버리지 81.1%) 처리 방침. 현재는 보간하지 않고 비워 둔다.
+   - 남은 것: S1 미식별 칸 579개(커버리지 81.1%) 처리 방침이다. 현재는 보간하지 않고 비워 둔다.
    - 재생성 명령: `python scripts/build_grid.py --dem jezero_dem.tif --crism zenodo_5575824/jezeroFinal.tif --geo data/s2_jezero.tif --geo-scored --rock zenodo_4931348/Jezero_Thermal_Inertia_v1.tiff --out grid.js --clip-km 5 --cell-px 8 --antenna-h 15`
 4. 장비 무게.
    - 완료: 공구, 시료통, PLSS 질량을 아폴로 문서값으로 채웠다(`data/equipment.json`, Allton 1989 JSC-23454, NASA ALSJ).
@@ -1377,7 +1377,7 @@ python scripts/build_grid.py --dem jezero_dem.tif \
 
 ### 3.5 `synthetic_eva.json` Recharts 용 시계열
 
-`scenario[]` 의 각 원소가 한 시점.
+`scenario[]` 의 각 원소가 한 시점이다.
 
 | 필드 | 타입 | 단위 |
 |---|---|---|
@@ -1505,7 +1505,7 @@ buildGraph() → { nodes:[{lat,lon,slope,rock,x,y,nbrs:[{j,d}]}], step }   // 1�
 nearestNode(lat, lon) → index
 astar(startIdx, goalIdx, load) → [nodeIdx…] | null
 //  이진힙. 간선비용 = 거리(m) * metabWeight(이웃 slope, load) * (1 + ROCK_PENALTY*(이웃 rock||0)).
-//  급경사와 바위밭일수록 비용이 커져 우회함. slope>25° 노드는 진입 금지. 휴리스틱은 직선 거리(비용 ≥ 거리라 admissible 유지).
+//  급경사와 바위밭일수록 비용이 커져 우회한다. slope>25° 노드는 진입 금지. 휴리스틱은 직선 거리(비용 ≥ 거리라 admissible 유지).
 computePath(target{lat,lon}, load) → (부수효과)  // PATH[[lat,lon]…], PATHcum[m], PATHlen(m), reachable(bool) 갱신 + pathLine 그림
 //  격자 없음 → reachable=true + 직선 폴백. 목적지 칸 > 25° 또는 막힘 → reachable=false, 직선 폴백.
 posAlongPath(d_m) → [lat,lon]    // 경로를 따라 d 미터 지점 보간
@@ -1514,7 +1514,7 @@ posAlongPath(d_m) → [lat,lon]    // 경로를 따라 d 미터 지점 보간
 ### 5.6 틱, 제어
 
 ```js
-step()           // 타이머 콜백(120ms). target 이 없으면 아무 일도 하지 않음.
+step()           // 타이머 콜백(120ms). target 이 없으면 아무 일도 하지 않는다.
 stop()           // clearInterval
 // go:    done 이면 구간 리셋 → computePath → setInterval(step,120)
 // reset: 전 상태 초기화(o2=TANK, stam=100, dose=0, walked=0, done=false), 마커 복귀
