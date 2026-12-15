@@ -124,7 +124,7 @@ Pandolf 식의 L 은 체중 외에 몸 밖으로 지거나 메는 하중(공구,
 암석 피복, 열관성 (rock 레이어, 안전과 A* 우회용)
 
 - Edwards CS & Buz J (2021) "THEMIS-derived Thermal Inertia of Jezero Crater, Mars." Zenodo 4931348. https://doi.org/10.5281/zenodo.4931348 라이선스 CC-BY-4.0 (단위 J·m⁻²·K⁻¹·s⁻¹ᐟ², null=0)
-- 기준값: 약 150 느슨한 모래, 350 굳은(indurated) 퇴적암, 1200 초과 결정질 화성암. rock(0\~1) 은 2구간 선형 매핑(150→350 이 0→0.5, 350→1200 이 0.5→1.0).
+- 기준값: 약 150 느슨한 모래, 350 굳은(indurated) 퇴적암, 1200 초과 결정질 화성암이다. rock(0\~1) 은 2구간 선형 매핑(150→350 이 0→0.5, 350→1200 이 0.5→1.0).
 - 해석 근거: Mellon et al. 2000 (TES 열관성), Fergason et al. 2006 (THEMIS TI), Edwards & Buz 2021 (Jezero TI 맵)
 
 체력 (W′BAL, critical power)

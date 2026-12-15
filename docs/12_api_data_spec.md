@@ -130,7 +130,7 @@
 
 ### 3.5 `synthetic_eva.json` Recharts 용 시계열
 
-`scenario[]` 의 각 원소가 한 시점.
+`scenario[]` 의 각 원소가 한 시점이다.
 
 | 필드 | 타입 | 단위 |
 |---|---|---|
@@ -258,7 +258,7 @@ buildGraph() → { nodes:[{lat,lon,slope,rock,x,y,nbrs:[{j,d}]}], step }   // 1�
 nearestNode(lat, lon) → index
 astar(startIdx, goalIdx, load) → [nodeIdx…] | null
 //  이진힙. 간선비용 = 거리(m) * metabWeight(이웃 slope, load) * (1 + ROCK_PENALTY*(이웃 rock||0)).
-//  급경사와 바위밭일수록 비용이 커져 우회함. slope>25° 노드는 진입 금지. 휴리스틱은 직선 거리(비용 ≥ 거리라 admissible 유지).
+//  급경사와 바위밭일수록 비용이 커져 우회한다. slope>25° 노드는 진입 금지. 휴리스틱은 직선 거리(비용 ≥ 거리라 admissible 유지).
 computePath(target{lat,lon}, load) → (부수효과)  // PATH[[lat,lon]…], PATHcum[m], PATHlen(m), reachable(bool) 갱신 + pathLine 그림
 //  격자 없음 → reachable=true + 직선 폴백. 목적지 칸 > 25° 또는 막힘 → reachable=false, 직선 폴백.
 posAlongPath(d_m) → [lat,lon]    // 경로를 따라 d 미터 지점 보간
@@ -267,7 +267,7 @@ posAlongPath(d_m) → [lat,lon]    // 경로를 따라 d 미터 지점 보간
 ### 5.6 틱, 제어
 
 ```js
-step()           // 타이머 콜백(120ms). target 이 없으면 아무 일도 하지 않음.
+step()           // 타이머 콜백(120ms). target 이 없으면 아무 일도 하지 않는다.
 stop()           // clearInterval
 // go:    done 이면 구간 리셋 → computePath → setInterval(step,120)
 // reset: 전 상태 초기화(o2=TANK, stam=100, dose=0, walked=0, done=false), 마커 복귀
