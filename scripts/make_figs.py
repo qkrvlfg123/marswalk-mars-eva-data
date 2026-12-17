@@ -1,14 +1,14 @@
 #!/usr/bin/env python3
-"""저장소 데이터로 README 그림을 다시 만든다 — SVG, 표준 라이브러리만.
+"""저장소 데이터로 README 그림을 다시 만듭니다. SVG, 표준 라이브러리만.
 
-입력은 모두 저장소 안의 파일이다 (`grid.geojson`, `data/*.json`) 과 `scripts/` 의
+입력은 모두 저장소 안의 파일입니다 (`grid.geojson`, `data/*.json`) 과 `scripts/` 의
 모델 함수. 외부 자료나 네트워크를 쓰지 않으므로 같은 커밋에서 몇 번 돌려도 같은
-바이트가 나온다. 그 일치는 `scripts/check_figs.py` 가 확인한다.
+바이트가 나옵니다. 그 일치는 `scripts/check_figs.py` 가 확인합니다.
 
 실행
 ----
-  python scripts/make_figs.py            # docs/figs/*.svg 를 다시 쓴다
-  python scripts/make_figs.py --check    # 다시 만든 결과가 커밋본과 같은지만 본다
+  python scripts/make_figs.py            # docs/figs/*.svg 를 다시 씁니다
+  python scripts/make_figs.py --check    # 다시 만든 결과가 커밋본과 같은지만 봅니다
 
 그림
 ----
@@ -52,7 +52,7 @@ SCORE_LABELS = ["21.6–30", "30–40", "40–60", "60–80", "80–100"]
 
 # ───────────────────────────── 공통 ─────────────────────────────
 def fmt(v: float) -> str:
-    """좌표 문자열. 소수 한 자리로 고정해 재실행 결과가 흔들리지 않게 한다."""
+    """좌표 문자열. 소수 한 자리로 고정해 재실행 결과가 흔들리지 않게 합니다."""
     s = f"{v:.1f}"
     return s[:-2] if s.endswith(".0") else s
 
@@ -119,7 +119,7 @@ def load_json(rel):
 
 
 class Proj:
-    """등거리 원통 도법. 경도는 기지 위도의 cos 으로 줄인다."""
+    """등거리 원통 도법. 경도는 기지 위도의 cos 으로 줄입니다."""
 
     def __init__(self, cells, x0, y0, w, h):
         lat0 = sum(c["lat0"] + c["lat1"] for c in cells) / (2 * len(cells))
@@ -147,7 +147,7 @@ class Proj:
 
 
 def cell_paths(cells, proj, color_of):
-    """같은 색 칸을 한 path 로 묶는다 — 칸마다 rect 를 쓰면 파일이 다섯 배가 된다."""
+    """같은 색 칸을 한 path 로 묶는다 — 칸마다 rect 를 쓰면 파일이 다섯 배가 됩니다."""
     buckets: dict[str, list[str]] = {}
     for c in cells:
         col = color_of(c)
@@ -186,7 +186,7 @@ def footer(x, y, src, cmd):
 
 
 def nearest_cell(cells, lon, lat):
-    """핀 좌표에 가장 가까운 칸. 핀의 점수는 파일 추정값이 아니라 이 칸의 score 다."""
+    """핀 좌표에 가장 가까운 칸. 핀의 점수는 파일 추정값이 아니라 이 칸의 score입니다."""
     k = math.cos(math.radians(lat))
     best, bd = None, None
     for c in cells:
@@ -199,7 +199,7 @@ def nearest_cell(cells, lon, lat):
 
 
 def hr_coeffs():
-    """심박 회귀 계수를 data/crew_spec.json 의 식 문자열에서 뽑는다."""
+    """심박 회귀 계수를 data/crew_spec.json 의 식 문자열에서 뽑습니다."""
     spec = load_json("data/crew_spec.json")
     f = spec["hr_model"]["formula"]
     m = re.search(r"HR\s*=\s*([\d.]+)\s*\+\s*([\d.]+)\s*\*", f)
@@ -264,7 +264,7 @@ def fig_safety_layers(meta, cells, out):
     b = []
     b.append(text(40, 42, "안전 레이어 — 점수가 아니라 통행과 교신을 가르는 세 겹",
                  size=20, weight="bold"))
-    b.append(text(40, 64, "같은 격자 위에 따로 얹는다. 생명점수에는 들어가지 않는다.",
+    b.append(text(40, 64, "같은 격자 위에 따로 얹습니다. 생명점수에는 들어가지 않습니다.",
                  size=13, fill=MUTED))
 
     n_shadow = sum(1 for c in cells if c["comm"] == "shadow")
@@ -326,7 +326,7 @@ def fig_biochain(out):
     W, H = 980, 520
     b = [text(40, 42, "생체 모델 체인 — 경사 한 칸이 목적지를 잠그는 경로",
               size=20, weight="bold"),
-         text(40, 64, "앞 단계의 출력이 다음 단계의 입력. 어느 상수를 바꾸든 반경까지 내려간다.",
+         text(40, 64, "앞 단계의 출력이 다음 단계의 입력. 어느 상수를 바꾸든 반경까지 내려갑니다.",
               size=13, fill=MUTED)]
 
     steps = [("경사", "slope_deg", "격자 칸의 DEM 경사", "#2f4858"),
@@ -367,7 +367,7 @@ def fig_biochain(out):
     b.append(text(56, 420, f"복귀 반경 — 목적지 작업 0분이면 {r_zero:,.0f} m, "
                            f"180분이면 {r_default:,.0f} m", size=13, weight="bold"))
     b.append(text(56, 440, "작업 시간은 소모품을 먼저 먹으므로, 같은 체력에서도 갈 수 있는 "
-                           "거리가 줄어든다.", size=12, fill=MUTED))
+                           "거리가 줄어듭니다.", size=12, fill=MUTED))
     b += footer(40, 482, "Pandolf 1977 대사율식 · PhysioNet 심박 회귀 "
                          "(DOI 10.13026/7ezk-j442) · 아폴로 15–17 PLSS 소모품",
                 "fig3_biochain")
@@ -382,7 +382,7 @@ def fig_eva_timeline(out):
     px0, py0, pw, ph = 70, 110, 700, 250
     b = [text(40, 42, "합성 EVA 시계열 — 경사와 하중이 심박·지속성으로 나타나는 모습",
               size=20, weight="bold"),
-         text(40, 64, "커밋된 data/synthetic_eva.json 의 6스텝. 모델 출력이며 실제 대원 측정이 아니다.",
+         text(40, 64, "커밋된 data/synthetic_eva.json 의 6스텝. 모델 출력이며 실제 대원 측정이 아닙니다.",
               size=13, fill=MUTED)]
     b.append(rect(px0, py0, pw, ph, fill=PANEL))
 
@@ -425,7 +425,7 @@ def fig_eva_timeline(out):
                       "스텝 판정")
     b += items
     b.append(text(790, 196, "경사 15°·하중 25 kg 에서", size=11, fill=MUTED))
-    b.append(text(790, 212, "%VO₂ 가 1 을 넘어 멈춘다.", size=11, fill=MUTED))
+    b.append(text(790, 212, "%VO₂ 가 1 을 넘어 멈춥니다.", size=11, fill=MUTED))
     b += footer(40, 496, "data/synthetic_eva.json (PhysioNet 심박 회귀 + Pandolf 대사율)",
                 "fig4_eva_timeline")
     write("fig4_eva_timeline.svg", svg(W, H, b, "합성 EVA 시계열"), out)
@@ -483,7 +483,7 @@ def fig_hr_regression(out):
     b += items
     b.append(text(680, 212, "회귀선이 상한에서 꺾이는", size=11, fill=MUTED))
     b.append(text(680, 228, "지점부터는 심박으로", size=11, fill=MUTED))
-    b.append(text(680, 244, "부하를 더 구분하지 못한다.", size=11, fill=MUTED))
+    b.append(text(680, 244, "부하를 더 구분하지 못합니다.", size=11, fill=MUTED))
     b += footer(40, 448, "PhysioNet Treadmill Maximal Exercise Tests "
                          "(DOI 10.13026/7ezk-j442) · data/crew_spec.json", "fig5_hr_regression")
     write("fig5_hr_regression.svg", svg(W, H, b, "심박 회귀"), out)
@@ -528,7 +528,7 @@ def fig_reach_compare(meta, cells, out):
         b.append(text(px, 118, sub, size=12, fill=MUTED))
         b.append(rect(px, 130, 300, 280, fill=PANEL))
         proj = Proj(cells, px, 130, 300, 280)
-        # 색은 인덱스로 고른다 — cells.index 는 칸마다 전체를 훑어 느리다.
+        # 색은 인덱스로 고릅니다. cells.index 는 칸마다 전체를 훑어 느리입니다.
         buckets: dict[str, list[str]] = {}
         for j, c in enumerate(cells):
             colr = col if flags[j] else "#e7edf2"
@@ -557,8 +557,8 @@ def fig_reach_compare(meta, cells, out):
     b.append(rect(x3, 330, 236, 96, fill=PANEL, rx=8))
     b.append(text(x3 + 14, 354, "가른 판단", size=12, weight="bold"))
     b.append(text(x3 + 14, 374, "평지 가정은 두 배 넘게", size=11.5, fill=INK))
-    b.append(text(x3 + 14, 392, "열어 준다. 경사·암석을 물린", size=11.5, fill=INK))
-    b.append(text(x3 + 14, 410, "쪽을 기준으로 삼았다.", size=11.5, fill=INK))
+    b.append(text(x3 + 14, 392, "열어 줍니다. 경사·암석을 물린", size=11.5, fill=INK))
+    b.append(text(x3 + 14, 410, "쪽을 기준으로 삼았습니다.", size=11.5, fill=INK))
     b += footer(40, 520, "grid.geojson · scripts/sortie_radius.py · scripts/path_integral.py",
                 "fig6_reach_compare")
     write("fig6_reach_compare.svg", svg(W, H, b, "도달 가능 칸 비교"), out)
@@ -580,7 +580,7 @@ def build() -> dict:
 def main() -> int:
     ap = argparse.ArgumentParser(description="README 그림 생성 (SVG)")
     ap.add_argument("--check", action="store_true",
-                    help="다시 만든 결과가 커밋본과 같은지만 확인한다")
+                    help="다시 만든 결과가 커밋본과 같은지만 확인합니다")
     args = ap.parse_args()
 
     figs = build()
@@ -599,10 +599,10 @@ def main() -> int:
     if args.check:
         print()
         if diff:
-            print(f"FAIL — {diff}개 그림이 커밋본과 다르다. "
+            print(f"FAIL — {diff}개 그림이 커밋본과 다릅니다. "
                   f"python scripts/make_figs.py 로 다시 만들 것.")
             return diff
-        print(f"그림 {len(figs)}장 전부 커밋본과 같다.")
+        print(f"그림 {len(figs)}장 전부 커밋본과 같습니다.")
     return 0
 
 

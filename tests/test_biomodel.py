@@ -5,14 +5,14 @@
 왜 따로 두는가
 --------------
 저장소의 다른 검사(`scripts/*_selftest.py`, `--verify`)는 **파이프라인 전체**를 돌려
-결과의 방향과 재실행 일치를 본다. 그건 통합 검사라서, 식 한 줄이 틀렸을 때 어느 함수가
-틀렸는지 가리켜 주지 않는다. 이 파일은 순수 함수를 **함수 단위로** 본다.
+결과의 방향과 재실행 일치를 봅니다. 그건 통합 검사라서, 식 한 줄이 틀렸을 때 어느 함수가
+틀렸는지 가리켜 주지 않습니다. 이 파일은 순수 함수를 **함수 단위로** 봅니다.
 
-중요한 규칙 하나: 기대값을 구현에서 가져오면 아무것도 검증하지 못한다. Pandolf 식은
-아래에 **따로 한 번 더 적어** 두 값을 맞춘다(`ref_pandolf`). 구현과 이 식 둘 중 하나가
-틀어지면 어긋난다.
+중요한 규칙 하나: 기대값을 구현에서 가져오면 아무것도 검증하지 못합니다. Pandolf 식은
+아래에 **따로 한 번 더 적어** 두 값을 맞춥니다(`ref_pandolf`). 구현과 이 식 둘 중 하나가
+틀어지면 어긋납니다.
 
-표준 라이브러리만 쓴다 — CI 는 의존성을 설치하지 않는다.
+표준 라이브러리만 씁니다. CI 는 의존성을 설치하지 않습니다.
 
 실행
   python tests/test_biomodel.py
@@ -43,8 +43,8 @@ def ref_pandolf(mass, load, eta, speed, grade, gravity):
 
         M = 1.5·m + 2.0·(m+L)·(L/m)² + η·(m+L)·(1.5·v² + 0.35·v·G·g)
 
-    `biomodel.pandolf` 와 같은 값을 내야 한다. 둘을 같은 코드로 만들면 검사가 아니므로
-    여기서는 항을 따로 쓴다.
+    `biomodel.pandolf` 와 같은 값을 내야 합니다. 둘을 같은 코드로 만들면 검사가 아니므로
+    여기서는 항을 따로 씁니다.
     """
     rest = 1.5 * mass
     carry = 2.0 * (mass + load) * (load / mass) ** 2
@@ -64,7 +64,7 @@ class TestProfile(unittest.TestCase):
         self.assertAlmostEqual(p["vo2abs_L_min"], 3.0, places=12)
 
     def test_height_does_not_enter_metabolic_rate(self):
-        """키는 Pandolf 식에 항이 없다. 들어가면 문서와 어긋난다."""
+        """키는 Pandolf 식에 항이 없습니다. 들어가면 문서와 어긋납니다."""
         a = B.build_profile(mass=80.0)
         b = B.build_profile(mass=80.0, height=160)
         c = B.build_profile(mass=80.0, height=200)
@@ -120,17 +120,17 @@ class TestPandolf(unittest.TestCase):
         self.assertAlmostEqual(B.pandolf(p, 20.0, 1.0, 0.0), 432.5, places=9)
 
     def test_gravity_only_scales_the_grade_term(self):
-        """평지에서는 중력이 들어가지 않는다 — 식의 구조가 그렇다.
+        """평지에서는 중력이 들어가지 않습니다. 식의 구조가 그렇습니다.
 
-        경사 항만 g 를 곱하므로, 평지 대사율은 지구와 화성이 같다. 모델의 한계이고
-        `docs/1_model_spec_handoff.md` 에 적힌 설계다. 식이 바뀌면 이 검사가 어긋난다.
+        경사 항만 g 를 곱하므로, 평지 대사율은 지구와 화성이 같습니다. 모델의 한계이고
+        `docs/1_model_spec_handoff.md` 에 적힌 설계입니다. 식이 바뀌면 이 검사가 어긋납니다.
         """
         p = B.build_profile()
         flat = B.pandolf(p, 20.0, 1.0, 0.0)
         self.assertAlmostEqual(flat, ref_pandolf(80.0, 20.0, 2.0, 1.0, 0.0, 1.0), places=9)
         up = B.pandolf(p, 20.0, 1.0, 10.0)
         earth_up = ref_pandolf(80.0, 20.0, 2.0, 1.0, 10.0, 1.0)
-        self.assertLess(up, earth_up, "화성 경사 비용이 지구보다 커졌다")
+        self.assertLess(up, earth_up, "화성 경사 비용이 지구보다 커졌습니다")
 
     def test_monotonic_in_grade_load_and_speed(self):
         p = B.build_profile()
@@ -139,7 +139,7 @@ class TestPandolf(unittest.TestCase):
         self.assertLess(B.pandolf(p, 20.0, 1.0, 0.0), B.pandolf(p, 20.0, 1.4, 0.0))
 
     def test_goes_negative_on_steep_descent(self):
-        """원식의 알려진 성질. 이 성질이 있어서 metabolic_W 의 바닥이 필요하다."""
+        """원식의 알려진 성질. 이 성질이 있어서 metabolic_W 의 바닥이 필요합니다."""
         p = B.build_profile()
         self.assertLess(B.pandolf(p, 20.0, 1.0, -20.0), 0.0)
 
@@ -166,7 +166,7 @@ class TestMetabolicFloor(unittest.TestCase):
         p = B.build_profile()
         floor = B.STAND_COEF * 80.0
         lo, hi = -40.0, 0.0
-        for _ in range(80):                    # 이분법으로 교차점을 찾는다
+        for _ in range(80):                    # 이분법으로 교차점을 찾습니다
             mid = (lo + hi) / 2
             if B.pandolf(p, 20.0, 1.0, mid) < floor:
                 lo = mid
@@ -204,7 +204,7 @@ class TestStepMetrics(unittest.TestCase):
         self.assertFalse(hard["sustainable"])
 
     def test_uses_slope_in_degrees_not_percent(self):
-        """step_metrics 는 도를 받는다. %를 넘기면 값이 달라야 한다."""
+        """step_metrics 는 도를 받습니다. %를 넘기면 값이 달라야 합니다."""
         p = B.build_profile()
         a = B.step_metrics(p, 20.0, 1.0, 10.0)["metabolic_W"]
         b = B.pandolf(p, 20.0, 1.0, B.grade_pct(10.0))
@@ -217,7 +217,7 @@ class TestConsumables(unittest.TestCase):
         self.assertEqual(set(h), {"o2", "fw", "co", "ba"})
 
     def test_battery_is_time_only(self):
-        """배터리는 대사율과 무관하다 — 390 Wh / 48.75 W = 8 h."""
+        """배터리는 대사율과 무관합니다: 390 Wh / 48.75 W = 8 h."""
         self.assertAlmostEqual(C.hours_by_consumable(930.0)["ba"], 8.0, places=9)
         self.assertAlmostEqual(C.hours_by_consumable(1600.0)["ba"], 8.0, places=9)
 
@@ -225,12 +225,12 @@ class TestConsumables(unittest.TestCase):
         lo = C.hours_by_consumable(900.0)
         hi = C.hours_by_consumable(1600.0)
         for k in ("o2", "fw", "co"):
-            self.assertLess(hi[k], lo[k], f"{k} 가 대사율에 반응하지 않는다")
+            self.assertLess(hi[k], lo[k], f"{k} 가 대사율에 반응하지 않습니다")
 
     def test_rates_are_positive_and_rise_with_load(self):
         for fn in (C.o2_rate_lb_hr, C.water_rate_lb_hr, C.co2_rate_lb_hr):
             self.assertGreater(fn(930.0), 0.0)
-            self.assertGreater(fn(1600.0), fn(930.0), f"{fn.__name__} 가 단조가 아니다")
+            self.assertGreater(fn(1600.0), fn(930.0), f"{fn.__name__} 가 단조가 아닙니다")
 
     def test_shared_curve_hits_its_published_anchors(self):
         for btu, hours in C.DUR_CURVE:
@@ -251,13 +251,13 @@ class TestSegmentLength(unittest.TestCase):
             self.assertGreater(P.seg_len(dr, dc, 160.0, 150.0), 0.0)
 
     def test_diagonal_beats_two_straight_steps(self):
-        """대각 한 걸음이 직각 두 걸음보다 짧다 — 8방향 격자를 쓰는 이유다."""
+        """대각 한 걸음이 직각 두 걸음보다 짧다 — 8방향 격자를 쓰는 이유입니다."""
         d = P.seg_len(1, 1, 160.0, 150.0)
         self.assertLess(d, 160.0 + 150.0)
 
 
 class TestRepoRules(unittest.TestCase):
-    """저장소가 문서에 적어 둔 상수. 조용히 바뀌면 문서와 어긋난다."""
+    """저장소가 문서에 적어 둔 상수. 조용히 바뀌면 문서와 어긋납니다."""
 
     def test_constants(self):
         self.assertEqual(P.SLOPE_BLOCK, 25.0)
@@ -285,10 +285,10 @@ def reverse_check() -> int:
                 unittest.defaultTestLoader.loadTestsFromModule(sys.modules[__name__]))
         return res.wasSuccessful()
 
-    print("반대 방향 시험 — 일부러 틀리게 바꾸면 검사가 FAIL 을 내야 한다")
+    print("반대 방향 시험 — 일부러 틀리게 바꾸면 검사가 FAIL 을 내야 합니다")
     print()
     if not run_quiet():
-        print("FAIL  바꾸지 않은 상태에서 이미 실패한다")
+        print("FAIL  바꾸지 않은 상태에서 이미 실패합니다")
         return 1
     print("  바꾸지 않은 상태: 통과")
 
@@ -330,7 +330,7 @@ def reverse_check() -> int:
     print()
     print(f"변경 {len(cases)}건 중 {caught}건 탐지")
     if missed:
-        print("FAIL  놓친 변경이 있다 — 그만큼은 이 검사가 보장하지 않는다:")
+        print("FAIL  놓친 변경이 있습니다. 그만큼은 이 검사가 보장하지 않습니다:")
         for m in missed:
             print(f"  - {m}")
         return 1

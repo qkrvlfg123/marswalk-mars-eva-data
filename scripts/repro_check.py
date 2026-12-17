@@ -1,4 +1,4 @@
-"""재실행 일치 확인 - 같은 입력으로 두 번 돌려 같은 산출물이 나오는지 본다.
+"""재실행 일치 확인 - 같은 입력으로 두 번 돌려 같은 산출물이 나오는지 봅니다.
 
 실행
     python scripts/repro_check.py                      # 원본 데이터 없이 되는 범위
@@ -6,10 +6,10 @@
     python scripts/repro_check.py --raw ../nasa --write-report
 
 왜 두 번 돌리는지
-    seed 를 박는 것이 목적이 아니라 "같은 입력에 같은 결과"가 목적이다. 격자 생성과 래스터화는
+    seed 를 박는 것이 목적이 아니라 "같은 입력에 같은 결과"가 목적입니다. 격자 생성과 래스터화는
     파일을 훑는 순서와 부동소수점 누적에 영향을 받고, 사전 순회 순서나 경로가 결과에 섞이면
-    재실행에서 점수가 흔들린다. 그래서 두 번째 실행은 조건을 하나 바꾼다 - PYTHONHASHSEED 를
-    다른 값으로 두고, 코드를 복사한 임시 폴더 경로도 다르게 한다.
+    재실행에서 점수가 흔들립니다. 그래서 두 번째 실행은 조건을 하나 바꿉니다 - PYTHONHASHSEED 를
+    다른 값으로 두고, 코드를 복사한 임시 폴더 경로도 다르게 합니다.
 
 비교 범위
     원본 없이  gen_biosignature.py -> data/weights.json (표준 라이브러리)
@@ -17,14 +17,14 @@
     --raw 주면 calibrate_hr.py -> data/synthetic_eva.json
                make_s2.py       -> data/s2_jezero.tif
                build_grid.py    -> grid.js
-    두 실행의 산출물을 바이트로 비교하고, 저장소에 커밋된 산출물과도 대조한다.
-    원본 데이터는 하드링크로 공유한다(용량 600 MB 를 두 번 복사하지 않기 위해).
+    두 실행의 산출물을 바이트로 비교하고, 저장소에 커밋된 산출물과도 대조합니다.
+    원본 데이터는 하드링크로 공유합니다(용량 600 MB 를 두 번 복사하지 않기 위해).
 
 덮지 못하는 범위
     원본 공개 데이터 확보(PhysioNet, USGS SIM3464, CTX/HiRISE DEM 다운로드)는 외부 서버에
-    의존하는 단계라 비교 대상이 아니다. 대신 원본의 sha256 을 적어 둔다.
+    의존하는 단계라 비교 대상이 아닙니다. 대신 원본의 sha256 을 적어 둡니다.
     DONKI 우주기상 수집(fetch_donki.py)은 NASA API 를 호출하고 호출 시점의 최신 데이터를
-    받으므로 재실행 일치의 대상이 아니다.
+    받으므로 재실행 일치의 대상이 아닙니다.
 """
 import argparse
 import hashlib
@@ -75,7 +75,7 @@ def sha(path):
 
 
 def link_tree(src, dst):
-    """하드링크로 복사. 같은 드라이브가 아니면 일반 복사로 넘어간다."""
+    """하드링크로 복사. 같은 드라이브가 아니면 일반 복사로 넘어갑니다."""
     src, dst = Path(src), Path(dst)
     try:
         if src.is_dir():
@@ -93,8 +93,8 @@ def stage(dst, raw_dir):
     dst.mkdir(parents=True, exist_ok=True)
     shutil.copytree(ROOT / "scripts", dst / "scripts",
                     ignore=shutil.ignore_patterns("__pycache__", "repro_check.py"))
-    shutil.copytree(ROOT / "data", dst / "data")      # 중간 산출물을 입력으로 쓰는 단계가 있다
-    for name in ("grid.js", "grid.geojson"):         # 격자는 다시 만들게 한다
+    shutil.copytree(ROOT / "data", dst / "data")      # 중간 산출물을 입력으로 쓰는 단계가 있습니다
+    for name in ("grid.js", "grid.geojson"):         # 격자는 다시 만들게 합니다
         src = ROOT / name
         if src.is_file():
             shutil.copy2(src, dst / name)
@@ -122,7 +122,7 @@ def without_data(bad, report):
         if outs[0] != outs[1]:
             bad.append(f"{script} 의 판정이나 출력이 조건에 따라 달라짐")
         elif outs[0][0] != 0:
-            # 두 실행이 서로 같아도 검사 자체가 실패(0 아님)했다면 통과로 적으면 안 된다.
+            # 두 실행이 서로 같아도 검사 자체가 실패(0 아님)했다면 통과로 적으면 안 됩니다.
             bad.append(f"{script} 가 두 조건에서 똑같이 실패함(종료 코드 {outs[0][0]}) "
                        "- 문서 수치와 커밋된 결과가 어긋난 상태다")
         else:
@@ -182,7 +182,7 @@ def main():
                          "jezero_dem.tif 가 들어 있는 곳)")
     ap.add_argument("--write-report", action="store_true")
     ap.add_argument("--selftest", action="store_true",
-                    help="이 검사 자체의 역방향 시험 - 일부러 고장 내고 미달이 뜨는지 본다")
+                    help="이 검사 자체의 역방향 시험 - 일부러 고장 내고 미달이 뜨는지 봅니다")
     args = ap.parse_args()
     if args.selftest:
         return selftest()
@@ -221,8 +221,8 @@ def main():
             "# 재실행 일치 확인 결과", "",
             f"확인 날짜 {date.today().isoformat()}. 생성 도구 `scripts/repro_check.py`.", "",
             "같은 입력으로 두 번 실행해 산출물을 바이트 단위로 비교한 기록. 두 번째 실행은 조건을 "
-            "하나 바꾼다 - `PYTHONHASHSEED` 를 다른 값으로 두고, 코드를 복사한 임시 폴더 경로도 "
-            "다르게 둔다. 원본 데이터는 하드링크로 공유한다.", "",
+            "하나 바꿉니다 - `PYTHONHASHSEED` 를 다른 값으로 두고, 코드를 복사한 임시 폴더 경로도 "
+            "다르게 둡니다. 원본 데이터는 하드링크로 공유합니다.", "",
             "## 환경", "", "| 항목 | 값 |", "| --- | --- |",
             *[f"| {k} | {x} |" for k, x in v.items()], "",
             "## 비교 결과", "", *[f"- {line}" for line in report], "",
@@ -232,15 +232,15 @@ def main():
         lines += [
             "## 덮지 못한 범위", "",
             "- 원본 공개 데이터 확보(PhysioNet, USGS SIM3464, CTX/HiRISE DEM 다운로드)는 외부 "
-            "서버에 의존하는 단계라 비교 대상이 아니다. 대신 원본의 sha256 을 위에 적어 뒀다.",
+            "서버에 의존하는 단계라 비교 대상이 아닙니다. 대신 원본의 sha256 을 위에 적어 뒀습니다.",
             "- `data/synthetic_eva.json` 이 커밋본과 다르게 나오면 PhysioNet 을 내려받은 "
             "범위가 다른 것. 커밋본은 992건 검사(약 57만 샘플) 전체로 보정한 값이고, 일부만 "
-            "받은 환경에서는 회귀식이 달라진다. 두 실행 사이에는 일치하므로 코드의 "
-            "비결정성이 아니다.",
+            "받은 환경에서는 회귀식이 달라집니다. 두 실행 사이에는 일치하므로 코드의 "
+            "비결정성이 아닙니다.",
             "- DONKI 우주기상 수집(`fetch_donki.py`)은 NASA API 를 호출해 호출 시점의 최신 "
-            "데이터를 받으므로 재실행 일치의 대상이 아니다.",
+            "데이터를 받으므로 재실행 일치의 대상이 아닙니다.",
             "- 화면·이미지 확인(`check_images.py`, `check_apis.py`)은 외부 자원을 보는 검사라 "
-            "여기 넣지 않았다.",
+            "여기 넣지 않았습니다.",
             "", ]
         out.write_text("\n".join(lines), encoding="utf-8")
         print(f"\n기록: {out}")
@@ -257,11 +257,11 @@ SELFTEST_SELF = "scripts/repro_check.py"     # 이 파일의 저장소 안 경�
 
 
 def _selftest_copy(dst):
-    """git 이 추적하는 파일만 복사한다. 데이터·가상환경·.git 은 빠진다."""
+    """git 이 추적하는 파일만 복사합니다. 데이터·가상환경·.git 은 빠집니다."""
     out = subprocess.run(["git", "-C", str(ROOT), "ls-files", "-z"],
                          capture_output=True, text=True, encoding="utf-8")
     if out.returncode != 0:
-        raise RuntimeError("git ls-files 실패 - 저장소 안에서 실행해야 한다")
+        raise RuntimeError("git ls-files 실패 - 저장소 안에서 실행해야 합니다")
     for rel in [r for r in out.stdout.split(chr(0)) if r]:
         src, tgt = ROOT / rel, dst / rel
         if not src.is_file():
@@ -271,17 +271,17 @@ def _selftest_copy(dst):
 
 
 def committed_verdict(hashes):
-    """재생성한 산출물의 해시를 커밋된 파일과 견주고 (미달, 결과) 를 돌려준다.
+    """재생성한 산출물의 해시를 커밋된 파일과 견주고 (미달, 결과) 를 돌려줍니다.
 
-    따로 떼어 둔 이유는 역방향 시험이 원본 데이터 없이 이 판정만 돌릴 수 있게 하는 것이다.
+    따로 떼어 둔 이유는 역방향 시험이 원본 데이터 없이 이 판정만 돌릴 수 있게 하는 것입니다.
     파이프라인을 다시 돌리려면 공개 데이터 수 GB 가 필요해 CI 에서 할 수 없는데, 판정이
-    맞는지는 해시 표만 있으면 확인된다.
+    맞는지는 해시 표만 있으면 확인됩니다.
 
-    2026-12-07 까지 이 비교는 어긋나도 '결과' 칸에 적히기만 했다. 그래서 커밋된
-    data/synthetic_eva.json 이 지금 코드의 결과와 어긋난 채로 종료 코드 0 이 나왔다
-    (심박식이 HR = 70.5 + 113.2 가 아니라 88.4 + 99.9 로 바뀌어 있었다). 커밋된 산출물이
+    2026-12-07 까지 이 비교는 어긋나도 '결과' 칸에 적히기만 했습니다. 그래서 커밋된
+    data/synthetic_eva.json 이 지금 코드의 결과와 어긋난 채로 종료 코드 0 이 나왔습니다
+    (심박식이 HR = 70.5 + 113.2 가 아니라 88.4 + 99.9 로 바뀌어 있었습니다). 커밋된 산출물이
     지금 코드로 다시 만들어지지 않으면, 저장소를 받은 사람이 문서의 수치를 재현할 수
-    없다는 뜻이므로 미달로 센다.
+    없다는 뜻이므로 미달로 셉니다.
     """
     same, diff = [], []
     for rel in sorted(hashes):
@@ -291,23 +291,23 @@ def committed_verdict(hashes):
     bad, report = [], []
     if diff:
         bad.append(f"커밋된 산출물과 지금 코드의 결과가 다름: {diff}"
-                   " - 받은 사람이 문서의 수치를 다시 만들 수 없다")
+                   " - 받은 사람이 문서의 수치를 다시 만들 수 없습니다")
     if same:
         report.append(f"커밋된 산출물 {len(same)}개와 바이트 단위로 일치: {same}")
     return bad, report
 
 def selftest():
-    """일부러 고장 내고 이 검사가 미달을 내는지 본다.
+    """일부러 고장 내고 이 검사가 미달을 내는지 봅니다.
 
     왜 필요한지
         재실행 일치 확인이 "통과" 라고 적는 것만 봐서는 그 판정이 실제로 작동하는지
-        알 수 없다. 2026-12-06 에 대조 도구가 두 번 똑같이 실패해도 "종료 코드 1 과
-        출력 일치" 가 통과 항목으로 적히고 전체 판정이 통과(0)로 끝나는 구멍이 있었다.
-        실패를 두 번 똑같이 재현했다는 이유로 통과가 되는 셈이었다.
+        알 수 없습니다. 2026-12-06 에 대조 도구가 두 번 똑같이 실패해도 "종료 코드 1 과
+        출력 일치" 가 통과 항목으로 적히고 전체 판정이 통과(0)로 끝나는 구멍이 있었습니다.
+        실패를 두 번 똑같이 재현했다는 이유로 통과가 되는 셈이었습니다.
 
     대조(변조하지 않은 상태가 통과하는지)
-        이 스크립트를 변조 없이 돌리는 것이 곧 대조이고, CI 가 그 실행을 이미 한다.
-        그래서 여기서는 변조한 쪽만 돌린다. 둘을 같이 봐야 "변조를 잡는다" 가 성립한다.
+        이 스크립트를 변조 없이 돌리는 것이 곧 대조이고, CI 가 그 실행을 이미 합니다.
+        그래서 여기서는 변조한 쪽만 돌립니다. 둘을 같이 봐야 "변조를 잡습니다" 가 성립합니다.
     """
     cases = [
         ("S01 대조 도구가 0 이 아닌 코드로 끝남",
@@ -321,8 +321,8 @@ def selftest():
     ]
     results = []
 
-    # S03 은 대조 도구를 바꾸지 않는다. 커밋본 대조 판정만 떼어 내 해시 표를 넣는다.
-    # 원본 데이터 없이 돌아가므로 CI 에서도 이 판정이 지켜진다.
+    # S03 은 대조 도구를 바꾸지 않습니다. 커밋본 대조 판정만 떼어 내 해시 표를 넣습니다.
+    # 원본 데이터 없이 돌아가므로 CI 에서도 이 판정이 지켜집니다.
     probe = "data/synthetic_eva.json"
     real = sha(ROOT / probe)  # 지금 커밋된 파일의 해시
     bad_ok, _ = committed_verdict({probe: "0" * 64})
@@ -333,7 +333,7 @@ def selftest():
                     f"미달 {len(bad_ok)}건 - 해시를 틀린 값으로 넣음", False))
     results.append(("S03 의 대조: 커밋된 산출물이 맞는 경우",
                     not bad_ctl and bool(rep_ctl),
-                    f"미달 {len(bad_ctl)}건 - 실제 해시를 넣음(0건이어야 한다)", True))
+                    f"미달 {len(bad_ctl)}건 - 실제 해시를 넣음(0건이어야 합니다)", True))
 
     for name, inject, expect in cases:
         d = Path(tempfile.mkdtemp(prefix="repro_selftest_"))
@@ -343,11 +343,11 @@ def selftest():
             if not target.is_file():
                 results.append((name, False, f"대조 도구를 찾지 못함: {SELFTEST_CHECKER}", False))
                 continue
-            # 대조 도구를 짧은 대체본으로 통째로 바꾼다. 앞에 끼우는 방식은 쓰지 않는다 -
+            # 대조 도구를 짧은 대체본으로 통째로 바꿉니다. 앞에 끼우는 방식은 쓰지 않습니다 -
             # 대상 파일에 from __future__ 가 있으면 "맨 앞에 와야 한다" 는 SyntaxError 가
-            # 나고, 그러면 의도한 분기가 아니라 '종료 코드 0 아님' 분기로 떨어진다
-            # (marswalk/pipeline_selftest.py 20행에서 실제로 그렇게 됐다). 여기서 보는 것은
-            # 대조 도구의 내용이 아니라 종료 코드와 출력이므로 대체본으로 충분하다.
+            # 나고, 그러면 의도한 분기가 아니라 '종료 코드 0 아님' 분기로 떨어집니다
+            # (marswalk/pipeline_selftest.py 20행에서 실제로 그렇게 됐습니다). 여기서 보는 것은
+            # 대조 도구의 내용이 아니라 종료 코드와 출력이므로 대체본으로 충분합니다.
             target.write_text(chr(10).join(inject) + chr(10), encoding="utf-8")
             env = dict(os.environ)
             env["PYTHONHASHSEED"] = "0"
@@ -364,7 +364,7 @@ def selftest():
             shutil.rmtree(d, ignore_errors=True)
 
     print("=== 재실행 일치 검사의 역방향 시험 ===")
-    print("변조한 쪽은 미달이 떠야 하고, 대조(변조하지 않은 쪽)는 통과해야 한다.")
+    print("변조한 쪽은 미달이 떠야 하고, 대조(변조하지 않은 쪽)는 통과해야 합니다.")
     print("")
     for name, ok, why, is_control in results:
         if is_control:

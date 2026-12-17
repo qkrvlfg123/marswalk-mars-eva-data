@@ -3,17 +3,17 @@
 
 배경
 ----
-Perseverance raw 이미지 API 는 위경도를 주지 않는다. 대신 `site`/`drive` 를 주는데,
-이것은 로버 국지 좌표 프레임 번호(RMC, Rover Motion Counter)다.
+Perseverance raw 이미지 API 는 위경도를 주지 않습니다. 대신 `site`/`drive` 를 주는데,
+이것은 로버 국지 좌표 프레임 번호(RMC, Rover Motion Counter)입니다.
 MMGIS 웨이포인트 목록(`data/m20_waypoints.json`)이 같은 RMC 를 위경도와 함께 담고 있어,
-두 자료를 RMC 로 이어 붙이면 사진이 찍힌 지점의 좌표가 나온다.
+두 자료를 RMC 로 이어 붙이면 사진이 찍힌 지점의 좌표가 나옵니다.
 
 하는 일
 ----
 1. `data/pov_candidates.json` 각 항목의 `site`/`drive` 로 웨이포인트를 찾아
-   `lon`, `lat`, `elev_m`, `rmc`, `match` 를 기록한다
-2. `data/spots.json` 의 대표 사진에 촬영 지점 좌표와 **스폿까지의 거리**를 기록한다
-   (사진이 그 지점에서 찍힌 것이 아니라는 설명을 거리 숫자로 대체한다)
+   `lon`, `lat`, `elev_m`, `rmc`, `match` 를 기록합니다
+2. `data/spots.json` 의 대표 사진에 촬영 지점 좌표와 **스폿까지의 거리**를 기록합니다
+   (사진이 그 지점에서 찍힌 것이 아니라는 설명을 거리 숫자로 대체합니다)
 
 실행
 ----
@@ -29,7 +29,7 @@ import math
 from pathlib import Path
 import sys
 
-# Windows 기본 코드페이지(cp949)에서 — 같은 문자가 깨지지 않게 한다.
+# Windows 기본 코드페이지(cp949)에서 — 같은 문자가 깨지지 않게 합니다.
 try:
     sys.stdout.reconfigure(encoding="utf-8")
 except AttributeError:
@@ -97,13 +97,13 @@ def main() -> int:
             "shot_lat": m["lat"], "shot_lon": m["lon"], "shot_elev_m": m.get("elev_m"),
             "rmc": m.get("rmc"), "dist_to_spot_m": round(d, 0),
             "_note": (f"촬영 지점은 스폿에서 약 {round(d / 100) * 100:.0f} m 떨어진 로버 정차 지점"
-                      f"(RMC {m.get('rmc')})이다. 스폿 자체를 찍은 사진이 아니라 같은 지형 구역의 참고 사진. "
-                      "좌표는 MMGIS 웨이포인트와 RMC 로 매칭해 얻었다."),
+                      f"(RMC {m.get('rmc')})입니다. 스폿 자체를 찍은 사진이 아니라 같은 지형 구역의 참고 사진. "
+                      "좌표는 MMGIS 웨이포인트와 RMC 로 매칭해 얻었습니다."),
         })
         print(f"  {sp['name']:14s} RMC {m.get('rmc'):8s} 거리 {d:7.0f} m  sol {m['sol']} {m['camera']}")
 
     if args.dry_run:
-        print("\n--dry-run: 파일을 쓰지 않았다")
+        print("\n--dry-run: 파일을 쓰지 않았습니다")
         return 0
 
     POV.write_text(json.dumps(pov, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")

@@ -4,9 +4,9 @@
 배경
 ----
 `data/equipment.json` 의 L 은 공구·시료통 등 '몸 밖 적재 하중'만 담고 있고
-수트와 PLSS 질량은 M 에도 L 에도 들어 있지 않다(기성 Pandolf 관례).
+수트와 PLSS 질량은 M 에도 L 에도 들어 있지 않습니다(기성 Pandolf 관례).
 수트 질량을 L 에 넣는 시나리오에서 대사율, 산소 소모, 보행 가능 거리,
-복귀 반경이 어떻게 달라지는지 수치로 비교한다.
+복귀 반경이 어떻게 달라지는지 수치로 비교합니다.
 
 모델 (docs/1_model_spec_handoff.md §1~§3)
 ----
@@ -16,8 +16,8 @@
   보행거리 = v · 지속시간                    # m
   복귀 반경 = (보행거리 - MAXWB·0.15) / 2    # m, 예비분 15%, 왕복이므로 2 로 나눔
 
-데모는 보행거리 대신 상수 MAXWB=2000 m 를 쓴다. 이 스크립트는 상수를 쓰지 않고
-대사율에서 보행거리를 유도해, 상수가 하중 변화에 반응하지 못하는 범위를 보여 준다.
+데모는 보행거리 대신 상수 MAXWB=2000 m 를 씁니다. 이 스크립트는 상수를 쓰지 않고
+대사율에서 보행거리를 유도해, 상수가 하중 변화에 반응하지 못하는 범위를 보여 줍니다.
 
 실행
 ----
@@ -31,7 +31,7 @@ import json
 from pathlib import Path
 import sys
 
-# Windows 기본 코드페이지(cp949)에서 — 같은 문자가 깨지지 않게 한다.
+# Windows 기본 코드페이지(cp949)에서 — 같은 문자가 깨지지 않게 합니다.
 try:
     sys.stdout.reconfigure(encoding="utf-8")
 except AttributeError:
@@ -47,7 +47,7 @@ KJ_PER_L_O2 = 348.0
 
 
 def pandolf_watts(mass_kg: float, load_kg: float, speed_ms: float, grade_pct: float) -> float:
-    """Pandolf 대사율(W). 경사항에만 화성 중력비를 적용한다(모델스펙 §1)."""
+    """Pandolf 대사율(W). 경사항에만 화성 중력비를 적용합니다(모델스펙 §1)."""
     term_stand = 1.5 * mass_kg
     term_load = 2.0 * (mass_kg + load_kg) * (load_kg / mass_kg) ** 2
     term_walk = ETA * (mass_kg + load_kg) * (1.5 * speed_ms ** 2 + 0.35 * speed_ms * grade_pct * G_MARS)
@@ -74,7 +74,7 @@ def scenario_row(name: str, load_kg: float, mass_kg: float, speed_ms: float, gra
 def main() -> int:
     ap = argparse.ArgumentParser(description="수트 질량의 하중 반영 영향 계산")
     ap.add_argument("--speed", type=float, default=1.0, help="보행 속도 m/s (기본 1.0)")
-    ap.add_argument("--grade", type=float, default=0.0, help="경사 %% (복귀 구간은 0 으로 둔다)")
+    ap.add_argument("--grade", type=float, default=0.0, help="경사 %% (복귀 구간은 0 으로 둡니다)")
     ap.add_argument("--out", type=Path, default=REPO / "docs" / "suit_mass_impact.md")
     args = ap.parse_args()
 
@@ -124,10 +124,10 @@ def main() -> int:
         md.append("| " + " | ".join(str(r[c]) for c in cols) + " |")
     md += ["",
            f"- 데모 상수 `MAXWB = {MAXWB_M:.0f} m` 로 계산한 만충 복귀 반경은 "
-           f"{(MAXWB_M - MAXWB_M * RESERVE) / 2:.0f} m 이고 하중과 무관하게 고정된다.",
+           f"{(MAXWB_M - MAXWB_M * RESERVE) / 2:.0f} m 이고 하중과 무관하게 고정됩니다.",
            f"- 현재 기준(L = {base_l:.0f} kg) 대사율에서 유도한 보행거리는 {base['보행거리(m)']:.0f} m.",
-           "- 하중이 늘면 대사율과 산소 소모가 늘어 보행거리와 복귀 반경이 함께 줄어든다. "
-           "데모가 상수를 쓰는 동안에는 이 감소가 반영되지 않는다."]
+           "- 하중이 늘면 대사율과 산소 소모가 늘어 보행거리와 복귀 반경이 함께 줄어듭니다. "
+           "데모가 상수를 쓰는 동안에는 이 감소가 반영되지 않습니다."]
     args.out.write_text("\n".join(md) + "\n", encoding="utf-8")
     print(f"\n문서 저장: {args.out.relative_to(REPO)}")
     return 0

@@ -2,15 +2,15 @@
 # -*- coding: utf-8 -*-
 """CI 가 돌리는 검증들이 표준 라이브러리만으로 도는지 확인.
 
-CI 는 의존성을 설치하지 않는다. numpy·pandas 가 필요한 스크립트를 CI 단계에 넣으면
-`ModuleNotFoundError` 로 죽는다. 실제로 그렇게 한 번 깨졌다
-(`docs/15_path_integral.md`). 그래서 그 조건을 검사로 남긴다.
+CI 는 의존성을 설치하지 않습니다. numpy·pandas 가 필요한 스크립트를 CI 단계에 넣으면
+`ModuleNotFoundError` 로 죽습니다. 실제로 그렇게 한 번 깨졌다
+(`docs/15_path_integral.md`). 그래서 그 조건을 검사로 남깁니다.
 
-방법은 두 가지를 겹친다.
+방법은 두 가지를 겹칩니다.
 1. **임포트 차단** — `numpy`·`pandas`·`scipy` 자리에 바로 ImportError 를 내는 모듈을
-   놓고 `PYTHONPATH` 앞에 둔다. 전이 의존까지 걸린다.
+   놓고 `PYTHONPATH` 앞에 둡니다. 전이 의존까지 걸립니다.
 2. **워크플로 대조** — `.github/workflows/tests.yml` 의 `run:` 명령을 읽어, 거기 적힌
-   것과 같은 목록을 검사한다. 단계가 늘어나면 이 검사도 따라 늘어난다.
+   것과 같은 목록을 검사합니다. 단계가 늘어나면 이 검사도 따라 늘어납니다.
 
 실행
   python scripts/check_stdlib_only.py
@@ -40,9 +40,9 @@ SELF = os.path.basename(os.path.abspath(__file__))
 
 
 def workflow_commands() -> list[list[str]]:
-    """워크플로의 `run: python scripts/...` · `tests/...` 명령 목록. 자기 자신은 뺀다.
+    """워크플로의 `run: python scripts/...` · `tests/...` 명령 목록. 자기 자신은 뺍니다.
 
-    이 스크립트도 워크플로 단계이므로 빼지 않으면 자기를 다시 불러 재귀한다.
+    이 스크립트도 워크플로 단계이므로 빼지 않으면 자기를 다시 불러 재귀합니다.
     """
     with open(WORKFLOW, encoding="utf-8") as fh:
         text = fh.read()
@@ -85,7 +85,7 @@ def check(reverse: bool) -> int:
         blocker = make_blocker(tmp)
 
         if reverse:
-            # 반대 방향 시험 — numpy 를 쓰는 스크립트를 넣으면 잡아내야 한다
+            # 반대 방향 시험 — numpy 를 쓰는 스크립트를 넣으면 잡아내야 합니다
             probe = os.path.join(REPO, "scripts", "_stdlib_probe_tmp.py")
             with open(probe, "w", encoding="utf-8") as fh:
                 fh.write("import numpy\nprint('numpy loaded')\n")
@@ -119,8 +119,8 @@ def check(reverse: bool) -> int:
             for name, why in bad:
                 print(f"FAIL  {name} — {why}")
             print()
-            print("CI 는 의존성을 설치하지 않는다. 위 단계는 표준 라이브러리만 쓰도록 "
-                  "고치거나, 워크플로에서 빼야 한다.")
+            print("CI 는 의존성을 설치하지 않습니다. 위 단계는 표준 라이브러리만 쓰도록 "
+                  "고치거나, 워크플로에서 빼야 합니다.")
             return 1
         print(f"워크플로 {len(cmds)}단계 전부 표준 라이브러리만으로 통과")
         return 0

@@ -3,9 +3,9 @@
 
 배경
 ----
-기존 데모는 만충 보행거리를 상수 `MAXWB = 2000 m` 로 두고 복귀 반경을 계산했다.
-이 방식은 하중이나 경사가 바뀌어도 반경이 변하지 않는다.
-변경안은 남은 산소량과 대사율에서 보행 가능 거리를 유도한다.
+기존 데모는 만충 보행거리를 상수 `MAXWB = 2000 m` 로 두고 복귀 반경을 계산했습니다.
+이 방식은 하중이나 경사가 바뀌어도 반경이 변하지 않습니다.
+변경안은 남은 산소량과 대사율에서 보행 가능 거리를 유도합니다.
 
   기존: rangeLeft = MAXWB · (o2 / TANK),  반경 = (rangeLeft − MAXWB·0.15) / 2
   변경: 귀환소요 = (현재거리 / 분당보행거리) · 산소소모율
@@ -13,13 +13,13 @@
         반경 = 현재거리 + (여유 / 산소소모율) · 분당보행거리 / 2
 
 이 스크립트는 데모의 시뮬레이션 루프를 그대로 재현해, 두 방식의
-회차 지점(돌아서는 거리)과 복귀 완료 시 산소 잔량을 비교한다.
+회차 지점(돌아서는 거리)과 복귀 완료 시 산소 잔량을 비교합니다.
 
 데모 축척
 ----
 1 틱 = 3분, 보행은 틱마다 `speed · 3 · 2` m 진행. 속도 1.0 m/s 에서 틱당 6 m 이고,
-분당 보행거리는 `speed · 2` m/min 에 해당한다. 공간 축척을 압축한 데모 설정이므로
-변경안도 같은 축척을 사용한다.
+분당 보행거리는 `speed · 2` m/min 에 해당합니다. 공간 축척을 압축한 데모 설정이므로
+변경안도 같은 축척을 사용합니다.
 
 실행
 ----
@@ -37,7 +37,7 @@ REPO = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from consumable_rates import hours_by_consumable      # noqa: E402  소모품별 물리 소모율
 
-# Windows 기본 코드페이지(cp949)에서 — 같은 문자가 깨지지 않게 한다.
+# Windows 기본 코드페이지(cp949)에서 — 같은 문자가 깨지지 않게 합니다.
 try:
     sys.stdout.reconfigure(encoding="utf-8")
 except AttributeError:
@@ -70,7 +70,7 @@ def pandolf(mass: float, load: float, speed: float, grade: float) -> float:
 
 def simulate(mass: float, load: float, speed: float, grade: float, mode: str,
              space_scale: float = 1.0 / 30.0, max_ticks: int = 200000) -> dict:
-    """데모 루프 재현. 목표는 멀리 있다고 보고 반경에서 회차하도록 둔다."""
+    """데모 루프 재현. 목표는 멀리 있다고 보고 반경에서 회차하도록 둡니다."""
     o2, walked, returning, turn_at = TANK, 0.0, False, None
     cons = {"fw": 1.0, "co": 1.0, "ba": 1.0}
     frac = {"o2": 1.0, "fw": 1.0, "co": 1.0, "ba": 1.0}      # rates 모드 전용
@@ -95,7 +95,7 @@ def simulate(mass: float, load: float, speed: float, grade: float, mode: str,
             if not returning:
                 bind_at_turn = bind
         elif mode == "rates":
-            # 소모품마다 물리 소모율이 달라 지속시간이 각각 다르다(consumable_rates.py)
+            # 소모품마다 물리 소모율이 달라 지속시간이 각각 다릅니다(consumable_rates.py)
             pace = speed * 60.0 * space_scale
             mw_back = pandolf(mass, load, speed, 0.0)
             hrs_back = hours_by_consumable(mw_back * W_TO_BTU)
@@ -109,7 +109,7 @@ def simulate(mass: float, load: float, speed: float, grade: float, mode: str,
             range_left = MAXWB * (o2 / TANK)
             radius = max(0.0, (range_left - MAXWB * RESERVE) / 2.0)
         else:
-            # 귀환 소요 산소와 예비분을 먼저 확보하고 남은 여유로 전진 가능 거리를 정한다
+            # 귀환 소요 산소와 예비분을 먼저 확보하고 남은 여유로 전진 가능 거리를 정합니다
             pace = speed * 60.0 * space_scale                      # 데모 축척: m/min
             need_back = (walked / pace) * rate      # 현 지점에서 기지까지 돌아갈 산소
             spare = o2 - TANK * RESERVE - need_back
@@ -179,8 +179,8 @@ def main() -> int:
             extra = f"  제약={r['제약 소모품']}" if mode in ("multi", "rates") else ""
             print(f"{name:28s} {label:10s} {r['회차거리(m)']:>12.0f} "
                   f"{r['복귀시 산소(%)']:>14.1f}  {'예' if r['완주'] else '아니오'}{extra}")
-    print("\n기본 하중에서 두 방식의 회차 거리가 비슷하면 변경이 기준 시나리오를 보존한다는 뜻이다.")
-    print("하중이 커질 때 상수 방식의 회차 거리가 그대로면 하중에 반응하지 않는다는 뜻이다.")
+    print("\n기본 하중에서 두 방식의 회차 거리가 비슷하면 변경이 기준 시나리오를 보존한다는 뜻입니다.")
+    print("하중이 커질 때 상수 방식의 회차 거리가 그대로면 하중에 반응하지 않는다는 뜻입니다.")
     return 0
 
 

@@ -4,14 +4,14 @@
 지표 의미
 ----
 `weights.json` 이 S5 를 "로버 현장 근접(in-situ 검증)", 순위 5, ROC 가중치 0.04 로
-이미 정의해 두었다. 근거는 "직접검출은 신뢰도 최고이지만 로버가 간 곳 근처만 덮으므로
-가중치는 낮게, 있으면 보너스"다. 이 스크립트는 그 정의를 따르며 방향을 새로 정하지 않는다.
+이미 정의해 두었습니다. 근거는 "직접검출은 신뢰도 최고이지만 로버가 간 곳 근처만 덮으므로
+가중치는 낮게, 있으면 보너스"입니다. 이 스크립트는 그 정의를 따르며 방향을 새로 정하지 않습니다.
 
 점수 환산
 ----
-칸 중심에서 가장 가까운 Perseverance 웨이포인트까지의 거리로 0\\~4 를 매긴다.
+칸 중심에서 가장 가까운 Perseverance 웨이포인트까지의 거리로 0\\~4 를 매깁니다.
 `weights.json` 의 `_score_scale`(0 없음 / 1 약한 간접 / 2 궤도 암시 / 3 강한 궤도·분광 /
-4 로버 현장 확인)에 맞춰, 거리가 가까울수록 "현장 확인"에 가깝다고 본다.
+4 로버 현장 확인)에 맞춰, 거리가 가까울수록 "현장 확인"에 가깝다고 봅니다.
 
 | 최근접 거리 | S5 | 뜻 |
 |---|---|---|
@@ -21,23 +21,23 @@
 | ≤ 1,000 m | 1 | 약한 간접 근접 |
 | > 1,000 m | 0 | 근접 근거 없음 |
 
-0 은 "미관측"이 아니라 "근접 없음"이라는 관측 결과다. 트래버스 좌표가 전 구간 공개되어
-있으므로 모든 칸에서 판정할 수 있고, 그래서 null 이 아니라 0 으로 넣는다.
+0 은 "미관측"이 아니라 "근접 없음"이라는 관측 결과입니다. 트래버스 좌표가 전 구간 공개되어
+있으므로 모든 칸에서 판정할 수 있고, 그래서 null 이 아니라 0 으로 넣습니다.
 
 점수 재계산
 ----
-`build_grid.py` 와 같은 식을 쓴다.
+`build_grid.py` 와 같은 식을 씁니다.
 
     score = Σ(wᵢ·Sᵢ, 투입된 i) / Σ(wᵢ, 투입된 i) / 4 × 100
 
 S5 가 들어오면 분모의 가중치 합이 늘어나므로, 근접 근거가 없는 칸은 점수가 조금 내려가고
-트래버스 근처 칸은 올라간다. 실행 결과로 그 변화를 출력한다.
+트래버스 근처 칸은 올라갑니다. 실행 결과로 그 변화를 출력합니다.
 
 실행
 ----
-  python scripts/add_s5.py --dry-run     # 변화만 계산하고 파일은 쓰지 않는다
+  python scripts/add_s5.py --dry-run     # 변화만 계산하고 파일은 쓰지 않습니다
   python scripts/add_s5.py               # grid.geojson, grid.js 갱신
-  python scripts/add_s5.py --refresh     # 웨이포인트를 다시 받는다
+  python scripts/add_s5.py --refresh     # 웨이포인트를 다시 받습니다
 """
 
 from __future__ import annotations
@@ -49,7 +49,7 @@ import urllib.request
 from pathlib import Path
 import sys
 
-# Windows 기본 코드페이지(cp949)에서 — 같은 문자가 깨지지 않게 한다.
+# Windows 기본 코드페이지(cp949)에서 — 같은 문자가 깨지지 않게 합니다.
 try:
     sys.stdout.reconfigure(encoding="utf-8")
 except AttributeError:
@@ -195,7 +195,7 @@ def main() -> int:
     print(f"  10점 구간 분포(투입 후): {band(after)}")
 
     if args.dry_run:
-        print("\n--dry-run: 파일을 쓰지 않았다")
+        print("\n--dry-run: 파일을 쓰지 않았습니다")
         return 0
 
     meta = grid.setdefault("_meta", {})
