@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""README 의 격자·복귀·경로 적분 숫자를 다시 계산해 대조한다.
+"""README 의 격자·복귀·경로 적분 숫자를 다시 계산해 대조합니다.
 
-`check_numbers.py` 는 가중치 표만 본다. 이 스크립트는 복귀 반경·도달 칸·경로 적분
-쪽 숫자를 본다. 원본 데이터 없이 `grid.geojson` 과 모델 상수만으로 수 초에 끝난다.
+`check_numbers.py` 는 가중치 표만 봅니다. 이 스크립트는 복귀 반경·도달 칸·경로 적분
+쪽 숫자를 봅니다. 원본 데이터 없이 `grid.geojson` 과 모델 상수만으로 수 초에 끝납니다.
 
   python scripts/check_grid_numbers.py            # 대조
   python scripts/check_grid_numbers.py --reverse   # 반대 방향 시험
@@ -31,7 +31,7 @@ except AttributeError:
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 README = os.path.join(REPO, "README.md")
 LOAD, SPEED, STATION = 20.0, 1.0, 180.0
-# README 의 "프로필만 바꾼 결과" 표가 쓰는 한 지점. profile_check.py 와 같은 값이어야 한다.
+# README 의 "프로필만 바꾼 결과" 표가 쓰는 한 지점. profile_check.py 와 같은 값이어야 합니다.
 PROF_SLOPE, PROF_LOAD = 15.0, 25.0
 PROF_ROWS = [("기본 80kg · 34세 · VO2peak 37.5", {}),
              ("55kg · 28세 · VO2peak 42", dict(mass=55, age=28, vo2peak=42)),
@@ -47,7 +47,7 @@ def flat_cells():
 
 
 def computed() -> dict:
-    """README 에 적힌 값들을 코드로 다시 구한다."""
+    """README 에 적힌 값들을 코드로 다시 구합니다."""
     cells, _, _, _, _ = load_lattice()
     d = grid_distances()
     prof = build_profile()
@@ -75,7 +75,7 @@ def computed() -> dict:
     out["경로적분 유산소만 잠김(칸)"] = base["lock_aero"]
     out["경로적분 둘다 잠김(칸)"] = base["lock_both"]
     out["경로적분 경로끊김(칸)"] = base["blocked"]
-    # 점검표 4·5·7 행. 고도를 넣은 뒤 이 세 줄이 옛 값으로 남아 대조를 빠져나갔다.
+    # 점검표 4·5·7 행. 고도를 넣은 뒤 이 세 줄이 옛 값으로 남아 대조를 빠져나갔습니다.
     for ld in (10.0, 30.0, 40.0):
         out[f"경로적분 하중{ld:.0f}kg(칸)"] = PI.run(prof, ld, SPEED, STATION, lat)["ok"]
     for st in (0.0, 120.0, 300.0):
@@ -98,7 +98,7 @@ def computed() -> dict:
     out["격자 칸 수"] = len(cells)
 
     # 점수 분포 표. README 가 "grid.geojson 을 읽어 다시 집계한 값. 모두 (코드)" 라고
-    # 적어 둔 표인데 대조하지 않아, 값을 바꿔도 아무 검사가 잡지 못했다(2026-12-06 확인).
+    # 적어 둔 표인데 대조하지 않아, 값을 바꿔도 아무 검사가 잡지 못했습니다(2026-12-06 확인).
     import json as _json
     raw = _json.loads((pathlib.Path(REPO) / "grid.geojson").read_text(encoding="utf-8"))
     props = [f["properties"] for f in raw["features"]]
@@ -108,7 +108,7 @@ def computed() -> dict:
         out[f"{key} 채워진 칸"] = len(vals)
         out[f"{key} 채움 비율(%)"] = round(len(vals) / n_all * 100, 1)
         out[f"{key} 최소"] = round(min(vals), 1 if key != "score" else 1)
-        # README 가 적는 자릿수에 맞춘다(S1·S2·S5 는 둘째, score 는 첫째 자리).
+        # README 가 적는 자릿수에 맞춥니다(S1·S2·S5 는 둘째, score 는 첫째 자리).
         out[f"{key} 평균"] = round(sum(vals) / len(vals), 1 if key == "score" else 2)
         out[f"{key} 최대"] = round(max(vals), 1)
     out["S1 null 칸"] = sum(1 for p in props if p.get("S1") is None)
@@ -116,7 +116,7 @@ def computed() -> dict:
         out[f"S1 {pt}점 칸"] = sum(1 for p in props if p.get("S1") == pt)
 
     # 프로필 표(경사 15°·하중 25kg). profile_check.py 가 계산해 찍기만 하던 값들이라
-    # README 가 틀어져도 아무 검사가 잡지 못했다. 2026-12-06 에 대조 항목으로 넣었다.
+    # README 가 틀어져도 아무 검사가 잡지 못했습니다. 2026-12-06 에 대조 항목으로 넣었습니다.
     g_pct = grade_pct(PROF_SLOPE)
     for labl, kw in PROF_ROWS:
         pr = build_profile(**kw)
@@ -129,7 +129,7 @@ def computed() -> dict:
 
 
 def expected_from_readme(text: str) -> dict:
-    """README 본문에서 같은 값들을 뽑는다."""
+    """README 본문에서 같은 값들을 뽑습니다."""
     def num(pat, cast=int, label=""):
         m = re.search(pat, text)
         if not m:
@@ -177,8 +177,8 @@ def expected_from_readme(text: str) -> dict:
         e[f"{key} 최소"] = float(mm.group(3))
         e[f"{key} 평균"] = float(mm.group(4))
         e[f"{key} 최대"] = float(mm.group(5))
-    # 분포 열은 S1 줄 안에서만 본다. "1점 N칸" 은 S2 줄에도 있어 범위를 좁히지 않으면
-    # 엉뚱한 줄을 물 수 있다.
+    # 분포 열은 S1 줄 안에서만 봅니다. "1점 N칸" 은 S2 줄에도 있어 범위를 좁히지 않으면
+    # 엉뚱한 줄을 물 수 있습니다.
     s1_line = next((ln for ln in text.split("\n") if ln.startswith("| S1 |")), "")
     if not s1_line:
         raise LookupError("README 점수 분포 표의 S1 줄을 찾지 못함")
@@ -195,15 +195,15 @@ def expected_from_readme(text: str) -> dict:
     e["경로적분 유산소만 잠김(칸)"] = num(r"한계로만 ([\d,]+)칸", label="유산소만")
     e["경로적분 둘다 잠김(칸)"] = num(r"둘 다 ([\d,]+)칸", label="둘다")
     e["경로적분 경로끊김(칸)"] = num(r"경로가 끊겨 못 가는 칸은 ([\d,]+)개", label="경로끊김")
-    # 점검표 4·5·7 행. 같은 문구의 표가 둘 있다 — 평지 가정(personal_grid, 8항목)과
-    # 경로 적분(11항목). 뒤쪽 표만 봐야 하므로 "경로 적분이 평지 가정보다" 행 뒤로 자른다.
+    # 점검표 4·5·7 행. 같은 문구의 표가 둘 있습니다. 평지 가정(personal_grid, 8항목)과
+    # 경로 적분(11항목). 뒤쪽 표만 봐야 하므로 "경로 적분이 평지 가정보다" 행 뒤로 자릅니다.
     cut = text.find("경로 적분이 평지 가정보다")
     tail = text[cut:] if cut >= 0 else ""
     m4 = re.search(r"하중을 늘리면 도달 칸이 줄어드는가 \| ([\d,]+) → ([\d,]+) → ([\d,]+) → ([\d,]+)", tail)
     if m4:
         for ld, g in zip((10, 20, 30, 40), m4.groups()):
             if ld == 20:
-                continue                      # 기본값은 위에서 이미 대조한다
+                continue                      # 기본값은 위에서 이미 대조합니다
             e[f"경로적분 하중{ld}kg(칸)"] = int(g.replace(",", ""))
     m5 = re.search(r"작업 시간을 늘리면 도달 칸이 줄어드는가 \| ([\d,]+) → ([\d,]+) → ([\d,]+) → ([\d,]+)", tail)
     if m5:
@@ -235,10 +235,10 @@ def run(reverse: bool) -> int:
         return 1
 
     if reverse:
-        # 반대 방향 시험 — README 숫자를 일부러 틀리게 바꾸면 잡아내야 한다
+        # 반대 방향 시험 — README 숫자를 일부러 틀리게 바꾸면 잡아내야 합니다
         broken = text.replace("**782칸(25.5%)**", "**999칸(25.5%)**", 1)
         if broken == text:
-            print("FAIL  반대 방향 시험용 문장을 찾지 못했다")
+            print("FAIL  반대 방향 시험용 문장을 찾지 못했습니다")
             return 1
         w2 = expected_from_readme(broken)
         caught = w2["작업180분 잠김(칸)"] != got["작업180분 잠김(칸)"]

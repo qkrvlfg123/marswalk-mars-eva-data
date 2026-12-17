@@ -34,7 +34,7 @@ for im in imgs:
     out.append({"sol": sol, "camera": cam,
                 "date": im.get("date_taken_utc"), "img": pic,
                 # 출처 표기와 후속 위치 매칭용 메타. site/drive 는 로버 국지 좌표 프레임 번호이고
-                # 위경도는 API 가 주지 않는다. 트래버스 좌표표와 맞춰야 지도에 올릴 수 있다.
+                # 위경도는 API 가 주지 않습니다. 트래버스 좌표표와 맞춰야 지도에 올릴 수 있습니다.
                 "credit": im.get("credit"), "imageid": im.get("imageid"),
                 "title": im.get("title"), "site": im.get("site"), "drive": im.get("drive")})
 

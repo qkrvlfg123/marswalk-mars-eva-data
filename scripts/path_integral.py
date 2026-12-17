@@ -1,40 +1,40 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""경로 적분 복귀 판정 — 평지 가정을 버리고 실제 경로의 경사를 따라 적분한다.
+"""경로 적분 복귀 판정 — 평지 가정을 버리고 실제 경로의 경사를 따라 적분합니다.
 
 왜
 --
-`personal_grid.py` 의 복귀 반경은 **평지 보행 대사율**로 계산한다. 칸별 경사는
-유산소 한계 판정에만 쓰고 경로를 따라 적분하지 않으므로, 반경은 낙관적인 값이다.
-오르막이 섞인 실제 경로는 같은 거리에서 소모품을 더 쓴다. 여기서 그 차이를 센다.
+`personal_grid.py` 의 복귀 반경은 **평지 보행 대사율**로 계산합니다. 칸별 경사는
+유산소 한계 판정에만 쓰고 경로를 따라 적분하지 않으므로, 반경은 낙관적인 값입니다.
+오르막이 섞인 실제 경로는 같은 거리에서 소모품을 더 씁니다. 여기서 그 차이를 셉니다.
 
 하는 일
 -------
-1. 격자(62×62, 160 m)에서 기지 칸을 찾아 8방향 인접 그래프를 만든다.
+1. 격자(62×62, 160 m)에서 기지 칸을 찾아 8방향 인접 그래프를 만듭니다.
 2. 간선 비용 = 그 구간을 **왕복**하는 대사 에너지. 경사는 두 칸의 고도차에서 부호 있게
-   구하고, 암석 피복은 저장소가 정한 규칙 `×(1 + 2·rock)` 을 그대로 쓴다.
+   구하고, 암석 피복은 저장소가 정한 규칙 `×(1 + 2·rock)` 을 그대로 씁니다.
    경사 25° 초과는 통행 차단.
-3. 기지에서 모든 칸으로 Dijkstra 를 돌려 **최소 에너지 경로**를 얻는다.
+3. 기지에서 모든 칸으로 Dijkstra 를 돌려 **최소 에너지 경로**를 얻습니다.
 4. 가는 길과 오는 길의 소모품 소비 분율을 **따로** 구간마다 누적하고, 목적지 작업
-   시간 소비를 더해 예비분 15% 를 남기는지 본다.
-5. 경로 구간의 최대 %VO2 로 유산소 가능 여부를 함께 본다.
+   시간 소비를 더해 예비분 15% 를 남기는지 봅니다.
+5. 경로 구간의 최대 %VO2 로 유산소 가능 여부를 함께 봅니다.
 
 설계 판단 (명시)
 ----------------
-· **경로는 에너지 최소로 고른다.** 제약 소모품은 사람·조건에 따라 바뀌므로 네 개를
-  동시에 최소화하는 경로는 정의되지 않는다. 물리적 동인인 대사 에너지를 목적함수로
-  두고, 네 소모품은 그 경로 위에서 사후 평가한다.
-· **경사에 부호가 있다.** 칸마다 DEM 평균 고도 `elev_m` 이 있어(`scripts/add_elevation.py`)
-  구간 경사를 `(고도차 / 수평거리)` 로 부호 있게 쓴다. 가는 길이 오르막이면 오는 길은
-  내리막이고, 소모품 소비가 두 방향에서 다르다. 2026-12-06 이전에는 고도가 없어 왕복
-  양쪽에 같은 크기의 경사를 물렸고, 그만큼 보수적으로 치우쳐 있었다.
-· **내리막에는 바닥을 둔다.** Pandolf 원식은 급한 내리막에서 음수를 낸다(경사 -20% 에서
+· **경로는 에너지 최소로 고릅니다.** 제약 소모품은 사람·조건에 따라 바뀌므로 네 개를
+  동시에 최소화하는 경로는 정의되지 않습니다. 물리적 동인인 대사 에너지를 목적함수로
+  두고, 네 소모품은 그 경로 위에서 사후 평가합니다.
+· **경사에 부호가 있습니다.** 칸마다 DEM 평균 고도 `elev_m` 이 있어(`scripts/add_elevation.py`)
+  구간 경사를 `(고도차 / 수평거리)` 로 부호 있게 씁니다. 가는 길이 오르막이면 오는 길은
+  내리막이고, 소모품 소비가 두 방향에서 다릅니다. 2026-12-06 이전에는 고도가 없어 왕복
+  양쪽에 같은 크기의 경사를 물렸고, 그만큼 보수적으로 치우쳐 있었습니다.
+· **내리막에는 바닥을 둡니다.** Pandolf 원식은 급한 내리막에서 음수를 냅니다(경사 -20% 에서
   -99 W). 걸어 내려가며 에너지를 만들 수는 없으므로 서 있을 때의 대사율(1.5·M)을
-  바닥으로 둔다(`biomodel.metabolic_W`). 이 격자에서 구간 경사의 99%가 ±12.4% 안이라
-  바닥에 닿는 구간은 1% 안팎이다.
-· **왕복은 같은 경로로 돌아온다고 본다.** 한 구간의 왕복 비용 `E(+경사) + E(-경사)` 는
+  바닥으로 둡니다(`biomodel.metabolic_W`). 이 격자에서 구간 경사의 99%가 ±12.4% 안이라
+  바닥에 닿는 구간은 1% 안팎입니다.
+· **왕복은 같은 경로로 돌아온다고 봅니다.** 한 구간의 왕복 비용 `E(+경사) + E(-경사)` 는
   방향을 뒤집어도 같으므로, 그 값을 간선 가중치로 두면 Dijkstra 가 **왕복 에너지가
-  최소인 경로**를 바로 준다.
+  최소인 경로**를 바로 줍니다.
 
 실행
 ----
@@ -88,19 +88,19 @@ def seg_len(dr, dc, dx, dy):
 
 
 def dijkstra(cells, idx, base, dx, dy, prof, load, speed, cost="energy"):
-    """기지에서 모든 칸으로 **왕복 대사 에너지가 최소**인 경로. 경로 위 지표를 누적한다.
+    """기지에서 모든 칸으로 **왕복 대사 에너지가 최소**인 경로. 경로 위 지표를 누적합니다.
 
-    경사에 부호가 있다
+    경사에 부호가 있습니다
     -------------------
     칸마다 DEM 평균 고도 `elev_m` 이 있으므로(`scripts/add_elevation.py`) 구간 경사를
-    `(고도차 / 수평거리)` 로 **부호 있게** 쓴다. 가는 길이 오르막이면 오는 길은 내리막이다.
+    `(고도차 / 수평거리)` 로 **부호 있게** 씁니다. 가는 길이 오르막이면 오는 길은 내리막입니다.
 
-    간선 가중치는 **왕복 에너지**다. 같은 경로로 돌아오므로 한 구간의 왕복 비용은
-    `E(+경사) + E(-경사)` 이고, 이 값은 방향을 뒤집어도 같다(대칭). 그래서 Dijkstra 를
-    그대로 쓸 수 있고, 얻는 경로는 왕복 에너지가 최소인 경로다.
+    간선 가중치는 **왕복 에너지**입니다. 같은 경로로 돌아오므로 한 구간의 왕복 비용은
+    `E(+경사) + E(-경사)` 이고, 이 값은 방향을 뒤집어도 같습니다(대칭). 그래서 Dijkstra 를
+    그대로 쓸 수 있고, 얻는 경로는 왕복 에너지가 최소인 경로입니다.
 
     내리막에서 Pandolf 원식은 음수를 내므로 `biomodel.metabolic_W()` 의 바닥(서 있을 때의
-    대사율)을 쓴다.
+    대사율)을 씁니다.
 
     누적하는 것
       frac_out[k] / frac_back[k] : 소모품 k 의 소비 분율 (가는 길 / 오는 길)
@@ -109,9 +109,9 @@ def dijkstra(cells, idx, base, dx, dy, prof, load, speed, cost="energy"):
       max_slope  : 지나는 칸의 최대 경사(크기, 통행 차단 확인용)
       climb_m    : 가는 길의 누적 상승고도
 
-    `cost` 는 무엇을 최소화할지 고른다. "energy" 가 기본이고, "o2" 는 왕복 산소 소비
-    분율을 최소화한다. 검증 [11] 이 둘을 비교해 **에너지 최소 경로가 산소로도 최소인지**
-    확인한다.
+    `cost` 는 무엇을 최소화할지 고릅니다. "energy" 가 기본이고, "o2" 는 왕복 산소 소비
+    분율을 최소화합니다. 검증 [11] 이 둘을 비교해 **에너지 최소 경로가 산소로도 최소인지**
+    확인합니다.
     """
     n = len(cells)
     INF = float("inf")
@@ -145,7 +145,7 @@ def dijkstra(cells, idx, base, dx, dy, prof, load, speed, cost="energy"):
             if cost == "energy":
                 nd = d + (mw_out + mw_back) * t_hr     # 왕복 에너지 (대칭)
             elif cost == "o2":
-                # 왕복 산소 소비 분율. 이것도 방향 대칭이라 Dijkstra 가 그대로 쓰인다.
+                # 왕복 산소 소비 분율. 이것도 방향 대칭이라 Dijkstra 가 그대로 쓰입니다.
                 nd = d + t_hr * (1.0 / hours_by_consumable(mw_out * W_TO_BTU)["o2"]
                                  + 1.0 / hours_by_consumable(mw_back * W_TO_BTU)["o2"])
             else:
@@ -169,7 +169,7 @@ def dijkstra(cells, idx, base, dx, dy, prof, load, speed, cost="energy"):
 
 
 def judge(cells, acc, best, prof, station_min):
-    """왕복 + 작업 시간이 예비분을 남기는지 칸마다 본다."""
+    """왕복 + 작업 시간이 예비분을 남기는지 칸마다 봅니다."""
     h_st = hours_by_consumable(NOMINAL_BTU)
     st_frac = {k: (station_min / 60.0) / h_st[k] for k in h_st}
     limit = 1.0 - RESERVE
@@ -248,8 +248,8 @@ def compare_flat(load, speed, station_min):
         print(f"{labl:<28}{f['ok']:>9,}칸{p['ok']:>9,}칸{d:>+9,}칸"
               f"{(p['ok']-f['ok'])/len(cells)*100:>+8.1f}")
     print()
-    print("평지 가정은 경로의 오르내림을 빼고 재므로 더 많은 칸을 열어 준다.")
-    print("경로 적분은 칸별 고도로 구간마다 부호 있는 경사를 물리고 왕복을 따로 더한다.")
+    print("평지 가정은 경로의 오르내림을 빼고 재므로 더 많은 칸을 열어 줍니다.")
+    print("경로 적분은 칸별 고도로 구간마다 부호 있는 경사를 물리고 왕복을 따로 더합니다.")
     return rows
 
 
@@ -280,7 +280,7 @@ def verify(load, speed, station_min):
     print(f"    {rows}행 × {cols}열 = {rows*cols:,} 자리에 {len(cells):,}칸 "
           f"→ {'PASS' if rows*cols >= len(cells) else 'FAIL'}")
     if rows * cols < len(cells):
-        fails.append("격자 복원 실패 — 같은 자리에 두 칸이 들어갔다")
+        fails.append("격자 복원 실패 — 같은 자리에 두 칸이 들어갔습니다")
 
     print()
     print("[2] 경로 길이가 직선 거리보다 짧지 않은가 (삼각부등식)")
@@ -295,7 +295,7 @@ def verify(load, speed, station_min):
             bad += 1
     print(f"    직선보다 짧은 경로 {bad}개 → {'PASS' if bad == 0 else 'FAIL'}")
     if bad:
-        fails.append("경로가 직선보다 짧다 — 간선 길이 계산이 틀렸다")
+        fails.append("경로가 직선보다 짧다 — 간선 길이 계산이 틀렸습니다")
 
     print()
     print("[3] 경로 적분이 평지 가정보다 적게 열어 주는가 (같은 프로필)")
@@ -307,10 +307,10 @@ def verify(load, speed, station_min):
     print(f"    평지 가정 {f['ok']:,}칸 · 경로 적분 {p['ok']:,}칸 → "
           f"{'PASS' if p['ok'] <= f['ok'] else 'FAIL'}")
     if p["ok"] > f["ok"]:
-        fails.append("경로 적분이 평지 가정보다 많은 칸을 열었다 — 적분이 비용을 빼먹었다")
+        fails.append("경로 적분이 평지 가정보다 많은 칸을 열었습니다. 적분이 비용을 빼먹었다")
 
     print()
-    print("[4] 단조성 — 하중이 늘면 도달 칸이 줄어야 한다")
+    print("[4] 단조성 — 하중이 늘면 도달 칸이 줄어야 합니다")
     prev, mono = None, True
     for l in (10.0, 20.0, 30.0, 40.0):
         r = run(prof, l, speed, station_min, lat)
@@ -320,10 +320,10 @@ def verify(load, speed, station_min):
         prev = r["ok"]
     print(f"    단조 감소 → {'PASS' if mono else 'FAIL'}")
     if not mono:
-        fails.append("하중을 늘렸는데 도달 칸이 늘었다")
+        fails.append("하중을 늘렸는데 도달 칸이 늘었습니다")
 
     print()
-    print("[5] 단조성 — 작업 시간이 늘면 도달 칸이 줄어야 한다")
+    print("[5] 단조성 — 작업 시간이 늘면 도달 칸이 줄어야 합니다")
     prev, mono = None, True
     for st in (0.0, 120.0, 180.0, 300.0):
         r = run(prof, load, speed, st, lat)
@@ -333,7 +333,7 @@ def verify(load, speed, station_min):
         prev = r["ok"]
     print(f"    단조 감소 → {'PASS' if mono else 'FAIL'}")
     if not mono:
-        fails.append("작업 시간을 늘렸는데 도달 칸이 늘었다")
+        fails.append("작업 시간을 늘렸는데 도달 칸이 늘었습니다")
 
     print()
     print("[6] 경사 차단이 실제로 작동하는가")
@@ -344,10 +344,10 @@ def verify(load, speed, station_min):
           f"그중 도달 가능으로 센 칸 {reached_blocked}개 → "
           f"{'PASS' if reached_blocked == 0 else 'FAIL'}")
     if reached_blocked:
-        fails.append("통행 차단 칸을 도달 가능으로 셌다")
+        fails.append("통행 차단 칸을 도달 가능으로 셌습니다")
 
     print()
-    print("[7] 반대 방향 시험 — 암석 피복 규칙을 끄면 도달 칸이 늘어야 한다")
+    print("[7] 반대 방향 시험 — 암석 피복 규칙을 끄면 도달 칸이 늘어야 합니다")
     global ROCK_COEF
     keep = ROCK_COEF
     ROCK_COEF = 0.0
@@ -357,12 +357,12 @@ def verify(load, speed, station_min):
     print(f"    rock 계수 0 → {r0['ok']:,}칸 · 계수 {keep:.0f} → {r1['ok']:,}칸 → "
           f"{'PASS' if r0['ok'] >= r1['ok'] else 'FAIL'}")
     if r0["ok"] < r1["ok"]:
-        fails.append("암석 비용을 껐는데 도달 칸이 줄었다 — 규칙이 반대로 걸렸다")
+        fails.append("암석 비용을 껐는데 도달 칸이 줄었습니다. 규칙이 반대로 걸렸습니다")
     if r0["ok"] == r1["ok"]:
-        print("    (주의) 값이 같다 — 이 조건에서는 암석 규칙이 판정을 바꾸지 않는다")
+        print("    (주의) 값이 같습니다. 이 조건에서는 암석 규칙이 판정을 바꾸지 않습니다")
 
     print()
-    print("[8] 반대 방향 시험 — 프로필을 바꾸면 결과가 달라져야 한다")
+    print("[8] 반대 방향 시험 — 프로필을 바꾸면 결과가 달라져야 합니다")
     outs = []
     for labl, kw in PROFILES:
         r = run(build_profile(**kw), load, speed, station_min, lat)
@@ -370,10 +370,10 @@ def verify(load, speed, station_min):
         print(f"    {labl:<28} 도달 {r['ok']:>6,}칸")
     print(f"    서로 다른 값 {len(set(outs))}가지 → {'PASS' if len(set(outs)) > 1 else 'FAIL'}")
     if len(set(outs)) == 1:
-        fails.append("프로필을 바꿨는데 경로 적분 결과가 모두 같다")
+        fails.append("프로필을 바꿨는데 경로 적분 결과가 모두 같습니다")
 
     print()
-    print("[11] 에너지 최소 경로가 산소로도 최소인가 (목적함수를 바꿔 본다)")
+    print("[11] 에너지 최소 경로가 산소로도 최소인가 (목적함수를 바꿔 봅니다)")
     _, acc_e, _ = dijkstra(cells, idx, base, dx, dy, prof, load, speed, cost="energy")
     _, acc_o, _ = dijkstra(cells, idx, base, dx, dy, prof, load, speed, cost="o2")
     st_frac11 = hours_by_consumable(
@@ -401,7 +401,7 @@ def verify(load, speed, station_min):
     ok11 = max_rel <= 0.01 and r_o["ok"] - r_e["ok"] <= 0.01 * max(r_e["ok"], 1)
     print(f"    차이가 1% 안 → {'PASS' if ok11 else 'FAIL'}")
     if not ok11:
-        fails.append(f"에너지 최소 경로가 산소로는 최소가 아니다 "
+        fails.append(f"에너지 최소 경로가 산소로는 최소가 아닙니다 "
                      f"(최대 초과 {max_rel:.2%}, 도달 칸 {r_e['ok']} 대 {r_o['ok']})")
 
     print()
@@ -424,10 +424,10 @@ def verify(load, speed, station_min):
     print(f"    되짚은 칸 {checked9:,}개 · 순 고도차가 어긋난 칸 {bad9}개 → "
           f"{'PASS' if bad9 == 0 else 'FAIL'}")
     if bad9:
-        fails.append("경로를 따라 더한 고도차가 목적지와 기지의 고도차와 다르다")
+        fails.append("경로를 따라 더한 고도차가 목적지와 기지의 고도차와 다릅니다")
 
     print()
-    print("[10] 왕복이 비대칭인가 — 오르막으로 간 칸은 가는 길이 오는 길보다 비싸야 한다")
+    print("[10] 왕복이 비대칭인가 — 오르막으로 간 칸은 가는 길이 오는 길보다 비싸야 합니다")
     up = [(i, a) for i, a in enumerate(acc9)
           if a is not None and cells[i]["elev_m"] - be > 20.0]
     dn = [(i, a) for i, a in enumerate(acc9)
@@ -443,7 +443,7 @@ def verify(load, speed, station_min):
           f"{_st.median(rd):.3f}" if rd else "    낮은 칸 없음")
     print(f"    높은 쪽 > 1 > 낮은 쪽 → {'PASS' if ok10 else 'FAIL'}")
     if not ok10:
-        fails.append("왕복 비대칭이 고도 방향과 맞지 않는다 — 경사 부호가 반대로 걸렸다")
+        fails.append("왕복 비대칭이 고도 방향과 맞지 않습니다. 경사 부호가 반대로 걸렸습니다")
 
     print()
     if fails:
@@ -451,7 +451,7 @@ def verify(load, speed, station_min):
             print(f"FAIL  {f_}")
         return 1
     print("모두 PASS — 경로 적분이 부호 있는 경사와 암석을 물고 있고, 고도가 보존되며,")
-    print("        왕복 비대칭과 단조성의 방향이 모두 맞다.")
+    print("        왕복 비대칭과 단조성의 방향이 모두 맞습니다.")
     return 0
 
 

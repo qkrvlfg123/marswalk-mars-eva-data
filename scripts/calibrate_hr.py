@@ -34,12 +34,12 @@ def find_col(cols, *keys):
     return None
 
 def pick_version_dir(data_dir):
-    """같은 자료의 버전 폴더가 여러 개면 가장 높은 버전만 쓴다.
+    """같은 자료의 버전 폴더가 여러 개면 가장 높은 버전만 씁니다.
 
     PhysioNet 자료를 1.0.0 과 1.0.1 두 폴더로 받아 두면 glob 이 둘을 다 읽어 같은 검사를
-    두 번 센다. 표본이 2배가 되고 검사 건수도 2배가 된다. 두 버전의 test_measure.csv 는
+    두 번 셉니다. 표본이 2배가 되고 검사 건수도 2배가 됩니다. 두 버전의 test_measure.csv 는
     HR·VO2 열에 대해 같은 결과를 주지만(2026-12-07 확인: 둘 다 992건·567,793샘플·
-    HR = 70.5 + 113.2·%VO2·R2=0.77), 그렇더라도 한쪽만 쓴다.
+    HR = 70.5 + 113.2·%VO2·R2=0.77), 그렇더라도 한쪽만 씁니다.
     """
     subs = [d for d in sorted(os.listdir(data_dir))
             if os.path.isdir(os.path.join(data_dir, d)) and re.fullmatch(r'[0-9]+(\.[0-9]+)*', d)]
@@ -50,13 +50,13 @@ def pick_version_dir(data_dir):
 
 
 def load_physionet(data_dir):
-    """실측을 읽어 (pctVO2, HR) 표를 만든다. %VO2 는 검사별 VO2max 로 나눈다.
+    """실측을 읽어 (pctVO2, HR) 표를 만듭니다. %VO2 는 검사별 VO2max 로 나눕니다.
 
-    검사 단위를 파일 단위로 보지 않는다. PhysioNet 트레드밀 자료는 검사 992건이
-    test_measure.csv 한 파일에 모여 있고 ID_test 열로 구분된다. 파일 하나를 검사 1건으로
+    검사 단위를 파일 단위로 보지 않습니다. PhysioNet 트레드밀 자료는 검사 992건이
+    test_measure.csv 한 파일에 모여 있고 ID_test 열로 구분됩니다. 파일 하나를 검사 1건으로
     보면 전체에서 VO2max 를 한 번만 잡아 사람별 정규화가 사라지고, R2 가 0.77 에서
-    0.58 로 떨어진다(2026-12-07 확인). 검사 번호 열이 있으면 그것으로 묶고, 없으면
-    파일 하나를 검사 1건으로 본다 - 검사별 파일로 받은 경우를 위해서다.
+    0.58 로 떨어집니다(2026-12-07 확인). 검사 번호 열이 있으면 그것으로 묶고, 없으면
+    파일 하나를 검사 1건으로 봅니다 - 검사별 파일로 받은 경우를 위해서입니다.
     """
     data_dir, version = pick_version_dir(data_dir)
     if version:
@@ -106,14 +106,14 @@ def calibrate(df):
     print(f"  (기존 데모값: 70 + 116·%VO2 — 실측과 비교해 교체)")
     return float(intercept), float(slope), float(r2), int(len(d))
 
-# ── 생체 모델은 biomodel.py 한 곳에만 둔다 (sortie_radius.py 와 공유) ──
+# ── 생체 모델은 biomodel.py 한 곳에만 둡니다 (sortie_radius.py 와 공유) ──
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from biomodel import (AEROBIC_CAP, DEF_AGE, DEF_ETA, DEF_MASS,  # noqa: E402
                       DEF_VO2PEAK, GMARS, build_profile, grade_pct,
                       pandolf, profile_warnings)
 import sys
 
-# Windows 기본 코드페이지(cp949)에서 — 같은 문자가 깨지지 않게 한다.
+# Windows 기본 코드페이지(cp949)에서 — 같은 문자가 깨지지 않게 합니다.
 try:
     sys.stdout.reconfigure(encoding="utf-8")
 except AttributeError:
@@ -150,11 +150,11 @@ def generate(intercept, slope, r2, n_used, n_seen, n_samples, prof=None, out_pat
 
 def parse_args(argv):
     ap = argparse.ArgumentParser(
-        description="PhysioNet 실측으로 심박식을 보정하고, 사람별 상수로 EVA 시계열을 합성한다.")
+        description="PhysioNet 실측으로 심박식을 보정하고, 사람별 상수로 EVA 시계열을 합성합니다.")
     ap.add_argument("data_dir", nargs="?", default=None, help="PhysioNet 데이터 디렉터리")
     ap.add_argument("--mass", type=float, default=DEF_MASS, help=f"체중 kg (기본 {DEF_MASS})")
     ap.add_argument("--height", type=float, default=None,
-                    help="키 cm. BMI 점검·기록용이며 대사율 식에는 들어가지 않는다")
+                    help="키 cm. BMI 점검·기록용이며 대사율 식에는 들어가지 않습니다")
     ap.add_argument("--age", type=int, default=DEF_AGE, help=f"나이. HRmax=220-나이 (기본 {DEF_AGE})")
     ap.add_argument("--vo2peak", type=float, default=DEF_VO2PEAK,
                     help=f"VO2peak ml/kg/min (기본 {DEF_VO2PEAK}, ISS 남성 평균)")

@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """이미지 링크 점검 — 스폿 대표 사진과 POV 후보 목록이 아직 살아 있는지 확인.
 
-Perseverance 공개 원본 이미지는 NASA 쪽 경로 변경으로 링크가 끊길 수 있다.
-데모 팝업이 깨진 이미지를 그대로 보여주지 않도록, 배포 전에 이 스크립트로 확인한다.
+Perseverance 공개 원본 이미지는 NASA 쪽 경로 변경으로 링크가 끊길 수 있습니다.
+데모 팝업이 깨진 이미지를 그대로 보여주지 않도록, 배포 전에 이 스크립트로 확인합니다.
 
 실행
 ----
@@ -10,7 +10,7 @@ Perseverance 공개 원본 이미지는 NASA 쪽 경로 변경으로 링크가 �
   python scripts/check_images.py --spots-only # 스폿 대표 사진만
   python scripts/check_images.py --limit 10   # POV 후보는 앞 N건만
 
-종료 코드는 끊긴 링크 수다. 0 이면 전부 정상.
+종료 코드는 끊긴 링크 수입니다. 0 이면 전부 정상.
 """
 
 from __future__ import annotations
@@ -22,7 +22,7 @@ import urllib.request
 from pathlib import Path
 import sys
 
-# Windows 기본 코드페이지(cp949)에서 — 같은 문자가 깨지지 않게 한다.
+# Windows 기본 코드페이지(cp949)에서 — 같은 문자가 깨지지 않게 합니다.
 try:
     sys.stdout.reconfigure(encoding="utf-8")
 except AttributeError:
@@ -40,7 +40,7 @@ def head(url: str, timeout: int = 30) -> tuple[bool, str]:
             return r.status == 200, f"HTTP {r.status} · {size} bytes"
     except urllib.error.HTTPError as e:
         return False, f"HTTP {e.code}"
-    except Exception as e:  # noqa: BLE001 - 네트워크 예외 종류가 많다
+    except Exception as e:  # noqa: BLE001 - 네트워크 예외 종류가 많습니다
         return False, f"{type(e).__name__}"
 
 

@@ -8,12 +8,12 @@
 ---------
 1. README 가중치 표의 5줄(지표 키, 순위, ROC, RS)이 `data/weights.json` 과 같은지.
 2. `data/weights.json` 의 w_roc·w_rs 가 ROC(Barron 1992)·RS(Stillwell 1981) 공식을
-   순위에서 다시 계산한 값과 같은지. 숫자를 손으로 적어 둔 것이 아님을 확인한다.
+   순위에서 다시 계산한 값과 같은지. 숫자를 손으로 적어 둔 것이 아님을 확인합니다.
 3. 각 가중치의 합이 1 인지(반올림 오차 허용).
 4. README 가 쓰는 분모(S1 + S2 ROC 가중치 합)가 실제 합과 같은지.
 5. 순위가 1..N 의 순열인지.
 
-종료 코드 0 이면 전부 일치, 1 이면 어긋난 항목을 출력한다.
+종료 코드 0 이면 전부 일치, 1 이면 어긋난 항목을 출력합니다.
 """
 from __future__ import annotations
 
@@ -55,7 +55,7 @@ def main():
     # 5. 순위가 순열인지
     ranks = sorted(d["rank"] for d in ind)
     if ranks != list(range(1, n + 1)):
-        bad.append(f"순위가 1..{n} 의 순열이 아니다: {ranks}")
+        bad.append(f"순위가 1..{n} 의 순열이 아닙니다: {ranks}")
 
     # 2. 공식 재계산
     roc, rs = roc_weights(n), rs_weights(n)
@@ -72,16 +72,16 @@ def main():
     for name in ("w_roc", "w_rs"):
         total = sum(d[name] for d in ind)
         if abs(total - 1.0) > 0.002:
-            bad.append(f"{name} 합이 1 이 아니다: {round(total, 4)}")
+            bad.append(f"{name} 합이 1 이 아닙니다: {round(total, 4)}")
 
     # 1. README 표 대조
     rows = ROW.findall(readme)
     if len(rows) != n:
-        bad.append(f"README 가중치 표에서 {n}줄을 찾지 못했다 ({len(rows)}줄)")
+        bad.append(f"README 가중치 표에서 {n}줄을 찾지 못했습니다 ({len(rows)}줄)")
     for key, rank, w_roc, w_rs in rows:
         d = by_key.get(key)
         if d is None:
-            bad.append(f"README 에 있는 {key} 가 weights.json 에 없다")
+            bad.append(f"README 에 있는 {key} 가 weights.json 에 없습니다")
             continue
         if int(rank) != d["rank"]:
             bad.append(f"{key} 순위: README {rank} != weights.json {d['rank']}")
@@ -93,7 +93,7 @@ def main():
     # 4. 분모
     m = DENOM.search(readme)
     if not m:
-        bad.append("README 에서 분모(S1 + S2 가중치 합) 문장을 찾지 못했다")
+        bad.append("README 에서 분모(S1 + S2 가중치 합) 문장을 찾지 못했습니다")
     else:
         want = round(by_key["S1"]["w_roc"] + by_key["S2"]["w_roc"], 3)
         if float(m.group(1)) != want:

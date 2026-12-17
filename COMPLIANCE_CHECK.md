@@ -1,8 +1,8 @@
 # 라이선스, 출처 점검
 
-> 점검일 2026-11-15. 대상은 team-navis 가 NASA Space Apps Challenge 2026 에 낸 작업의 두 저장소: 메인 3D 데모(`team-navis/2026-11-nasa-space-apps-seoul`)와 데이터 파트(이 저장소). 팀 내부 운영 도구 `hackathon-kit` 은 산출물이 아니므로 참고로만 포함했다.
-> 점검 기준은 역대 Space Apps 공통 규정(오픈소스, 출처, 저작권, NASA 브랜딩). 2026년 공식 Participant Terms & Conditions 최신본과의 대조는 이 문서에 포함돼 있지 않는다.
-> 메인 3D 데모와 `hackathon-kit` 에 대한 내용은 점검 당시의 기록이고, 이 저장소 안에서는 다시 확인할 수 없다.
+> 점검일 2026-11-15. 대상은 team-navis 가 NASA Space Apps Challenge 2026 에 낸 작업의 두 저장소: 메인 3D 데모(`team-navis/2026-11-nasa-space-apps-seoul`)와 데이터 파트(이 저장소). 팀 내부 운영 도구 `hackathon-kit` 은 산출물이 아니므로 참고로만 포함했습니다.
+> 점검 기준은 역대 Space Apps 공통 규정(오픈소스, 출처, 저작권, NASA 브랜딩). 2026년 공식 Participant Terms & Conditions 최신본과의 대조는 이 문서에 포함돼 있지 않습니다.
+> 메인 3D 데모와 `hackathon-kit` 에 대한 내용은 점검 당시의 기록이고, 이 저장소 안에서는 다시 확인할 수 없습니다.
 
 ---
 
@@ -14,7 +14,7 @@
 | 확인 필요 | 7건 (이 중 W5 는 이후 반영했다) |
 | 통과 | 나머지 전부 |
 
-위반 항목은 없다. 확인 필요 항목은 메타 정보 보완이나 공식 약관 대조 수준이고, 대부분 출처 자체는 문서화돼 있다.
+위반 항목은 없습니다. 확인 필요 항목은 메타 정보 보완이나 공식 약관 대조 수준이고, 대부분 출처 자체는 문서화돼 있습니다.
 
 ### 확인 필요 7건
 
@@ -58,7 +58,7 @@ AI 사용 내역: 코드는 Claude 보조로 작성했고, 메인 저장소의 H
 | Leaflet (관제 패드) | 1.9.4 | BSD-2-Clause | 통과 |
 | Inter 폰트 | Google Fonts 런타임 | SIL OFL 1.1 | 통과 |
 
-빌드, 테스트 전용 (배포에 포함되지 않는다):
+빌드, 테스트 전용 (배포에 포함되지 않습니다):
 
 | 패키지 | 라이선스 | 상태 |
 |---|---|---|
@@ -71,7 +71,7 @@ AI 사용 내역: 코드는 Claude 보조로 작성했고, 메인 저장소의 H
 
 ### A-2. 데이터 파트 (이 저장소)
 
-버전을 고정한 의존성 파일은 없다. 루트 `README.md` 의 실행 방법과 스크립트 주석 기준이며 전처리 전용(배포 산출물이 아니다).
+버전을 고정한 의존성 파일은 없습니다. 루트 `README.md` 의 실행 방법과 스크립트 주석 기준이며 전처리 전용(배포 산출물이 아닙니다).
 
 | 패키지 | 라이선스 | 상태 |
 |---|---|---|
@@ -82,7 +82,7 @@ AI 사용 내역: 코드는 Claude 보조로 작성했고, 메인 저장소의 H
 | pandas | BSD-3-Clause | 통과 |
 | requests | Apache-2.0 | 통과 |
 
-배포 산출물(`grid.js`, `grid.geojson`, HTML)은 데이터와 직접 작성한 코드. 런타임 외부 의존성은 Leaflet (BSD-2-Clause) 하나이고 `marswalk_grid_demo.html` 의 `<head>` 에서 CDN 으로 불러온다. 버전은 고정돼 있지 않는다.
+배포 산출물(`grid.js`, `grid.geojson`, HTML)은 데이터와 직접 작성한 코드. 런타임 외부 의존성은 Leaflet (BSD-2-Clause) 하나이고 `marswalk_grid_demo.html` 의 `<head>` 에서 CDN 으로 불러옵니다. 버전은 고정돼 있지 않습니다.
 
 ---
 
@@ -128,7 +128,7 @@ AI 사용 내역: 코드는 Claude 보조로 작성했고, 메인 저장소의 H
 | OpenPlanetary 베이스맵 | 지도 타일 | `docs/2_sources.md` §10 | 공개 타일 (기저 데이터는 NASA/USGS 퍼블릭) | 통과 |
 | Mars Trek 타일 | 지도 타일 | `docs/2_sources.md` §10. 메인 `REFERENCES.md` §6.1 | NASA 퍼블릭 | 통과 (메인 패드 타일 ID 는 W3) |
 
-출처가 빠진 데이터는 없다.
+출처가 빠진 데이터는 없습니다.
 
 ---
 
@@ -151,22 +151,22 @@ AI 사용 내역: 코드는 Claude 보조로 작성했고, 메인 저장소의 H
 | 개인 이메일, 전화번호 | 없음 | 없음 | 통과 |
 | `.env`, credential 파일 | `.gitignore` 로 제외 (`.env`, `*.key`, `*.pem`) | 해당 파일 없음 | 통과 |
 
-데이터 파트의 `scripts/check_apis.py` 에는 NASA API 의 공개 데모 키 문자열(`DEMO_KEY`)만 들어 있고 개인 키는 없다. 이 스크립트의 URL 에 `api_key=` 가 나오지만 값은 그 공개 데모 키.
+데이터 파트의 `scripts/check_apis.py` 에는 NASA API 의 공개 데모 키 문자열(`DEMO_KEY`)만 들어 있고 개인 키는 없습니다. 이 스크립트의 URL 에 `api_key=` 가 나오지만 값은 그 공개 데모 키.
 
 ---
 
 ## NASA 브랜딩 상세 (기준 5)
 
 - NASA 인시그니아(미트볼), 로고타입(웜), NASA Seal 이미지는 0건(png, svg, jpg, glb 파일명 전수 확인).
-- `pad/assets/logo.png` 는 팀 자체 브랜드 "Areographic" (산, 지구, 화성 사구, 궤도) 이고 NASA 로고가 아니다.
-- `mark-iii-spacesuit.glb` 는 NASA 3D Resources 의 우주복 모델(로고가 아니고 크레딧을 기재했다).
-- 후원, 승인, 협력을 뜻하는 표현은 0건. 메인 `REFERENCES.md` §10 에 비보증 문구가 명시돼 있다.
-- "NASA/USGS 데이터 사용" 같은 사실적 출처 표기만 쓴다. 규정이 허용하는 범위.
+- `pad/assets/logo.png` 는 팀 자체 브랜드 "Areographic" (산, 지구, 화성 사구, 궤도) 이고 NASA 로고가 아닙니다.
+- `mark-iii-spacesuit.glb` 는 NASA 3D Resources 의 우주복 모델(로고가 아니고 크레딧을 기재했습니다).
+- 후원, 승인, 협력을 뜻하는 표현은 0건. 메인 `REFERENCES.md` §10 에 비보증 문구가 명시돼 있습니다.
+- "NASA/USGS 데이터 사용" 같은 사실적 출처 표기만 씁니다. 규정이 허용하는 범위.
 
 ---
 
 ## 남은 확인 사항
 
-- 이 문서의 규정 기준은 역대 Space Apps 공통 기준(오픈소스, 출처, 저작권, NASA 브랜딩). 2026년 공식 Participant Terms & Conditions 최신본(spaceappschallenge.org 의 해당 연도 약관)과의 대조가 남아 있다. 해마다 바뀔 수 있는 부분은 (a) 요구하는 오픈소스 라이선스 범위, (b) AI 생성물 사용과 표기 규정, (c) NASA 자산 사용 세칙.
-- 메인 3D 데모의 자산 출처 상세와 미확정 항목은 그 저장소 `docs/REFERENCES.md` §7 (출처 누락, 이용 조건 미확인 목록)에 정리돼 있다.
-- 라이선스 판단이 불명확한 항목은 위반이 아니라 확인 필요로 분류했다.
+- 이 문서의 규정 기준은 역대 Space Apps 공통 기준(오픈소스, 출처, 저작권, NASA 브랜딩). 2026년 공식 Participant Terms & Conditions 최신본(spaceappschallenge.org 의 해당 연도 약관)과의 대조가 남아 있습니다. 해마다 바뀔 수 있는 부분은 (a) 요구하는 오픈소스 라이선스 범위, (b) AI 생성물 사용과 표기 규정, (c) NASA 자산 사용 세칙.
+- 메인 3D 데모의 자산 출처 상세와 미확정 항목은 그 저장소 `docs/REFERENCES.md` §7 (출처 누락, 이용 조건 미확인 목록)에 정리돼 있습니다.
+- 라이선스 판단이 불명확한 항목은 위반이 아니라 확인 필요로 분류했습니다.

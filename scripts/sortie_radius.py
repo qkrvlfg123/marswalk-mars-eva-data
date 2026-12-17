@@ -4,13 +4,13 @@
 배경
 ----
 `walkback_check.py --real-scale` 로 재어 보면 소모품 기준 복귀 반경이 8 km 를
-넘는다. 격자는 기지에서 최대 4,666 m 이므로 **실제 축척에서는 복귀선이 격자
-밖에 있어 게이트가 한 칸도 잠그지 않는다.** 데모가 거리를 1/30 로 압축해 쓰는
-이유이기도 하다.
+넘습니다. 격자는 기지에서 최대 4,666 m 이므로 **실제 축척에서는 복귀선이 격자
+밖에 있어 게이트가 한 칸도 잠그지 않습니다.** 데모가 거리를 1/30 로 압축해 쓰는
+이유이기도 합니다.
 
-빠진 것은 목적지에서 쓰는 시간이다. EVA 는 걸어갔다 걸어오는 활동이 아니라
-목적지에서 시료를 채취하고 관측하는 활동이고, 그 시간에도 소모품이 줄어든다.
-아폴로 J 미션의 EVA 도 정류점(station)마다 작업 시간을 잡아 두었다.
+빠진 것은 목적지에서 쓰는 시간입니다. EVA 는 걸어갔다 걸어오는 활동이 아니라
+목적지에서 시료를 채취하고 관측하는 활동이고, 그 시간에도 소모품이 줄어듭니다.
+아폴로 J 미션의 EVA 도 정류점(station)마다 작업 시간을 잡아 두었습니다.
 
 계산
 ----
@@ -20,11 +20,11 @@
   r_k = 분당보행거리 · 30 · [ (1 - RESERVE) - (S/60)·소모율_k(작업) ] / 소모율_k(보행)
 
 여기서 소모율_k(대사율) = 1 / 지속시간_k(대사율) 이고 지속시간은
-`consumable_rates.py` 의 소모품별 물리 소모율에서 나온다. 반경은 네 소모품의
-최솟값이고, 제약 소모품도 함께 돌려준다.
+`consumable_rates.py` 의 소모품별 물리 소모율에서 나옵니다. 반경은 네 소모품의
+최솟값이고, 제약 소모품도 함께 돌려줍니다.
 
-작업 대사율은 공칭값 930 BTU/hr 을 쓴다(`data/consumables.json`
-`nominal_metabolic_BTU_hr`). 시료 채취는 보행보다 가볍다는 가정이다.
+작업 대사율은 공칭값 930 BTU/hr 을 씁니다(`data/consumables.json`
+`nominal_metabolic_BTU_hr`). 시료 채취는 보행보다 가볍다는 가정입니다.
 
 실행
 ----
@@ -46,7 +46,7 @@ from gridgeo import base_distances  # noqa: E402
 from biomodel import (DEF_AGE, DEF_ETA, DEF_MASS, DEF_VO2PEAK,  # noqa: E402
                       build_profile, pandolf, profile_warnings, step_metrics)
 
-# Windows 기본 코드페이지(cp949)에서 — 같은 문자가 깨지지 않게 한다.
+# Windows 기본 코드페이지(cp949)에서 — 같은 문자가 깨지지 않게 합니다.
 try:
     sys.stdout.reconfigure(encoding="utf-8")
 except AttributeError:
@@ -61,10 +61,10 @@ NAMES = {"o2": "산소", "fw": "냉각수", "co": "CO2", "ba": "배터리",
 def radius_m(prof, load: float, speed: float, station_min: float) -> tuple:
     """작업 시간을 확보한 왕복 반경(m)과 제약 소모품.
 
-    소모품 네 개(산소·냉각수·CO2·배터리) 외에 **사람의 유산소 능력**도 제약으로 본다.
+    소모품 네 개(산소·냉각수·CO2·배터리) 외에 **사람의 유산소 능력**도 제약으로 봅니다.
     보행 조건에서 %VO2 가 1.0 을 넘으면 그 속도·하중으로는 애초에 걸을 수 없으므로
-    반경을 0 으로 둔다(제약 `ae`). 소모품만 보면 체력이 모자란 사람에게도 먼 칸을
-    열어 주게 된다.
+    반경을 0 으로 둡니다(제약 `ae`). 소모품만 보면 체력이 모자란 사람에게도 먼 칸을
+    열어 주게 됩니다.
     """
     pace = speed * 60.0                                   # 실제 축척 m/min
     btu_walk = pandolf(prof, load, speed) * W_TO_BTU
@@ -85,8 +85,8 @@ def grid_distances() -> list:
     """기지로부터의 거리(m), 오름차순.
 
     예전에는 `rover_m` 을 썼는데 그것은 **최근접 퍼서비어런스 웨이포인트까지의
-    거리**(S5 점수용)이고 기지 거리가 아니다. 기지 칸의 `rover_m` 조차 71 m 다.
-    복귀 게이트는 기지 거리와 비교해야 하므로 격자 좌표에서 직접 구한다(docs/15_path_integral.md).
+    거리**(S5 점수용)이고 기지 거리가 아닙니다. 기지 칸의 `rover_m` 조차 71 m입니다.
+    복귀 게이트는 기지 거리와 비교해야 하므로 격자 좌표에서 직접 구합니다(docs/15_path_integral.md).
     """
     return base_distances()
 
@@ -166,8 +166,8 @@ def main() -> int:
             mark = "" if n == 0 else "  ← 게이트 작동"
             print(f"  {s:>6}분 {r:>9.0f} {NAMES[b]:>7} {n:>9}칸 {p:>6.1f}%{mark}")
         print()
-    print("작업 시간이 0 이면 반경이 격자를 모두 덮어 게이트가 한 칸도 잠그지 않는다.")
-    print("목적지 작업 시간을 확보하면 반경이 줄고, 먼 칸이 실제로 잠긴다.")
+    print("작업 시간이 0 이면 반경이 격자를 모두 덮어 게이트가 한 칸도 잠그지 않습니다.")
+    print("목적지 작업 시간을 확보하면 반경이 줄고, 먼 칸이 실제로 잠깁니다.")
     return 0
 
 

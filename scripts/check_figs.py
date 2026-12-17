@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""그림 안의 숫자를 데이터로 다시 계산해 대조한다.
+"""그림 안의 숫자를 데이터로 다시 계산해 대조합니다.
 
 그림은 `scripts/make_figs.py` 가 데이터에서 그리지만, 그린 뒤에 데이터가 바뀌면
-그림만 옛 값으로 남는다. 이 검사는 두 가지를 본다.
+그림만 옛 값으로 남습니다. 이 검사는 두 가지를 봅니다.
 
   ① 재생성 일치 — 지금 커밋된 SVG 가 데이터에서 다시 그린 것과 바이트까지 같은가
   ② 숫자 대조  — SVG 글자 안의 수치가 격자·모델에서 다시 계산한 값과 같은가
@@ -12,7 +12,7 @@
   python scripts/check_figs.py             # 대조
   python scripts/check_figs.py --selftest  # 이 검사가 틀린 그림을 잡는지 (역방향)
 
-종료 코드는 어긋난 항목 수다. 0 이면 전부 일치.
+종료 코드는 어긋난 항목 수입니다. 0 이면 전부 일치.
 """
 
 from __future__ import annotations
@@ -31,11 +31,11 @@ try:
 except AttributeError:
     pass
 
-import make_figs  # noqa: E402  (경로를 넣은 뒤 불러온다)
+import make_figs  # noqa: E402  (경로를 넣은 뒤 불러옵니다)
 
 
 def texts(svg: str) -> str:
-    """SVG 의 <text> 안 글자만 모아 한 덩어리로 돌려준다."""
+    """SVG 의 <text> 안 글자만 모아 한 덩어리로 돌려줍니다."""
     out = [re.sub(r"<[^>]+>", "", m) for m in re.findall(r"<text[^>]*>(.*?)</text>", svg)]
     return "\n".join(out).replace("&amp;", "&").replace("&lt;", "<").replace("&gt;", ">")
 
@@ -149,7 +149,7 @@ def actual(figs: dict) -> dict:
     g["반경 작업180분"] = num(b3, r"180분이면 ([\d,]+) m", "반경 180분")
 
     b4 = texts(figs["fig4_eva_timeline.svg"])
-    # 축 눈금도 세 자리라, 바로 아래에 "N분" 이 오는 줄만 데이터 점으로 본다.
+    # 축 눈금도 세 자리라, 바로 아래에 "N분" 이 오는 줄만 데이터 점으로 봅니다.
     hrs = re.findall(r"^(\d{2,3})\n\d+분$", b4, re.M)
     pcts = re.findall(r"%VO₂ = ([\d.]+)", b4)
     if len(hrs) != 6:
@@ -201,7 +201,7 @@ def compare(want: dict, got: dict, quiet=False) -> int:
 def main() -> int:
     ap = argparse.ArgumentParser(description="그림 숫자 대조")
     ap.add_argument("--selftest", action="store_true",
-                    help="틀린 그림을 넣어 이 검사가 잡는지 본다 (역방향)")
+                    help="틀린 그림을 넣어 이 검사가 잡는지 봅니다 (역방향)")
     args = ap.parse_args()
 
     figs = make_figs.build()
@@ -214,7 +214,7 @@ def main() -> int:
         want = expected()
         base = compare(want, actual(figs), quiet=True)
         if base:
-            print(f"FAIL — 흔들지 않은 그림에서 이미 {base}개가 어긋난다.")
+            print(f"FAIL — 흔들지 않은 그림에서 이미 {base}개가 어긋납니다.")
             return 1
         caught = 0
         cases = [
@@ -237,21 +237,21 @@ def main() -> int:
             print(f"{'잡음' if ok else '놓침':>4}  {name}  {old} → {new}")
         print()
         missed = len(cases) - caught
-        print(f"역방향 {len(cases)}가지 중 {caught}가지를 잡았다."
-              if not missed else f"FAIL — {missed}가지를 놓쳤다.")
+        print(f"역방향 {len(cases)}가지 중 {caught}가지를 잡았습니다."
+              if not missed else f"FAIL — {missed}가지를 놓쳤습니다.")
         return missed
 
     stale = [n for n in figs if figs[n] != disk[n]]
     bad = compare(expected(), actual(figs))
     print()
     if stale:
-        print(f"FAIL — 커밋된 그림 {len(stale)}장이 데이터에서 다시 그린 것과 다르다: "
+        print(f"FAIL — 커밋된 그림 {len(stale)}장이 데이터에서 다시 그린 것과 다릅니다: "
               + ", ".join(sorted(stale)))
         print("       python scripts/make_figs.py 로 다시 만들 것.")
     if bad:
-        print(f"FAIL — 그림 숫자 {bad}개가 재계산과 어긋난다.")
+        print(f"FAIL — 그림 숫자 {bad}개가 재계산과 어긋납니다.")
     if not stale and not bad:
-        print(f"그림 6장 · 대조 항목 {len(expected())}개 전부 일치, 재생성 결과도 같다.")
+        print(f"그림 6장 · 대조 항목 {len(expected())}개 전부 일치, 재생성 결과도 같습니다.")
     return bad + len(stale)
 
 

@@ -1,17 +1,17 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""격자 칸마다 DEM 평균 고도(`elev_m`)를 넣는다.
+"""격자 칸마다 DEM 평균 고도(`elev_m`)를 넣습니다.
 
 왜
 --
-`grid.geojson` 의 `slope_deg` 는 칸 평균 경사의 **크기**다. 고도가 없으면 어느 쪽이
+`grid.geojson` 의 `slope_deg` 는 칸 평균 경사의 **크기**입니다. 고도가 없으면 어느 쪽이
 오르막인지 모르므로, 경로 적분(`path_integral.py`)이 왕복 양쪽에 같은 크기의 경사를
-물릴 수밖에 없었다. 실제보다 보수적인 쪽으로 치우친다(`docs/15_path_integral.md`).
-칸별 고도를 넣으면 구간마다 **부호 있는 경사**를 쓸 수 있고, 오르막·내리막이 갈린다.
+물릴 수밖에 없었습니다. 실제보다 보수적인 쪽으로 치우칩니다(`docs/15_path_integral.md`).
+칸별 고도를 넣으면 구간마다 **부호 있는 경사**를 쓸 수 있고, 오르막·내리막이 갈립니다.
 
-DEM 원본(약 86MB)은 저장소에 없다(`docs/6_raw_downloads.md` 로 재취득). 이 스크립트는
+DEM 원본(약 86MB)은 저장소에 없습니다(`docs/6_raw_downloads.md` 로 재취득). 이 스크립트는
 원본이 있을 때 한 번 돌려 `elev_m` 을 격자에 적어 두는 용도이고, 그 뒤로는 격자만 있으면
-된다.
+됩니다.
 
 실행
   python scripts/add_elevation.py --dem ../nasa/jezero_dem.tif
@@ -35,10 +35,10 @@ except AttributeError:
 
 
 def main() -> int:
-    ap = argparse.ArgumentParser(description="격자에 DEM 평균 고도를 넣는다")
+    ap = argparse.ArgumentParser(description="격자에 DEM 평균 고도를 넣습니다")
     ap.add_argument("--dem", required=True)
     ap.add_argument("--grid", default=str(REPO / "grid.geojson"))
-    ap.add_argument("--check", action="store_true", help="쓰지 않고 대조만 한다")
+    ap.add_argument("--check", action="store_true", help="쓰지 않고 대조만 합니다")
     a = ap.parse_args()
 
     try:
@@ -61,7 +61,7 @@ def main() -> int:
     inv = ~ds.transform
     print(f"DEM {W}x{H} · CRS {'위경도' if src.is_geographic else '투영'}")
 
-    # 칸 폴리곤의 꼭짓점을 DEM 행열로 바꿔 그 사각 영역의 평균을 쓴다
+    # 칸 폴리곤의 꼭짓점을 DEM 행열로 바꿔 그 사각 영역의 평균을 씁니다
     lons, lats, spans = [], [], []
     for f in feats:
         ring = f["geometry"]["coordinates"][0][:-1]
@@ -98,7 +98,7 @@ def main() -> int:
     if a.check:
         return 0 if ok else 1
     if not ok:
-        print("FAIL  고도에서 다시 구한 경사가 기존 slope_deg 와 맞지 않는다. 쓰지 않는다.")
+        print("FAIL  고도에서 다시 구한 경사가 기존 slope_deg 와 맞지 않습니다. 쓰지 않습니다.")
         return 1
     for f, e in zip(feats, elevs):
         f["properties"]["elev_m"] = e
@@ -110,7 +110,7 @@ def main() -> int:
 
 
 def compare_slope(g, elevs) -> bool:
-    """이웃 칸 고도차로 구한 경사를 격자의 slope_deg 와 대조한다."""
+    """이웃 칸 고도차로 구한 경사를 격자의 slope_deg 와 대조합니다."""
     import numpy as np
     feats = g["features"]
     pts = []
@@ -151,9 +151,9 @@ def compare_slope(g, elevs) -> bool:
     print(f"대조 {len(got):,}칸 — 고도차 경사 대 격자 slope_deg: 상관 {r:.3f}, "
           f"중앙값 {np.median(got):.2f}° 대 {np.median(want):.2f}°")
     if r < 0.7:
-        print("  상관이 낮다 — 좌표 대응이 어긋났을 수 있다")
+        print("  상관이 낮습니다. 좌표 대응이 어긋났을 수 있습니다")
         return False
-    print("  같은 지형을 가리킨다 (160m 칸 평균과 중앙차분이라 값은 완전히 같지 않다)")
+    print("  같은 지형을 가리킵니다 (160m 칸 평균과 중앙차분이라 값은 완전히 같지 않습니다)")
     return True
 
 
