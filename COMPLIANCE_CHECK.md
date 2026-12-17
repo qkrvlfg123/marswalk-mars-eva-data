@@ -20,13 +20,13 @@
 
 | # | 저장소 | 항목 | 내용 |
 |---|---|---|---|
-| W1 | 메인 | HUD 디자인 에셋, 로고 (OpenAI 이미지 생성) | 출처와 권리는 기재돼 있다(생성물은 사용자 소유). AI 생성 자산이라는 표기가 필요한 곳에 빠지지 않았는지 확인 대상 |
-| W2 | 메인 | NASA Mark III GLB 를 받은 URL, 파일 버전 미기록 | 출처(NASA 3D Resources)와 조건(NASA 미디어 지침)은 명확하다. 버전 메타만 기록되지 않았다 |
-| W3 | 메인 | 관제 패드의 Mars Trek 타일 레이어 ID, 이용 조건 | 기저 데이터는 NASA 퍼블릭 도메인. 타일 상품 ID 만 확정되지 않았다 |
-| W4 | 메인 | sharp/libvips 가 LGPL-3.0 | 개발 전용이고 배포에 포함되지 않아 제품 라이선스와 충돌하지 않는다. NOTICE 추가는 선택 |
-| W5 | 데이터 파트 | Leaflet (BSD-2) 의존성 라이선스 명시 | 반영했다. `docs/2_sources.md` §10 표에 Leaflet BSD-2-Clause 행을 추가했다 |
-| W6 | 공통 | 2026 공식 T&C 최신본 | 이 문서는 역대 공통 기준으로 점검했다. 공식 최신본과의 대조가 남아 있다 |
-| W7 | hackathon-kit | LICENSE 저작권자가 팀이 아닌 개인 계정 | 내부 도구라 문제 없다. 조직명으로 통일하려면 `team-navis` 로 바꾼다(선택) |
+| W1 | 메인 | HUD 디자인 에셋, 로고 (OpenAI 이미지 생성) | 출처와 권리는 기재돼 있습니다(생성물은 사용자 소유). AI 생성 자산이라는 표기가 필요한 곳에 빠지지 않았는지 확인 대상 |
+| W2 | 메인 | NASA Mark III GLB 를 받은 URL, 파일 버전 미기록 | 출처(NASA 3D Resources)와 조건(NASA 미디어 지침)은 명확합니다. 버전 메타만 기록되지 않았습니다 |
+| W3 | 메인 | 관제 패드의 Mars Trek 타일 레이어 ID, 이용 조건 | 기저 데이터는 NASA 퍼블릭 도메인. 타일 상품 ID 만 확정되지 않았습니다 |
+| W4 | 메인 | sharp/libvips 가 LGPL-3.0 | 개발 전용이고 배포에 포함되지 않아 제품 라이선스와 충돌하지 않습니다. NOTICE 추가는 선택 |
+| W5 | 데이터 파트 | Leaflet (BSD-2) 의존성 라이선스 명시 | 반영했습니다. `docs/2_sources.md` §10 표에 Leaflet BSD-2-Clause 행을 추가했다 |
+| W6 | 공통 | 2026 공식 T&C 최신본 | 이 문서는 역대 공통 기준으로 점검했습니다. 공식 최신본과의 대조가 남아 있습니다 |
+| W7 | hackathon-kit | LICENSE 저작권자가 팀이 아닌 개인 계정 | 내부 도구라 문제 없습니다. 조직명으로 통일하려면 `team-navis` 로 바꿉니다(선택) |
 
 AI 사용 내역: 코드는 Claude 보조로 작성했고, 메인 저장소의 HUD 에셋과 로고는 OpenAI 이미지 생성물. EVOVA 3D 모델은 배포에서 제거돼, 점검 시점 배포본의 AI 생성 자산은 HUD 와 로고뿐. 근거는 메인 저장소 `docs/REFERENCES.md` §4, §9.
 
@@ -65,7 +65,7 @@ AI 사용 내역: 코드는 Claude 보조로 작성했고, 메인 저장소의 H
 | vite | MIT | 통과 |
 | @gltf-transform/cli | MIT | 통과 |
 | playwright-core | Apache-2.0 | 통과 |
-| sharp / @img/sharp-libvips-* | LGPL-3.0-or-later | 확인 필요 W4. 개발 전용, 배포 번들에 없다(약한 카피레프트, 제품과 충돌 없다) |
+| sharp / @img/sharp-libvips-* | LGPL-3.0-or-later | 확인 필요 W4. 개발 전용, 배포 번들에 없습니다(약한 카피레프트, 제품과 충돌 없습니다) |
 
 `package-lock.json` 집계: MIT 248, Apache-2.0 27, LGPL-3.0-or-later 18 (전부 sharp/libvips), ISC 11, BlueOak-1.0.0 5, CC0-1.0 2, BSD-3-Clause 2, CC-BY-3.0 1, BSD-2-Clause 1, 0BSD 1. GPL, AGPL, SSPL 같은 강한 카피레프트는 0건.
 
@@ -93,22 +93,22 @@ AI 사용 내역: 코드는 Claude 보조로 작성했고, 메인 저장소의 H
 | 유형 | 파일, 수량 | 출처, 라이선스 | 상태 |
 |---|---|---|---|
 | 3D 모델 | `public/models/nasa/mark-iii-spacesuit.glb` | NASA 3D Resources, NASA 미디어 지침(퍼블릭) | 통과 (버전 메타는 W2) |
-| 3D 모델 | eva/operator/rover (EVOVA), 사용하지 않는다 | 2026-11-15 제거, `.gitignore` | 통과 (배포에 없다. Mark III 와 절차적 폴백으로 대체, 라이브 확인) |
+| 3D 모델 | eva/operator/rover (EVOVA), 사용하지 않습니다 | 2026-11-15 제거, `.gitignore` | 통과 (배포에 없습니다. Mark III 와 절차적 폴백으로 대체, 라이브 확인) |
 | 3D 메시 (지형) | Hazcam/Navcam terrain mesh | NASA/JPL-Caltech PDS (퍼블릭) | 통과. `SOURCES.json` |
 | 텍스처 7개 | `public/textures/polyhaven/` | Poly Haven CC0 1.0 | 통과. `LICENSES.json` |
-| HUD 에셋 20개 | `public/assets/hud/*.webp` | OpenAI 이미지 생성 (생성물은 사용자 소유, OpenAI Terms) | 확인 필요 W1 (출처는 기재돼 있다) |
-| 로고 | `pad/assets/logo.png` (Areographic) | 팀 자체 제작 (OpenAI 생성). NASA 로고가 아니다 | 통과 |
+| HUD 에셋 20개 | `public/assets/hud/*.webp` | OpenAI 이미지 생성 (생성물은 사용자 소유, OpenAI Terms) | 확인 필요 W1 (출처는 기재돼 있습니다) |
+| 로고 | `pad/assets/logo.png` (Areographic) | 팀 자체 제작 (OpenAI 생성). NASA 로고가 아닙니다 | 통과 |
 | 기준 이미지 | PIA26368, PIA26640 | NASA/JPL-Caltech (크레딧 기재) | 통과 |
-| 그 외 이미지 약 187개 | `docs/captures/*` | 팀 앱의 스크린샷 (제3자 권리 없다) | 통과 |
-| 폰트 | 번들 0 (Inter 는 Google Fonts, OFL) | 해당 없음 | 통과. 배포 제한 폰트 없다 |
+| 그 외 이미지 약 187개 | `docs/captures/*` | 팀 앱의 스크린샷 (제3자 권리 없습니다) | 통과 |
+| 폰트 | 번들 0 (Inter 는 Google Fonts, OFL) | 해당 없음 | 통과. 배포 제한 폰트 없습니다 |
 | 사운드, 동영상 | 0 | 해당 없음 | 통과 |
 
 ### B-2. 데이터 파트
 
 | 유형 | 수량 | 상태 |
 |---|---|---|
-| 이미지, 3D, 폰트, 사운드, 동영상 번들 | 0 | 통과. 저작권 매체 자산 없다 |
-| `data/` | 12개 (JSON, JS, `s2_jezero.tif`) | 통과. 데이터와 코드이고 미디어가 아니다 |
+| 이미지, 3D, 폰트, 사운드, 동영상 번들 | 0 | 통과. 저작권 매체 자산 없습니다 |
+| `data/` | 12개 (JSON, JS, `s2_jezero.tif`) | 통과. 데이터와 코드이고 미디어가 아닙니다 |
 | POV 실사 (런타임에 외부에서 로드) | Perseverance raw images URL (`data/spots.js`, `data/spots.json`, `data/pov_candidates.json`, 데모 HTML 인라인) | 통과. NASA/JPL, `docs/3_data_reference.md` 의 6번 항목에 기재 |
 
 ---
@@ -124,7 +124,7 @@ AI 사용 내역: 코드는 Claude 보조로 작성했고, 메인 저장소의 H
 | RAD 피폭 상수 | 선량 모델 | `docs/2_sources.md` §4, §8 | NASA 문헌 | 통과 |
 | DONKI 우주기상 | SPE 폭풍 | `docs/2_sources.md` §10, `docs/3_data_reference.md` | NASA 퍼블릭 | 통과 |
 | Perseverance POV, 위치 | 지점 영상, 핀 | `docs/3_data_reference.md`, `docs/5_page_verification.md` | NASA/JPL (JPL image policy) | 통과 |
-| PhysioNet 심박 | 생체 보정 | `docs/2_sources.md` §9 | Contributor Review Health Data License 1.5.0 (인용 필수, 기재돼 있다) | 통과. 원본은 저장소에 없다 |
+| PhysioNet 심박 | 생체 보정 | `docs/2_sources.md` §9 | Contributor Review Health Data License 1.5.0 (인용 필수, 기재돼 있습니다) | 통과. 원본은 저장소에 없습니다 |
 | OpenPlanetary 베이스맵 | 지도 타일 | `docs/2_sources.md` §10 | 공개 타일 (기저 데이터는 NASA/USGS 퍼블릭) | 통과 |
 | Mars Trek 타일 | 지도 타일 | `docs/2_sources.md` §10. 메인 `REFERENCES.md` §6.1 | NASA 퍼블릭 | 통과 (메인 패드 타일 ID 는 W3) |
 

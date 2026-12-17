@@ -2,7 +2,7 @@
 <title>생체 모델 체인</title>
 <rect x="0" y="0" width="980" height="520" fill="#ffffff" stroke="none" stroke-width="1" rx="0"/>
 <text x="40" y="42" font-size="20" fill="#1b2430" text-anchor="start" font-weight="bold" font-family="Pretendard, 'Malgun Gothic', sans-serif">생체 모델 체인 — 경사 한 칸이 목적지를 잠그는 경로</text>
-<text x="40" y="64" font-size="13" fill="#5b6b7b" text-anchor="start" font-weight="normal" font-family="Pretendard, 'Malgun Gothic', sans-serif">앞 단계의 출력이 다음 단계의 입력. 어느 상수를 바꾸든 반경까지 내려간다.</text>
+<text x="40" y="64" font-size="13" fill="#5b6b7b" text-anchor="start" font-weight="normal" font-family="Pretendard, 'Malgun Gothic', sans-serif">앞 단계의 출력이 다음 단계의 입력. 어느 상수를 바꾸든 반경까지 내려갑니다.</text>
 <rect x="40" y="96" width="150" height="86" fill="#ffffff" stroke="#2f4858" stroke-width="1.6" rx="8"/>
 <text x="52" y="122" font-size="14" fill="#2f4858" text-anchor="start" font-weight="bold" font-family="Pretendard, 'Malgun Gothic', sans-serif">경사</text>
 <text x="52" y="142" font-size="12" fill="#1b2430" text-anchor="start" font-weight="normal" font-family="Pretendard, 'Malgun Gothic', sans-serif">slope_deg</text>
@@ -69,7 +69,7 @@
 <line x1="40" y1="368" x2="860" y2="368" stroke="#eef2f6" stroke-width="1"/>
 <rect x="40" y="396" width="820" height="56" fill="#f7f9fb" stroke="none" stroke-width="1" rx="8"/>
 <text x="56" y="420" font-size="13" fill="#1b2430" text-anchor="start" font-weight="bold" font-family="Pretendard, 'Malgun Gothic', sans-serif">복귀 반경 — 목적지 작업 0분이면 7,714 m, 180분이면 4,311 m</text>
-<text x="56" y="440" font-size="12" fill="#5b6b7b" text-anchor="start" font-weight="normal" font-family="Pretendard, 'Malgun Gothic', sans-serif">작업 시간은 소모품을 먼저 먹으므로, 같은 체력에서도 갈 수 있는 거리가 줄어든다.</text>
+<text x="56" y="440" font-size="12" fill="#5b6b7b" text-anchor="start" font-weight="normal" font-family="Pretendard, 'Malgun Gothic', sans-serif">작업 시간은 소모품을 먼저 먹으므로, 같은 체력에서도 갈 수 있는 거리가 줄어듭니다.</text>
 <text x="40" y="482" font-size="11" fill="#5b6b7b" text-anchor="start" font-weight="normal" font-family="Pretendard, 'Malgun Gothic', sans-serif">출처 Pandolf 1977 대사율식 · PhysioNet 심박 회귀 (DOI 10.13026/7ezk-j442) · 아폴로 15–17 PLSS 소모품</text>
 <text x="40" y="497" font-size="11" fill="#5b6b7b" text-anchor="start" font-weight="normal" font-family="Pretendard, 'Malgun Gothic', sans-serif">생성 python scripts/make_figs.py — fig3_biochain</text>
 </svg>

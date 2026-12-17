@@ -54,7 +54,7 @@
 <text x="698" y="164" font-size="12" fill="#1b2430" text-anchor="start" font-weight="normal" font-family="Pretendard, 'Malgun Gothic', sans-serif">시나리오 스텝 (한계 초과)</text>
 <text x="680" y="212" font-size="11" fill="#5b6b7b" text-anchor="start" font-weight="normal" font-family="Pretendard, 'Malgun Gothic', sans-serif">회귀선이 상한에서 꺾이는</text>
 <text x="680" y="228" font-size="11" fill="#5b6b7b" text-anchor="start" font-weight="normal" font-family="Pretendard, 'Malgun Gothic', sans-serif">지점부터는 심박으로</text>
-<text x="680" y="244" font-size="11" fill="#5b6b7b" text-anchor="start" font-weight="normal" font-family="Pretendard, 'Malgun Gothic', sans-serif">부하를 더 구분하지 못한다.</text>
+<text x="680" y="244" font-size="11" fill="#5b6b7b" text-anchor="start" font-weight="normal" font-family="Pretendard, 'Malgun Gothic', sans-serif">부하를 더 구분하지 못합니다.</text>
 <text x="40" y="448" font-size="11" fill="#5b6b7b" text-anchor="start" font-weight="normal" font-family="Pretendard, 'Malgun Gothic', sans-serif">출처 PhysioNet Treadmill Maximal Exercise Tests (DOI 10.13026/7ezk-j442) · data/crew_spec.json</text>
 <text x="40" y="463" font-size="11" fill="#5b6b7b" text-anchor="start" font-weight="normal" font-family="Pretendard, 'Malgun Gothic', sans-serif">생성 python scripts/make_figs.py — fig5_hr_regression</text>
 </svg>

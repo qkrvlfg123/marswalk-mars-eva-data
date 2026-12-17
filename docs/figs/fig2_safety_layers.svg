@@ -2,7 +2,7 @@
 <title>안전 레이어</title>
 <rect x="0" y="0" width="980" height="500" fill="#ffffff" stroke="none" stroke-width="1" rx="0"/>
 <text x="40" y="42" font-size="20" fill="#1b2430" text-anchor="start" font-weight="bold" font-family="Pretendard, 'Malgun Gothic', sans-serif">안전 레이어 — 점수가 아니라 통행과 교신을 가르는 세 겹</text>
-<text x="40" y="64" font-size="13" fill="#5b6b7b" text-anchor="start" font-weight="normal" font-family="Pretendard, 'Malgun Gothic', sans-serif">같은 격자 위에 따로 얹는다. 생명점수에는 들어가지 않는다.</text>
+<text x="40" y="64" font-size="13" fill="#5b6b7b" text-anchor="start" font-weight="normal" font-family="Pretendard, 'Malgun Gothic', sans-serif">같은 격자 위에 따로 얹습니다. 생명점수에는 들어가지 않습니다.</text>
 <text x="40" y="94" font-size="15" fill="#1b2430" text-anchor="start" font-weight="bold" font-family="Pretendard, 'Malgun Gothic', sans-serif">교신 음영</text>
 <text x="40" y="112" font-size="12" fill="#5b6b7b" text-anchor="start" font-weight="normal" font-family="Pretendard, 'Malgun Gothic', sans-serif">지형에 가려 시선이 끊긴 칸 584</text>
 <rect x="40" y="122" width="280" height="240" fill="#f7f9fb" stroke="none" stroke-width="1" rx="0"/>

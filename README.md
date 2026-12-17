@@ -58,9 +58,9 @@
 
 | 장면 | 일어나는 일 | 근거 데이터 | 확인 |
 |---|---|---|---|
-| 1. 지도 표시 | 기지 5km 안이 3,067칸(칸 약 160m)으로 깔리고 칸마다 생명점수 0\~100 이 표시된다. 20점대가 1,927칸으로 가장 많고 델타 전선 핀은 80.9점 | CRISM 광물맵(S1), USGS 지질맵(S2), Perseverance 트래버스(S5) | (코드) |
+| 1. 지도 표시 | 기지 5km 안이 3,067칸(칸 약 160m)으로 깔리고 칸마다 생명점수 0\~100 이 표시됩니다. 20점대가 1,927칸으로 가장 많고 델타 전선 핀은 80.9점 | CRISM 광물맵(S1), USGS 지질맵(S2), Perseverance 트래버스(S5) | (코드) |
 | 2. 목표 선택 | 84점 칸이 과학적으로 1순위. 점수는 가치만 나타내고 도달 가능 여부는 별도 판단 | `grid.js` | (코드) |
-| 3. 경로 탐색 | A\* 가 경사와 암석 피복에 비용을 매겨 경로를 고른다. 직선 경로 경사 22.7°, 우회 경로 11.2° | CTX DEM 20m, THEMIS 열관성 | 경로 비교는 (기록), 격자 최대 경사 22.7° 와 델타 전선 칸 경사 11.2° 는 (코드) |
+| 3. 경로 탐색 | A\* 가 경사와 암석 피복에 비용을 매겨 경로를 고릅니다. 직선 경로 경사 22.7°, 우회 경로 11.2° | CTX DEM 20m, THEMIS 열관성 | 경로 비교는 (기록), 격자 최대 경사 22.7° 와 델타 전선 칸 경사 11.2° 는 (코드) |
 | 4. 출발 | 경사 5°, 하중 20kg 에서 심박 143 bpm | Pandolf 대사율, 심박식 | (코드) |
 | 5. 급경사 | 12° 에서 179 bpm, 15° 와 25kg 에서 186 bpm(최대심박 상한), %VO₂ 1.15. 산소 소모율 2.87 에서 3.46 L/min 으로 증가 | `data/synthetic_eva.json` | (코드) |
 | 6. 복귀선 수축 | 소모품이 줄면 왕복 가능 반경이 줄고 반경 밖 목적지는 잠긴다 | walk-back 모델 | (코드) 소모품 4종 중 최소값 기준 |
@@ -86,7 +86,7 @@
 | 파일 | 내용 | 확인 |
 |---|---|---|
 | `grid.geojson` | 최종 격자 GeoJSON. 3,067칸, `cell_m` 160, 기지 좌표 (77.45°E, 18.44°N) | (코드) |
-| `grid.js` | 같은 격자의 `window.GRID` 전역판. 내용이 `grid.geojson` 과 동일하다 | (코드) |
+| `grid.js` | 같은 격자의 `window.GRID` 전역판. 내용이 `grid.geojson` 과 동일합니다 | (코드) |
 | `data/s2_jezero.tif` | SIM 3464 를 S2 0\~4 로 재코딩한 래스터(약 94KB). 이 파일이 있으면 349MB 원본 없이 격자 재생성 가능 | 파일 존재만 확인 |
 | `data/synthetic_eva.json` | 보정 심박식과 Pandolf 로 합성한 EVA 6스텝 | (코드) |
 | `data/weights.json` | 지표 순위와 ROC/RS 가중치 | (코드) |
@@ -147,7 +147,7 @@ score = Σ(wᵢ·Sᵢ, 투입된 i) / Σ(wᵢ, 투입된 i) / 4 × 100     # 가
 | 레이어 | 입력 | 쓰는 방식 |
 |---|---|---|
 | 경사 `slope_deg` | CTX DEM 20m | 25° 초과 칸 통행 차단(초기값). A\* 비용에 대사율 가중으로 반영 |
-| 교신 `comm` | 같은 DEM, 안테나 높이 15m 가정(초기값) 시선 판정 | 음영 칸 표시. 데모에서는 음영 칸에 지형 차폐를 적용해 선량을 줄인다 |
+| 교신 `comm` | 같은 DEM, 안테나 높이 15m 가정(초기값) 시선 판정 | 음영 칸 표시. 데모에서는 음영 칸에 지형 차폐를 적용해 선량을 줄입니다 |
 | 암석 피복 `rock` | THEMIS 열관성 | A\* 간선비용 `×(1+2·rock)`. 하드 차단은 경사가 담당 |
 | 복귀선 | 산소 잔량 | 반경 밖 목적지 잠금 |
 
@@ -174,7 +174,7 @@ O2_rate / VO2abs      →  운동강도 %VO₂               [VO2peak 37.5 ml/kg
 | 운동강도 | `%VO₂ = O2_rate / VO2abs`, `VO2abs = 37.5·80/1000 = 3.0 L/min` | ISS 남성 평균 VO2peak, NTRS 20220014309 | `calibrate_hr.py`, 데모 |
 | 심박 | `HR = 70.5 + 113.2·%VO₂`, 상한 `HRmax = 220−34 = 186` | PhysioNet 실측 회귀, R²=0.77 (재실행 확인) | `calibrate_hr.py`, 데모 |
 | 체력 | `%VO₂ > 0.35` 이면 스텝당 `−14·(%VO₂−0.35)`, 아니면 `+8·(0.35−%VO₂)`, 0\~100 범위 | 지속가능 강도 VO2peak 30\~40%, W′BAL | 데모 |
-| 복귀 반경 | 소모품 4종(산소·냉각수·CO2·배터리)의 남은시간을 각각 구하고 가장 짧은 것으로 `반경 = 현재거리 + (남은시간 − 귀환소요) × 분당보행거리 / 2` | 예비분 15%, 2 로 나누는 것은 왕복. 기본 하중에서는 냉각수가 제약(회차 276m), 하중이 커지면 산소가 제약으로 바뀐다 | 데모 |
+| 복귀 반경 | 소모품 4종(산소·냉각수·CO2·배터리)의 남은시간을 각각 구하고 가장 짧은 것으로 `반경 = 현재거리 + (남은시간 − 귀환소요) × 분당보행거리 / 2` | 예비분 15%, 2 로 나누는 것은 왕복. 기본 하중에서는 냉각수가 제약(회차 276m), 하중이 커지면 산소가 제약으로 바뀝니다 | 데모 |
 | 피폭 | `dose += (0.64/1440)·shF·Δt`, 음영 칸 `shF = 0.8`, SPE 활성 구간에 `+1.2 mSv·shF` | Curiosity RAD(Hassler 2014), 지형 차폐 최대 약 19%(Guo 2026) | 데모 |
 
 체력 임계 0.35, 예비분 15%, 차폐율 20%, 왕복 한도 2,000m 는 문헌으로 정한 초기값. 모델 6종의 입출력과 상수는 [`docs/1_model_spec_handoff.md`](docs/1_model_spec_handoff.md) 에 있습니다.
@@ -260,7 +260,7 @@ O2_rate / VO2abs      →  운동강도 %VO₂               [VO2peak 37.5 ml/kg
 |---|---|---|
 | 경사 `slope_deg` | 0.5 / 3.1 / 22.7° (최소 / 평균 / 최대), 25° 초과 칸 0개 | (코드) |
 | 교신 `comm` | clear 2,483칸, shadow 584칸 | (코드) |
-| 암석 피복 `rock` | 0.00 / 0.14 / 0.32 (최소 / 평균 / 최대), 전 칸 채워져 있다 | (코드) |
+| 암석 피복 `rock` | 0.00 / 0.14 / 0.32 (최소 / 평균 / 최대), 전 칸 채워져 있습니다 | (코드) |
 | A\* 경로 | 델타 전선까지 직선 22.7°, 우회 11.2° | (기록) |
 
 ### 합성 EVA 시계열
@@ -316,8 +316,8 @@ python scripts/calibrate_hr.py --eta 2.5 --out data/synthetic_eva_rough.json
 
 | 인자 | 어디에 들어가나 | 효과 |
 |---|---|---|
-| `--mass` | Pandolf 의 체중 항 `M`, 그리고 `VO2abs = VO2peak·M/1000` | 대사율과 분모에 동시에 들어간다 |
-| `--vo2peak` | `VO2abs` | %VO₂ 의 분모. 같은 산소 소모율이라도 체력이 좋으면 강도가 낮게 나온다 |
+| `--mass` | Pandolf 의 체중 항 `M`, 그리고 `VO2abs = VO2peak·M/1000` | 대사율과 분모에 동시에 들어갑니다 |
+| `--vo2peak` | `VO2abs` | %VO₂ 의 분모. 같은 산소 소모율이라도 체력이 좋으면 강도가 낮게 나옵니다 |
 | `--age` | `HRmax = 220 − 나이` | 보정식 외삽을 끊는 상한 |
 | `--eta` | Pandolf 의 지형 계수 `η` | 레골리스를 모래로 근사한 2.0 이 기본값 |
 
@@ -568,7 +568,7 @@ python scripts/check_stdlib_only.py          # CI 단계가 의존성 없이 도
 | `m20_waypoints.json` | Perseverance 트래버스 웨이포인트 708개(sol 13\~2022, 위경도·고도·RMC). S5 레이어 입력 |
 | `equipment.json` | 장비 무게(아폴로 문서값). 하중 L 입력용 |
 | `donki_sample.json` | 우주기상 샘플 이벤트(NASA DONKI). 라이브 조회 실패 시 폴백 |
-| `donki_recent.json` | `scripts/fetch_donki.py` 가 받은 최근 DONKI 알림. 데모가 우선 읽는다. SEP·FLR 이 있으면 SPE 활성, CME 만 있으면 주의 표시 |
+| `donki_recent.json` | `scripts/fetch_donki.py` 가 받은 최근 DONKI 알림. 데모가 우선 읽습니다. SEP·FLR 이 있으면 SPE 활성, CME 만 있으면 주의 표시 |
 
 ### scripts/
 
@@ -616,7 +616,7 @@ python scripts/check_stdlib_only.py          # CI 단계가 의존성 없이 도
 | [3 안전 레이어](docs/figs/fig2_safety_layers.svg) | 교신 음영 · 경사 · 암석 피복 | `grid.geojson` | [안전 레이어](#안전-레이어) |
 | [4 심박 회귀](docs/figs/fig5_hr_regression.svg) | 회귀선과 HRmax 상한 | `data/crew_spec.json`, `synthetic_eva.json` | [심박식 보정](#심박식-보정) |
 | [5 합성 EVA 시계열](docs/figs/fig4_eva_timeline.svg) | 6스텝의 심박·%VO₂ | `data/synthetic_eva.json` | [합성 EVA 시계열](#합성-eva-시계열) |
-| [6 도달 가능 칸](docs/figs/fig6_reach_compare.svg) | 평지 가정 대 경로 적분 | `grid.geojson`, `scripts/path_integral.py` | [경로 적분](#평지-가정을-버린다--경로-적분) |
+| [6 도달 가능 칸](docs/figs/fig6_reach_compare.svg) | 평지 가정 대 경로 적분 | `grid.geojson`, `scripts/path_integral.py` | [경로 적분](#평지-가정을-버립니다--경로-적분) |
 
 ```bash
 python scripts/make_figs.py          # docs/figs/*.svg 다시 만들기

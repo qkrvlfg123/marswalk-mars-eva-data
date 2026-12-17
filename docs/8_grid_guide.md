@@ -40,15 +40,15 @@ python scripts/build_grid.py --dem jezero_dem.tif \
 | 옵션 | 기본값 | 뜻 |
 |---|---|---|
 | `--dem` | 필수 | DEM GeoTIFF |
-| `--out` | `grid.geojson` | 출력 경로. `.js` 로 끝나면 `window.GRID = …;` 형태로 쓴다 |
-| `--weights` | `data/weights.json` | 가중치 파일. 읽지 못하면 내장 ROC 기본값을 쓴다 |
+| `--out` | `grid.geojson` | 출력 경로. `.js` 로 끝나면 `window.GRID = …;` 형태로 씁니다 |
+| `--weights` | `data/weights.json` | 가중치 파일. 읽지 못하면 내장 ROC 기본값을 씁니다 |
 | `--cell-px` | 25 | 칸 하나가 DEM 몇 픽셀인지. 실행하면 칸 크기(m)가 출력된다 |
 | `--clip-km` | 0 (전체) | 기지에서 이 거리(km) 안쪽 칸만 출력 |
 | `--base-lat`, `--base-lon` | 18.44, 77.45 | 기지 기준점. Perseverance 착륙지 |
 | `--antenna-h` | 2.0 | 시선 판정에 쓰는 안테나 높이(m). 저장소 격자는 15 |
 | `--crism` | 없음 | 광물 래스터 → S1 |
 | `--geo` | 없음 | 퇴적, 델타 래스터 → S2 |
-| `--geo-scored` | 꺼짐 | `--geo` 래스터가 이미 S2(0\~4) 점수이면 칸 범위 평균을 쓴다 |
+| `--geo-scored` | 꺼짐 | `--geo` 래스터가 이미 S2(0\~4) 점수이면 칸 범위 평균을 씁니다 |
 | `--rock` | 없음 | THEMIS 열관성 래스터 → rock(0\~1) |
 
 `grid.js` 와 `grid.geojson` 은 같은 내용. 같은 명령을 `--out grid.geojson` 으로 한 번 더 실행하면 GeoJSON 판이 나옵니다.
