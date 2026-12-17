@@ -33,7 +33,7 @@
 
 | 요소 | 데이터 | 파일 | 근거 | 상태 |
 |---|---|---|---|---|
-| 장애물, 통과 불가 | DEM 경사 + 암석 피복 | grid.geojson, layers.json | CTX DEM 20m, THEMIS 열관성. 경사 임계 25° (초기 문서에는 15\~20° 로 적혀 있었다) | 실측 (격자 산출 완료) |
+| 장애물, 통과 불가 | DEM 경사 + 암석 피복 | grid.geojson, layers.json | CTX DEM 20m, THEMIS 열관성. 경사 임계 25° (초기 문서에는 15\~20° 로 적혀 있었습니다) | 실측 (격자 산출 완료) |
 | 복귀 불가 루트 | walk-back | consumables.json | Pandolf + PLSS | 실측 |
 
 ## 4. 출발 확인

@@ -32,7 +32,7 @@
 | grid.geojson geometry | `[lon, lat]` | `[77.4323, 18.5240]` | GeoJSON 표준 (RFC 7946) |
 | 앱 내부 좌표 (BASE, SPOTS, PATH, Leaflet) | `[lat, lon]` | `[18.44, 77.45]` | Leaflet `LatLng` 관례 |
 | 각도 | 십진도 (deg) | lon 77.4, lat 18.4 | Jezero (화성) |
-| 거리 | 미터 (화성 반지름 기준) | 없음 | 지구 반지름을 쓰지 않는다. §5.3 `marsDist` 사용 |
+| 거리 | 미터 (화성 반지름 기준) | 없음 | 지구 반지름을 쓰지 않습니다. §5.3 `marsDist` 사용 |
 | 경사 `slope_deg` | 도 (°) | 0.5\~22.7 | |
 | 생명점수 `score` | 0\~100 | 25\~100 | |
 
@@ -51,15 +51,15 @@
 
 | 필드 | 타입 | 단위/범위 | null | 의미 |
 |---|---|---|---|---|
-| `slope_deg` | number (float) | 0.5\~22.7 ° | 없음 (0/3067) | DEM 경사. 안전 게이트(25° 초과 통행 불가. 이 격자에는 25 초과 칸이 없다) |
+| `slope_deg` | number (float) | 0.5\~22.7 ° | 없음 (0/3067) | DEM 경사. 안전 게이트(25° 초과 통행 불가. 이 격자에는 25 초과 칸이 없습니다) |
 | `comm` | string | `"clear"` \| `"shadow"` | 없음 | 기지에서 칸까지의 시선 교신. shadow 는 음영. (clear 2,483 / shadow 584) |
 | `S1` | number (int) | 1\~4 (관측값 {1,3,4}) | 579칸 null | 함수/점토광물 지표. CRISM. null 은 미식별(검정), 배경(흰색) |
-| `S2` | number (float) | 0.2\~4.0 | 없음 | 퇴적, 델타 지표. SIM 3464. 칸 범위 평균이라 소수가 나온다 |
-| `S3` | null | 없음 | 전부 null | 보존성 염류. 설계 완료, 미적용 (Jezero 에 드물다). `docs/9_verification_status.md` |
+| `S2` | number (float) | 0.2\~4.0 | 없음 | 퇴적, 델타 지표. SIM 3464. 칸 범위 평균이라 소수가 나옵니다 |
+| `S3` | null | 없음 | 전부 null | 보존성 염류. 설계 완료, 미적용 (Jezero 에 드물습니다). `docs/9_verification_status.md` |
 | `S4` | null | 없음 | 전부 null | 물 활동. 설계 완료, 미적용 (S1, S2 에 내재) |
 | `S5` | null | 없음 | 전부 null | 로버 근접. 미투입 |
-| `score` | number (float) | 25.0\~100.0 | 없음 | 생명점수 (가용 지표 재정규화, §6). 전 칸을 채웠다 |
-| `rock` | number (float) | 0.0\~1.0 (이 격자 관측 0.0\~0.32) | TI 무효 칸만 (이 격자 null 0) | 암석 피복 (THEMIS 열관성 → rock). 안전 레이어(점수가 아니다), A* 바위밭 우회. 0 은 먼지/모래, 1 은 바위/화성암 |
+| `score` | number (float) | 25.0\~100.0 | 없음 | 생명점수 (가용 지표 재정규화, §6). 전 칸을 채웠습니다 |
+| `rock` | number (float) | 0.0\~1.0 (이 격자 관측 0.0\~0.32) | TI 무효 칸만 (이 격자 null 0) | 암석 피복 (THEMIS 열관성 → rock). 안전 레이어(점수가 아닙니다), A* 바위밭 우회. 0 은 먼지/모래, 1 은 바위/화성암 |
 
 > 프론트 주의: `Sᵢ` 는 null 일 수 있거나(S1) 항상 null(S3, S4, S5). 숫자로 가정하지 않습니다. `v == null ? '-' : v` 로 처리합니다. `score`, `rock` 은 이 격자에서는 항상 숫자지만 `rock` 도 일반적으로 null 이 될 수 있습니다(TI=0 nodata).
 
@@ -185,7 +185,7 @@ Recharts `<LineChart data={scenario}>` 에 그대로 넣을 수 있습니다(x=`
 | `RAD_DAY` | 0.64 | mSv/day | 일일 피폭 기준 |
 | `MAXWB` | 2000 | m | 최대 왕복 보행거리 (walk-back) |
 | `RESERVE` | 0.15 | 비율 | 복귀선 안전 예비분 |
-| `O2SCALE` | 0.80 | 없음 | 산소 소모율 스케일. 복귀 완료 시 약 15% 가 남도록 맞춘 값이고 복귀선 로직에는 영향이 없다 |
+| `O2SCALE` | 0.80 | 없음 | 산소 소모율 스케일. 복귀 완료 시 약 15% 가 남도록 맞춘 값이고 복귀선 로직에는 영향이 없습니다 |
 | `SLOPE_BLOCK` | 25 | ° | A* 통행 불가 경사 |
 | `ROCK_PENALTY` | 2.0 | 없음 | A* 간선비용 암석 가중. 비용 ×(1+ROCK_PENALTY·rock). rock=1 이면 ×3, rock=0 이면 ×1 |
 | `MARS_R` | 3396190 | m | 화성 반지름 |

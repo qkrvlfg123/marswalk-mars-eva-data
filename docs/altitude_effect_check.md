@@ -21,8 +21,8 @@
 
 | 필요한 것 | 상태 |
 |---|---|
-| 칸별 고도 | **없다.** `grid.geojson` 속성은 `slope_deg`, `comm`, `S1\~S5`, `score`, `rock` 뿐 |
-| DEM 원본 | 저장소에 포함하지 않는다(`jezero_dem.tif`). 고도를 넣으려면 `build_grid.py` 실행 시 DEM 에서 칸별로 읽어야 한다 |
+| 칸별 고도 | **없습니다.** `grid.geojson` 속성은 `slope_deg`, `comm`, `S1\~S5`, `score`, `rock` 뿐 |
+| DEM 원본 | 저장소에 포함하지 않습니다(`jezero_dem.tif`). 고도를 넣으려면 `build_grid.py` 실행 시 DEM 에서 칸별로 읽어야 합니다 |
 
 경사(`slope_deg`)는 DEM 에서 계산해 격자에 들어가 있으나 고도 자체는 저장하지 않습니다. 즉 A3 은 데이터 추가 작업이 아니라 **격자 재생성이 선행되어야 하는 작업**.
 
