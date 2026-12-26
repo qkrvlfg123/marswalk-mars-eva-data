@@ -1,5 +1,7 @@
 # MARSWALK, 화성 Jezero EVA 데이터
 
+[![MARSWALK 한 장 요약 슬라이드](docs/figs/portfolio_slide.jpg)](docs/figs/portfolio_slide.jpg)
+
 화성 Jezero 크레이터 도보 선외활동(EVA, Extra-Vehicular Activity)의 목적지 선정과 복귀 안전 판단에 쓰는 격자 데이터, 생체 모델 상수
 
 > **NASA Space Apps Challenge Seoul 2026 · Tech Innovator Recognition** (팀 team-navis). 이 저장소는 그중 데이터·모델 파트.
